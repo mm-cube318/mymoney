@@ -1,0 +1,15 @@
+# 构建过程产物
+work/build/
+work/out/
+
+# 签名密钥，不要提交
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# 系统/编辑器临时文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

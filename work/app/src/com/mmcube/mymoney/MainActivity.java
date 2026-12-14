@@ -1,0 +1,405 @@
+package com.mmcube.mymoney;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.JsResult;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
+public class MainActivity extends Activity {
+
+    private static final String HOME_URL = "file:///android_asset/www/index.html";
+    private static final int REQ_FILE_CHOOSER = 1001;
+    private static final int REQ_STORAGE_PERM = 1002;
+    private static final String DOWNLOAD_DIR = "我的记账";
+
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+    private String pendingName;
+    private String pendingBase64;
+
+    /* 页面加载完成后注入：导出下载接管 + 返回键关闭弹层 */
+    private static final String INJECT_JS =
+        "(function(){" +
+        "  if (window.__mymoneyInjected) return;" +
+        "  window.__mymoneyInjected = true;" +
+        "  var blobs = {};" +
+        "  var origCreate = URL.createObjectURL.bind(URL);" +
+        "  URL.createObjectURL = function(b){ var u = origCreate(b); try { blobs[u] = b; } catch(e) {} return u; };" +
+        "  document.addEventListener('click', function(ev){" +
+        "    var t = ev.target;" +
+        "    var a = (t && t.closest) ? t.closest('a[download]') : null;" +
+        "    if (!a || !a.href || !a.download) return;" +
+        "    if (!window.AndroidBridge || !blobs[a.href]) return;" +
+        "    ev.preventDefault(); ev.stopPropagation();" +
+        "    var blob = blobs[a.href];" +
+        "    var fr = new FileReader();" +
+        "    fr.onload = function(){" +
+        "      var s = String(fr.result || '');" +
+        "      var i = s.indexOf(',');" +
+        "      try { AndroidBridge.saveBackup(a.download, i >= 0 ? s.slice(i + 1) : ''); }" +
+        "      catch(e) { AndroidBridge.toast('导出失败'); }" +
+        "    };" +
+        "    fr.readAsDataURL(blob);" +
+        "  }, true);" +
+        "  window.__mymoneyBack = function(){" +
+        "    try {" +
+        "      var ic = document.getElementById('iconSheet');" +
+        "      if (ic && !ic.hidden) { closeIconPicker(); return true; }" +
+        "      var as = document.getElementById('addSheet');" +
+        "      if (as && as.classList.contains('show')) { closeAddSheet(); return true; }" +
+        "      var ds = document.getElementById('dataSheet');" +
+        "      if (ds && ds.classList.contains('show')) { closeDataSheet(); return true; }" +
+        "      var bs = document.getElementById('bookSheet');" +
+        "      if (bs && bs.classList.contains('show')) { closeBookSheet(); return true; }" +
+        "    } catch(e) {}" +
+        "    return false;" +
+        "  };" +
+        "})();";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        getWindow().setStatusBarColor(0xFFF7F7F7);
+        getWindow().setNavigationBarColor(0xFFF7F7F7);
+
+        webView = findViewById(R.id.webview);
+        webView.setBackgroundColor(0xFFF7F7F7);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setVerticalScrollBarEnabled(false);
+
+        WebSettings ws = webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setDatabaseEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setAllowContentAccess(true);
+        ws.setSupportZoom(false);
+        ws.setBuiltInZoomControls(false);
+        ws.setDisplayZoomControls(false);
+        ws.setMediaPlaybackRequiresUserGesture(true);
+        ws.setJavaScriptCanOpenWindowsAutomatically(false);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+        ws.setTextZoom(100);
+        ws.setUserAgentString(ws.getUserAgentString() + " MyMoneyApp/1.0");
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+                if ("file".equals(scheme) || "javascript".equals(scheme) || "data".equals(scheme)
+                        || "blob".equals(scheme)) {
+                    return false;
+                }
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) {
+                }
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                view.evaluateJavascript(INJECT_JS, null);
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, final JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setCancelable(false)
+                        .setPositiveButton("确定", (d, w) -> result.confirm())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, final JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setCancelable(false)
+                        .setPositiveButton("确定", (d, w) -> result.confirm())
+                        .setNegativeButton("取消", (d, w) -> result.cancel())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                        "application/json", "text/plain", "application/octet-stream", "*/*"
+                });
+                if (params != null && params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
+                try {
+                    startActivityForResult(Intent.createChooser(intent, "选择备份文件"), REQ_FILE_CHOOSER);
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    Toast.makeText(MainActivity.this, "没有找到可用的文件管理器", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+                return true;
+            }
+        });
+
+        webView.addJavascriptInterface(new JsBridge(), "AndroidBridge");
+        webView.loadUrl(HOME_URL);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE_CHOOSER) {
+            if (filePathCallback == null) {
+                super.onActivityResult(requestCode, resultCode, data);
+                return;
+            }
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                try {
+                    results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                } catch (Exception ignored) {
+                }
+                if (results == null && data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == REQ_STORAGE_PERM) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                writeBackup();
+            } else {
+                Toast.makeText(this, "未授予存储权限，备份将保存到应用目录", Toast.LENGTH_LONG).show();
+                writeBackupToAppDir();
+            }
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView == null || webView.getUrl() == null) {
+            super.onBackPressed();
+            return;
+        }
+        webView.evaluateJavascript(
+                "(function(){try{return (window.__mymoneyBack && window.__mymoneyBack()) ? '1' : '0';}catch(e){return '0';}})()",
+                value -> {
+                    if (!"\"1\"".equals(value)) {
+                        if (webView.canGoBack()) {
+                            webView.goBack();
+                        } else {
+                            finish();
+                        }
+                    }
+                });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (webView != null) {
+            webView.onPause();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.onResume();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            ViewGroup parent = (ViewGroup) webView.getParent();
+            if (parent != null) {
+                parent.removeView(webView);
+            }
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
+    /* ------------------------- JS 桥 ------------------------- */
+
+    public class JsBridge {
+        @JavascriptInterface
+        public void saveBackup(String name, String base64) {
+            if (base64 == null || base64.isEmpty()) {
+                return;
+            }
+            pendingName = sanitize(name);
+            pendingBase64 = base64;
+            if (Build.VERSION.SDK_INT < 29
+                    && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> requestPermissions(
+                        new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_STORAGE_PERM));
+                return;
+            }
+            writeBackup();
+        }
+
+        @JavascriptInterface
+        public void toast(String msg) {
+            if (msg == null) {
+                return;
+            }
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
+        }
+    }
+
+    private String sanitize(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            return "我的记账备份.json";
+        }
+        String cleaned = name.replaceAll("[\\\\/:*?\"<>|\\r\\n]", "_").trim();
+        return cleaned.isEmpty() ? "我的记账备份.json" : cleaned;
+    }
+
+    private void writeBackup() {
+        final String name = pendingName;
+        final String b64 = pendingBase64;
+        if (b64 == null) {
+            return;
+        }
+        new Thread(() -> {
+            String where = null;
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                where = saveBytes(name, data);
+            } catch (Exception ignored) {
+            }
+            final String msg = where == null
+                    ? "备份保存失败"
+                    : "备份已保存到 " + where;
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+        }).start();
+    }
+
+    private void writeBackupToAppDir() {
+        final String name = pendingName;
+        final String b64 = pendingBase64;
+        if (b64 == null) {
+            return;
+        }
+        new Thread(() -> {
+            String where = null;
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                where = saveToAppDir(name, data);
+            } catch (Exception ignored) {
+            }
+            final String msg = where == null
+                    ? "备份保存失败"
+                    : "备份已保存到 " + where;
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+        }).start();
+    }
+
+    private String saveBytes(String name, byte[] data) {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                cv.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                cv.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                        Environment.DIRECTORY_DOWNLOADS + File.separator + DOWNLOAD_DIR);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri == null) {
+                    return saveToAppDir(name, data);
+                }
+                OutputStream os = getContentResolver().openOutputStream(uri);
+                if (os == null) {
+                    return saveToAppDir(name, data);
+                }
+                os.write(data);
+                os.flush();
+                os.close();
+                return "下载/" + DOWNLOAD_DIR + "/" + name;
+            }
+            File dir = new File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                    DOWNLOAD_DIR);
+            if (!dir.exists() && !dir.mkdirs()) {
+                return saveToAppDir(name, data);
+            }
+            File file = new File(dir, name);
+            FileOutputStream fos = new FileOutputStream(file);
+            fos.write(data);
+            fos.flush();
+            fos.close();
+            return "下载/" + DOWNLOAD_DIR + "/" + name;
+        } catch (Exception e) {
+            return saveToAppDir(name, data);
+        }
+    }
+
+    private String saveToAppDir(String name, byte[] data) {
+        try {
+            File dir = new File(getExternalFilesDir(null) != null
+                    ? getExternalFilesDir(null)
+                    : getFilesDir(), "backup");
+            if (!dir.exists() && !dir.mkdirs()) {
+                return null;
+            }
+            File file = new File(dir, name);
+            FileOutputStream fos = new FileOutputStream(file);
+            fos.write(data);
+            fos.flush();
+            fos.close();
+            return file.getAbsolutePath();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}
