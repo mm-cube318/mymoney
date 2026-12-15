@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mmcube.mymoney"
-    android:versionCode="203"
-    android:versionName="0.2.3">
+    android:versionCode="205"
+    android:versionName="0.2.5">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 

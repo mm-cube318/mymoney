@@ -3,10 +3,18 @@
 $root      = $PSScriptRoot
 $app       = Join-Path $root "app"
 $build     = Join-Path $root "build"
-$sourceRoot = (Get-ChildItem "E:\Software" -Directory | Where-Object { Test-Path (Join-Path $_.FullName "apk-build\toolchain\android-15\aapt2.exe") } | Select-Object -First 1).FullName
-$sourceRoot = Join-Path $sourceRoot "apk-build"
-$jdk       = Join-Path $sourceRoot "toolchain\jdk-17.0.21+9"
-$bt        = Join-Path $sourceRoot "toolchain\android-15"
+$jdk       = $env:JAVA_HOME
+$bt        = $env:ANDROID_BUILD_TOOLS
+if (-not $jdk -or -not $bt) {
+    $sourceRoot = (Get-ChildItem "E:\Software" -Directory | Where-Object { Test-Path (Join-Path $_.FullName "apk-build\toolchain\android-15\aapt2.exe") } | Select-Object -First 1).FullName
+    if ($sourceRoot) {
+        $sourceRoot = Join-Path $sourceRoot "apk-build"
+        if (-not $jdk) { $jdk = Join-Path $sourceRoot "toolchain\jdk-17.0.21+9" }
+        if (-not $bt) { $bt = Join-Path $sourceRoot "toolchain\android-15" }
+    }
+}
+if (-not $jdk -or -not (Test-Path (Join-Path $jdk "bin\javac.exe"))) { throw "请设置 JAVA_HOME，或配置 apk-build 工具链" }
+if (-not $bt -or -not (Test-Path (Join-Path $bt "aapt2.exe"))) { throw "请设置 ANDROID_BUILD_TOOLS 到 Android build-tools 目录" }
 $androidJar= Join-Path $root "android.jar"
 $java      = Join-Path $jdk "bin\java.exe"
 $javac     = Join-Path $jdk "bin\javac.exe"
@@ -41,8 +49,8 @@ Step "2. aapt2 link"
     --auto-add-overlay `
     --min-sdk-version 24 `
     --target-sdk-version 34 `
-    --version-code 203 `
-    --version-name "0.2.3"
+    --version-code 205 `
+    --version-name "0.2.5"
 Check $LASTEXITCODE "aapt2 link"
 
 Step "3. javac"
