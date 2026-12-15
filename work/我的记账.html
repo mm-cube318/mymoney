@@ -4054,12 +4054,13 @@ document.addEventListener('keydown', e => {
 const fab = $('#fab');
 let isDragging = false;
 let hasMoved = false;
+let ignoreFabClick = false;
 let startX, startY, initialLeft, initialTop;
 
 fab.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
   if (fab._snapAnim) { try { fab._snapAnim.cancel(); } catch (err) {} fab._snapAnim = null; }
   fab.style.transform = '';
+  ignoreFabClick = false;
   isDragging = true;
   hasMoved = false;
   
@@ -4142,12 +4143,17 @@ fab.addEventListener('pointerup', (e) => {
   fab.classList.remove('is-press');
   fab.style.transition = '';
   fab.releasePointerCapture(e.pointerId);
-  if (!hasMoved) {
-    fab.classList.add('fab-open');
-    openAddSheet('expense');
-  } else {
+  if (hasMoved) {
+    ignoreFabClick = true;
     snapFabToEdge();
+    setTimeout(() => { if (!isDragging) ignoreFabClick = false; }, 350);
   }
+});
+
+fab.addEventListener('click', () => {
+  if (ignoreFabClick) { ignoreFabClick = false; return; }
+  fab.classList.add('fab-open');
+  openAddSheet('expense');
 });
 
 fab.addEventListener('pointercancel', () => {
