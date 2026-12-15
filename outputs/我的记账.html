@@ -116,8 +116,8 @@ input,select{font-family:inherit;font-size:inherit;color:inherit;}
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes statsReveal {
-  from { transform: translateY(10px); clip-path: inset(0 0 100% 0); }
-  to { transform: translateY(0); clip-path: inset(0 0 0 0); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes labelSlide {
   from { transform: translateY(6px); }
@@ -473,13 +473,13 @@ html.kb-open #addSheet .keypad-wrap{max-height:0;opacity:0;pointer-events:none;
 #addSheet.show .extra,
 #addSheet.show .exclude-row,
 #addSheet.show .edit-actions,
-#addSheet.show .keypad-wrap{animation: sheetItemIn .34s cubic-bezier(0.22, 1, 0.36, 1) backwards;}
-#addSheet.show .amount-box{animation-delay:.02s;}
-#addSheet.show .cat-area{animation-delay:.05s;}
-#addSheet.show .extra{animation-delay:.09s;}
-#addSheet.show .exclude-row{animation-delay:.11s;}
-#addSheet.show .edit-actions{animation-delay:.11s;}
-#addSheet.show .keypad-wrap{animation-delay:.07s;}
+#addSheet.show .keypad-wrap{animation: sheetItemIn .42s cubic-bezier(0.22, 1, 0.36, 1) backwards;}
+#addSheet.show .amount-box{animation-delay:.05s;}
+#addSheet.show .cat-area{animation-delay:.1s;}
+#addSheet.show .extra{animation-delay:.16s;}
+#addSheet.show .exclude-row{animation-delay:.2s;}
+#addSheet.show .edit-actions{animation-delay:.2s;}
+#addSheet.show .keypad-wrap{animation-delay:.13s;}
 
 /* 账本/分类弹层 */
 .book-form{padding:16px 20px 24px;display:flex;flex-direction:column;align-items:stretch;gap:14px;overflow-y:auto;}
@@ -524,6 +524,187 @@ html.kb-open #addSheet .keypad-wrap{max-height:0;opacity:0;pointer-events:none;
 .day-group,.card,.dsec{animation-name:cardFadeOnly;}
 .cat-item.active .cat-ic{transform:none;animation:none;}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
+/* ================= 动效升级 ================= */
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(12px) scale(.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sheetHeadIn {
+  from { opacity: 0; transform: translateY(-7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rowIn {
+  from { opacity: 0; transform: translateY(10px) scale(.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes rankIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes detailRowIn {
+  from { opacity: 0; transform: translateY(9px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes heroEnter {
+  from { opacity: .78; transform: translateY(-7px) scale(.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toolbarIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes planReveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes modalRowIn {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.book-btn .caret { transition: transform .26s cubic-bezier(.22, 1, .36, 1); }
+.book-btn.open .caret { transform: rotate(180deg); }
+.book-drop { animation: fadeInDown .32s cubic-bezier(.22, 1, .36, 1) both; }
+.hero { animation: heroEnter .62s cubic-bezier(.22, 1, .36, 1) both; }
+.plan-box { animation: planReveal .5s cubic-bezier(.22, 1, .36, 1) both; }
+.plan-bar i { transform-origin: left center; animation: barGrow .68s cubic-bezier(.22, 1, .36, 1) both; }
+.records-toolbar { animation: toolbarIn .48s cubic-bezier(.22, 1, .36, 1) both; }
+.rec-item { animation: rowIn .4s cubic-bezier(.22, 1, .36, 1) both; }
+.rank-item { animation: rankIn .46s cubic-bezier(.22, 1, .36, 1) both; }
+.rank-bar i, .rank-detail-bar i { transform-origin: left center; animation: barGrow .62s cubic-bezier(.22, 1, .36, 1) both; }
+.card, .day-group, .dsec {
+  animation-name: cardRise;
+  animation-duration: .5s;
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+.page-fade { animation: pageEnter .38s cubic-bezier(.22, 1, .36, 1) both; }
+.swap-in { animation: swapIn .4s cubic-bezier(.22, 1, .36, 1) backwards; }
+.stats-refresh { animation: statsReveal .5s cubic-bezier(.22, 1, .36, 1) backwards; }
+.mask { transition: opacity .34s ease; }
+.sheet {
+  transition: transform .44s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
+  box-shadow: 0 -14px 46px rgba(0, 0, 0, .12);
+}
+.sheet.show .sheet-head { animation: sheetHeadIn .4s cubic-bezier(.22, 1, .36, 1) both; }
+#bookSheet.show .book-form > *, #catSheet.show .book-form > * {
+  animation: sheetItemIn .44s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+#bookSheet.show .book-form > *:nth-child(1), #catSheet.show .book-form > *:nth-child(1) { animation-delay: .04s; }
+#bookSheet.show .book-form > *:nth-child(2), #catSheet.show .book-form > *:nth-child(2) { animation-delay: .09s; }
+#bookSheet.show .book-form > *:nth-child(3), #catSheet.show .book-form > *:nth-child(3) { animation-delay: .14s; }
+#bookSheet.show .book-form > *:nth-child(4), #catSheet.show .book-form > *:nth-child(4) { animation-delay: .19s; }
+#bookSheet.show .book-form > *:nth-child(5), #catSheet.show .book-form > *:nth-child(5) { animation-delay: .24s; }
+#iconSheet { animation-duration: .4s; }
+#toast { transition: opacity .34s cubic-bezier(.22, 1, .36, 1), transform .34s cubic-bezier(.22, 1, .36, 1); }
+.btn-outline, .mini-btn, .hero-act, .book-drop-item, .rank-item, .view-switch button, .plan-link {
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), background .24s ease, color .24s ease, box-shadow .24s ease, opacity .24s ease;
+}
+.btn-outline:active, .mini-btn:active, .hero-act:active, .book-drop-item:active, .rank-item:active, .view-switch button:active, .plan-link:active {
+  transform: scale(.965);
+}
+.cat-item.active .cat-ic { transform: scale(1.15); animation: iconPop .32s cubic-bezier(.34, 1.56, .64, 1); }
+
+/* 流水视图切换 */
+.records-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px 8px; color: var(--sub); font-size: 12px;
+}
+.records-toolbar-title { font-weight: 600; letter-spacing: .4px; }
+.view-switch {
+  display: flex; align-items: center; gap: 2px; padding: 2px;
+  background: #ECECEC; border-radius: 11px; position: relative;
+}
+.view-switch button {
+  min-width: 58px; padding: 5px 10px; border-radius: 9px;
+  font-size: 11.5px; color: var(--sub); font-weight: 500; white-space: nowrap;
+}
+.view-switch button.on {
+  background: #fff; color: var(--text); font-weight: 700;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, .08);
+}
+.cat-group .day-head { align-items: center; }
+.cat-head-left { display: flex; align-items: center; gap: 6px; min-width: 0; color: #555; }
+.cat-head-ic { display: inline-flex; align-items: center; color: #333; }
+.cat-head-ic .line-icon { width: 16px; height: 16px; }
+.cat-head-count { flex: none; font-size: 10px; color: var(--sub); background: #F0F0F0; border-radius: 7px; padding: 1px 5px; }
+.rec-time { margin-top: 3px; font-size: 10.5px; color: #A0A0A0; font-variant-numeric: tabular-nums; letter-spacing: .1px; }
+
+/* 分类排行小窗 */
+.rank-item { cursor: pointer; border-radius: 11px; }
+.rank-item:active, .rank-item:focus-visible { background: #FAFAFA; outline: none; }
+.rank-chevron {
+  width: 14px; flex: none; color: #B2B2B2; font-size: 15px; line-height: 1;
+  text-align: center; transition: transform .24s cubic-bezier(.22, 1, .36, 1), color .24s ease;
+}
+.rank-item:hover .rank-chevron, .rank-item:focus-visible .rank-chevron { color: #666; transform: translateY(2px); }
+#rankMask {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, .38); z-index: 50;
+  opacity: 0; transition: opacity .3s ease;
+}
+#rankMask.show { opacity: 1; }
+#rankModal {
+  position: fixed; left: 50%; top: 50%; width: min(362px, calc(100vw - 32px));
+  max-height: 70vh; max-height: 70dvh; z-index: 51; display: flex; flex-direction: column;
+  background: #fff; border-radius: 24px; overflow: hidden;
+  opacity: 0; transform: translate(-50%, -46%) scale(.94);
+  transition: opacity .3s ease, transform .38s cubic-bezier(.22, 1, .36, 1);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .24);
+}
+#rankModal.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.rank-modal-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 18px 18px 13px; border-bottom: 1px solid #F2F2F2; flex: none;
+}
+.rank-modal-titles { min-width: 0; }
+.rank-modal-title { font-size: 17px; font-weight: 700; color: var(--text); }
+.rank-modal-meta { margin-top: 5px; font-size: 11px; color: var(--sub); line-height: 1.4; }
+.rank-modal-close {
+  flex: none; padding: 5px 10px; border-radius: 9px; background: #F5F5F5;
+  color: #666; font-size: 12px; font-weight: 600;
+}
+.rank-detail-list { padding: 10px 15px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.rank-detail-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 3px;
+  animation: detailRowIn .42s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--i, 0) * 38ms);
+}
+.rank-detail-ic {
+  width: 36px; height: 36px; border-radius: 11px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.rank-detail-ic .line-icon { width: 19px; height: 19px; }
+.rank-detail-main { flex: 1; min-width: 0; }
+.rank-detail-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+.rank-detail-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank-detail-bar { height: 5px; margin-top: 6px; border-radius: 999px; background: #F1F1F1; overflow: hidden; }
+.rank-detail-bar i { display: block; height: 100%; border-radius: inherit; }
+.rank-detail-sub { margin-top: 4px; font-size: 10.5px; color: var(--sub); font-variant-numeric: tabular-nums; }
+
+/* 我的页：动画开关 */
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0 2px; }
+.setting-info { min-width: 0; }
+.setting-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.setting-desc { margin-top: 4px; font-size: 11.5px; line-height: 1.55; color: var(--sub); }
+#animToggle { flex: none; }
+
+/* 关闭全部动画 */
+html.no-motion *, html.no-motion *::before, html.no-motion *::after {
+  animation-duration: .001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+html.no-motion .sheet { transition: none !important; }
 </style>
 </head>
 <body>
@@ -681,6 +862,19 @@ html.kb-open #addSheet .keypad-wrap{max-height:0;opacity:0;pointer-events:none;
     <button class="book-icon-big" id="catIconBtn"></button>
     <input type="text" id="catNameInput" placeholder="分类名称" maxlength="6">
   </div>
+</div>
+
+<!-- 分类明细小窗 -->
+<div id="rankMask" hidden></div>
+<div id="rankModal" hidden role="dialog" aria-modal="true" aria-labelledby="rankDetailTitle">
+  <div class="rank-modal-head">
+    <div class="rank-modal-titles">
+      <div class="rank-modal-title" id="rankDetailTitle"></div>
+      <div class="rank-modal-meta" id="rankDetailMeta"></div>
+    </div>
+    <button class="rank-modal-close" id="rankClose" aria-label="关闭分类明细">关闭</button>
+  </div>
+  <div class="rank-detail-list" id="rankDetailList"></div>
 </div>
 
 <!-- 图标选择器 -->
@@ -874,7 +1068,7 @@ function darkenColor(hex, amt) {
   return '#' + ch.map(v => v.toString(16).padStart(2, '0')).join('');
 }
 function restartAnim(el, cls) {
-  if (!el) return;
+  if (!el || !animationsOn()) return;
   el.classList.remove(cls);
   void el.offsetWidth;
   el.classList.add(cls);
@@ -882,8 +1076,23 @@ function restartAnim(el, cls) {
 
 /* 高度变化统一使用轻量过渡，避免内容增减时突兀跳动 */
 const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+function animationsOn() {
+  return !(state && state.animationsEnabled === false) && !(reducedMotionQuery && reducedMotionQuery.matches);
+}
+function applyAnimationPreference() {
+  document.documentElement.classList.toggle('no-motion', !animationsOn());
+}
+function toggleAnimations() {
+  if (!state) return;
+  state.animationsEnabled = state.animationsEnabled === false;
+  saveState();
+  applyAnimationPreference();
+  const btn = document.getElementById('animToggle');
+  if (btn) btn.dataset.on = state.animationsEnabled ? '1' : '0';
+  toast(state.animationsEnabled ? '已开启动画' : '已关闭所有动画');
+}
 function heightAnimEnabled() {
-  return !(reducedMotionQuery && reducedMotionQuery.matches);
+  return animationsOn();
 }
 function animateHeightFromTo(el, from, to) {
   if (!el || !el.animate || !heightAnimEnabled() || !(from > 0) || !(to > 0) || Math.abs(to - from) < 0.5) return;
@@ -892,7 +1101,7 @@ function animateHeightFromTo(el, from, to) {
   el.style.overflow = 'hidden';
   const anim = el.animate(
     [{ height: from + 'px' }, { height: to + 'px' }],
-    { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    { duration: 310, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
   );
   el._heightAnim = anim;
   const cleanup = () => {
@@ -1057,7 +1266,7 @@ const DEFAULT_CATEGORIES = {
 
 function defaultState() {
   return {
-    version: 6,
+    version: 7,
     books: [
       { id: 'b_main', name: '日常账本', icon: 'book', kind: 'daily', budget: 0 },
       { id: 'b_savings', name: '储蓄卡', icon: 'wallet', kind: 'savings', savingGoal: 0, goalName: '储蓄目标', openingBalance: 0 }
@@ -1066,6 +1275,7 @@ function defaultState() {
     categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
     records: [],
     transfers: [],
+    animationsEnabled: true,
     hiddenNoteHistory: []
   };
 }
@@ -1075,6 +1285,9 @@ let state = null;
 let tab = 'home';
 let currentMonth = todayStr().slice(0, 7);
 let showAllBookRecords = false;
+let homeViewMode = 'time';
+let rankDetailOpen = false;
+let rankDetailTimer = null;
 let statsType = 'expense';
 let catTab = 'expense';
 let draft = null;
@@ -1191,7 +1404,8 @@ function migrate(s) {
     t.fee = Math.max(0, Math.round((Number(t.fee) || 0) * 100) / 100);
   });
   s.transfers = s.transfers.filter(t => t.amount > 0);
-  s.version = 6;
+  if (typeof s.animationsEnabled !== 'boolean') s.animationsEnabled = true;
+  s.version = 7;
   return s;
 }
 
@@ -1432,35 +1646,73 @@ function homeSums() {
   };
 }
 
-function transferListHtml(e) {
+function formatEntryTime(e) {
+  const date = e.date || todayStr();
+  let hh = '00', mm = '00';
+  const ts = Number(e.ts) || 0;
+  if (ts > 0) {
+    const d = new Date(ts);
+    hh = String(d.getHours()).padStart(2, '0');
+    mm = String(d.getMinutes()).padStart(2, '0');
+  }
+  return `${date} ${hh}:${mm}`;
+}
+
+function homeEmptyHtml() {
+  const period = showAllBookRecords ? '全部记录里' : '本月';
+  return `<div class="empty">
+    <div class="empty-ic">${getSvg('book')}</div>
+    <div>${period}还没有记录</div>
+    <div class="empty-sub">点击右下角「＋」记一笔，或用「转入 / 转出」在账本间转移</div>
+  </div>`;
+}
+
+function recordListHtml(r, opts) {
+  opts = opts || {};
+  const info = findCatInfo(r.type, r.catId);
+  let displayName = opts.name || info.cat.name;
+  if (!opts.name && info.parent) displayName = `${info.parent.name} - ${info.cat.name}`;
+  let amtCls = 'exp';
+  if (r.exclude) amtCls = 'gray';
+  else if (r.type === 'income') amtCls = 'inc';
+  const delay = Math.min(Number(opts.index) || 0, 10) * 22;
+  const time = opts.showTime ? `<div class="rec-time">${esc(formatEntryTime({ date: r.date, ts: r.ts }))}</div>` : '';
+  return `<div class="rec-item" data-rid="${r.id}" style="animation-delay:${delay}ms">
+    <div class="icon-box" style="color:${r.exclude ? 'var(--sub)' : (r.type === 'expense' ? 'var(--expense)' : 'var(--income)')}">${getSvg(info.cat.icon)}</div>
+    <div class="rec-main">
+      <div class="rec-name">${esc(displayName)}${r.feeRecord ? '<span class="transfer-tag">转账</span>' : ''}${r.exclude ? '<span class="exclude-tag">不计</span>' : ''}</div>
+      ${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ''}
+      ${time}
+    </div>
+    <div class="rec-amt ${amtCls}">${r.type === 'expense' ? '-' : '+'}${fmt(r.amount)}</div>
+  </div>`;
+}
+
+function transferListHtml(e, showTime, index) {
   const t = e.transfer;
   const isOut = e.type === 'transfer-out';
   const fee = Math.max(0, Number(t.fee) || 0);
   const title = isOut ? `转出至 ${t.toBookId ? getBook(t.toBookId).name : '未知账本'}` : `来自 ${t.fromBookId ? getBook(t.fromBookId).name : '未知账本'} 的转入`;
   const feeNote = fee > 0 ? `手续费 ¥${fmt(fee)} · 实际到账 ¥${fmt(e.amount)}` : '';
   const sub = [feeNote, e.note].filter(Boolean).join(' · ');
-  return `<div class="rec-item" data-tid="${t.id}">
+  const delay = Math.min(Number(index) || 0, 10) * 22;
+  const time = showTime ? `<div class="rec-time">${esc(formatEntryTime({ date: e.date, ts: e.ts }))}</div>` : '';
+  return `<div class="rec-item" data-tid="${t.id}" style="animation-delay:${delay}ms">
     <div class="icon-box" style="color:#4263D8;background:#EEF3FF;">${getSvg('transfer')}</div>
     <div class="rec-main">
       <div class="rec-name">${esc(title)}<span class="transfer-tag">转账</span></div>
       ${sub ? `<div class="rec-note">${esc(sub)}</div>` : ''}
+      ${time}
     </div>
     <div class="rec-amt trans">${isOut ? '-' : '+'}${fmt(e.amount)}</div>
   </div>`;
 }
 
-function homeListHtml() {
+function homeTimeListHtml() {
   const groups = {};
   homeMonthEntries().forEach(e => { (groups[e.date] = groups[e.date] || []).push(e); });
   const dates = Object.keys(groups).sort().reverse();
-
-  if (!dates.length) {
-    return `<div class="empty">
-      <div class="empty-ic">${getSvg('book')}</div>
-      <div>本月还没有记录</div>
-      <div class="empty-sub">点击右下角「＋」记一笔，或用「转入 / 转出」在账本间转移</div>
-    </div>`;
-  }
+  if (!dates.length) return homeEmptyHtml();
   return dates.map(d => {
     const items = groups[d].slice().sort((a, b) => b.ts - a.ts);
     let de = 0, di = 0, hasTransfer = false;
@@ -1474,28 +1726,71 @@ function homeListHtml() {
     const daySum = dayParts.join(' · ');
     return `<div class="day-group">
       <div class="day-head"><span>${dayLabel(d)}</span><span>${daySum || '不计入'}</span></div>
-      ${items.map(e => {
-        if (e.kind === 'transfer') return transferListHtml(e);
-        const r = e.record;
-        const info = findCatInfo(r.type, r.catId);
-        let displayName = info.cat.name;
-        if (info.parent) displayName = `${info.parent.name} - ${info.cat.name}`;
-
-        let amtCls = 'exp';
-        if (r.exclude) amtCls = 'gray';
-        else if (r.type === 'income') amtCls = 'inc';
-
-        return `<div class="rec-item" data-rid="${r.id}">
-          <div class="icon-box" style="color:${r.exclude ? 'var(--sub)' : (r.type==='expense' ? 'var(--expense)' : 'var(--income)')}">${getSvg(info.cat.icon)}</div>
-          <div class="rec-main">
-            <div class="rec-name">${esc(displayName)}${r.feeRecord ? '<span class="transfer-tag">转账</span>' : ''}${r.exclude ? '<span class="exclude-tag">不计</span>' : ''}</div>
-            ${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ''}
-          </div>
-          <div class="rec-amt ${amtCls}">${r.type === 'expense' ? '-' : '+'}${fmt(r.amount)}</div>
-        </div>`;
-      }).join('')}
+      ${items.map((e, idx) => e.kind === 'transfer'
+        ? transferListHtml(e, false, idx)
+        : recordListHtml(e.record, { index: idx })
+      ).join('')}
     </div>`;
   }).join('');
+}
+
+function homeCategoryListHtml() {
+  const entries = homeMonthEntries();
+  if (!entries.length) return homeEmptyHtml();
+  const groups = {};
+  entries.forEach(e => {
+    let key, type, name, icon;
+    if (e.kind === 'transfer') {
+      key = 'transfer'; type = 'transfer'; name = '转账'; icon = 'transfer';
+    } else {
+      const r = e.record;
+      const info = findCatInfo(r.type, r.catId);
+      const parent = info.parent || info.cat;
+      key = `${r.type}:${parent.id}`;
+      type = r.type;
+      name = parent.name;
+      icon = parent.icon;
+    }
+    if (!groups[key]) groups[key] = { key, type, name, icon, amount: 0, count: 0, accounted: 0, items: [] };
+    const g = groups[key];
+    g.items.push(e);
+    g.count++;
+    if (e.kind === 'record' && !e.record.exclude) {
+      g.amount += e.record.amount;
+      g.accounted++;
+    }
+  });
+  const list = Object.values(groups).sort((a, b) => {
+    const at = a.type === 'transfer' ? 1 : 0, bt = b.type === 'transfer' ? 1 : 0;
+    if (at !== bt) return at - bt;
+    return Math.abs(b.amount) - Math.abs(a.amount) || a.name.localeCompare(b.name, 'zh-CN');
+  });
+  return list.map((g, gi) => {
+    const items = g.items.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const right = g.type === 'transfer'
+      ? '转账'
+      : (g.accounted ? `${g.type === 'expense' ? '支' : '收'} ¥${fmt(g.amount)}` : '不计入');
+    const rows = items.map((e, idx) => {
+      if (e.kind === 'transfer') return transferListHtml(e, true, idx);
+      const info = findCatInfo(e.record.type, e.record.catId);
+      return recordListHtml(e.record, {
+        name: info.parent ? info.cat.name : info.cat.name,
+        showTime: true,
+        index: idx
+      });
+    }).join('');
+    return `<div class="day-group cat-group" style="animation-delay:${Math.min(gi, 8) * 32}ms">
+      <div class="day-head">
+        <span class="cat-head-left"><span class="cat-head-ic">${getSvg(g.icon)}</span><span>${esc(g.name)}</span><span class="cat-head-count">${g.count}笔</span></span>
+        <span>${right}</span>
+      </div>
+      ${rows}
+    </div>`;
+  }).join('');
+}
+
+function homeListHtml() {
+  return homeViewMode === 'category' ? homeCategoryListHtml() : homeTimeListHtml();
 }
 
 function homePlanHtml(book) {
@@ -1598,6 +1893,13 @@ function renderHome() {
         <div class="book-drop-add" id="dropAdd">＋ 新建账本</div>
       </div>
     </div>
+    <div class="records-toolbar">
+      <div class="records-toolbar-title">流水</div>
+      <div class="view-switch" role="group" aria-label="流水展示方式">
+        <button type="button" class="${homeViewMode === 'time' ? 'on' : ''}" data-home-view="time">按时间</button>
+        <button type="button" class="${homeViewMode === 'category' ? 'on' : ''}" data-home-view="category">按父类</button>
+      </div>
+    </div>
     <div class="records" id="homeRecords">${listHtml}</div>
   `;
 }
@@ -1635,6 +1937,7 @@ function updateHomeView() {
     toggleLabel.textContent = toggleText;
     restartAnim(toggleLabel, 'label-slide');
   }
+  $$('.view-switch [data-home-view]').forEach(b => b.classList.toggle('on', b.dataset.homeView === homeViewMode));
   const box = document.getElementById('homeRecords');
   if (box) {
     animateHeightChange(box, () => {
@@ -1644,6 +1947,8 @@ function updateHomeView() {
   }
   const drop = document.getElementById('bookDrop');
   if (drop) drop.hidden = true;
+  const bookBtn = document.getElementById('bookBtn');
+  if (bookBtn) bookBtn.classList.remove('open');
 }
 
 /* =============== 渲染：统计页 =============== */
@@ -1806,34 +2111,104 @@ function statsData() {
   const total = sumOf(list);
 
   const map = {};
+  const detailsMap = {};
   list.forEach(r => {
     const info = findCatInfo(r.type, r.catId);
-    const key = info.parent ? info.parent.id : info.cat.id;
+    const parent = info.parent || info.cat;
+    const key = parent.id;
     map[key] = (map[key] || 0) + r.amount;
+    if (!detailsMap[key]) detailsMap[key] = {};
+    const note = (r.note || '').trim();
+    const dkey = info.parent ? `sub:${info.cat.id}` : `note:${note || '__none'}`;
+    const label = info.parent ? info.cat.name : (note || '未分子类');
+    const icon = info.parent ? info.cat.icon : parent.icon;
+    if (!detailsMap[key][dkey]) detailsMap[key][dkey] = { label, icon, amount: 0, count: 0 };
+    detailsMap[key][dkey].amount += r.amount;
+    detailsMap[key][dkey].count++;
   });
   const items = Object.entries(map).map(([id, v]) => {
     const parent = (state.categories[statsType] || []).find(p => p.id === id);
     let cat;
     if (parent) cat = parent;
     else { const info = findCatInfo(statsType, id); cat = info.parent || info.cat; }
-    return { cat, value: Math.round(v * 100) / 100 };
+    const details = Object.values(detailsMap[id] || {})
+      .map(d => ({ ...d, amount: Math.round(d.amount * 100) / 100 }))
+      .sort((a, b) => b.amount - a.amount);
+    return { cat, value: Math.round(v * 100) / 100, details };
   }).sort((a, b) => b.value - a.value);
 
   const rankHtml = items.length ? items.map((it, idx) => {
     const p = total > 0 ? it.value / total * 100 : 0;
     const barColor = chartColor(statsType, idx);
     const iconColor = darkenColor(barColor, 0.12);
-    return `<div class="rank-item">
+    return `<div class="rank-item" data-rank-key="${it.cat.id}" role="button" tabindex="0" style="animation-delay:${Math.min(idx, 10) * 34}ms">
       <div class="rank-ic" style="background:${barColor}1A;color:${iconColor}">${getSvg(it.cat.icon)}</div>
       <div class="rank-main">
         <div class="rank-top"><span>${esc(it.cat.name)}</span><span class="rank-amt">${fmt(it.value)}</span></div>
         <div class="rank-bar"><i style="width:${p.toFixed(1)}%;background:${barColor}"></i></div>
       </div>
       <div class="rank-pct">${p.toFixed(1)}%</div>
+      <span class="rank-chevron" aria-hidden="true">⌄</span>
     </div>`;
   }).join('') : `<div class="empty-small">${showAllBookRecords ? '全部记录暂无数据' : '本月暂无数据'}</div>`;
 
   return { recs, total, items, rankHtml };
+}
+
+function rankDetailRowsHtml(item) {
+  const total = item.value || 0;
+  const rows = (item.details || []).map((d, i) => {
+    const pct = total > 0 ? d.amount / total * 100 : 0;
+    const color = chartColor(statsType, i);
+    return `<div class="rank-detail-row" style="--i:${i}">
+      <div class="rank-detail-ic" style="background:${color}1A;color:${darkenColor(color, 0.12)}">${getSvg(d.icon)}</div>
+      <div class="rank-detail-main">
+        <div class="rank-detail-top"><span>${esc(d.label)}</span><span class="rank-detail-amt">¥${fmt(d.amount)}</span></div>
+        <div class="rank-detail-bar"><i style="width:${pct.toFixed(1)}%;background:${color}"></i></div>
+        <div class="rank-detail-sub">${d.count} 笔 · ${pct.toFixed(1)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+  return rows || '<div class="empty-small">暂无子类明细</div>';
+}
+
+function openRankDetail(key) {
+  const d = statsData();
+  const item = d.items.find(it => it.cat.id === key);
+  if (!item) return;
+  if (rankDetailTimer) { clearTimeout(rankDetailTimer); rankDetailTimer = null; }
+  const count = (item.details || []).reduce((s, x) => s + x.count, 0);
+  $('#rankDetailTitle').textContent = item.cat.name;
+  $('#rankDetailMeta').textContent = `${showAllBookRecords ? '全部记录' : monthLabel(currentMonth)} · ${statsType === 'expense' ? '支出' : '收入'} · ${count} 笔 · ¥${fmt(item.value)}`;
+  $('#rankDetailList').innerHTML = rankDetailRowsHtml(item);
+  $('#rankMask').hidden = false;
+  $('#rankModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  rankDetailOpen = true;
+  requestAnimationFrame(() => {
+    const mask = $('#rankMask'), modal = $('#rankModal');
+    if (mask) mask.classList.add('show');
+    if (modal) modal.classList.add('show');
+  });
+}
+
+function closeRankDetail(immediate) {
+  if (!rankDetailOpen) return;
+  rankDetailOpen = false;
+  const mask = $('#rankMask'), modal = $('#rankModal');
+  if (mask) mask.classList.remove('show');
+  if (modal) modal.classList.remove('show');
+  const finish = () => {
+    if (mask) mask.hidden = true;
+    if (modal) modal.hidden = true;
+    if (document.body.style.overflow === 'hidden' && !document.querySelector('.sheet.show')) document.body.style.overflow = '';
+    rankDetailTimer = null;
+  };
+  if (immediate || !animationsOn()) finish();
+  else {
+    if (rankDetailTimer) clearTimeout(rankDetailTimer);
+    rankDetailTimer = setTimeout(finish, 400);
+  }
 }
 
 function renderStats() {
@@ -1879,6 +2254,7 @@ function renderStats() {
 /* 仅刷新统计页的图表区域，避免整页重绘 */
 function updateStatsView() {
   if (!document.getElementById('statsMonthLabel')) { renderStats(); return; }
+  if (rankDetailOpen) closeRankDetail(true);
   const d = statsData();
   const monthLabelEl = document.getElementById('statsMonthLabel');
   const newMonthLabel = showAllBookRecords ? '全部记录' : monthLabel(currentMonth);
@@ -2002,6 +2378,17 @@ function renderMe() {
       <button class="btn-outline" id="openDataBtn">📦 打开数据管理</button>
       <div class="tip">
         可导出全部或按账本、按月份备份，也能删除指定账本或月份的数据。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">动画效果</div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">界面动画</div>
+          <div class="setting-desc">关闭后将停用页面切换、弹层、列表和数字变化等所有动画，界面立即响应。</div>
+        </div>
+        <button class="toggle" id="animToggle" data-act="toggleanim" data-on="${state.animationsEnabled === false ? '0' : '1'}" aria-label="关闭所有动画"><i></i></button>
       </div>
     </div>
     <div style="height:16px"></div>
@@ -2936,6 +3323,7 @@ function importData(file) {
       state = migrate(s);
       if (!state.books.some(b => b.id === state.currentBookId)) state.currentBookId = state.books[0].id;
       reconcileTransferFeeRecords();
+      applyAnimationPreference();
       saveState();
       render();
       if (dataSheetOpen) renderDataSheet();
@@ -2951,6 +3339,7 @@ function clearAll() {
   if (!confirm('确定清空全部数据？此操作不可恢复！')) return;
   if (!confirm('再次确认：所有账本和记录都会被删除')) return;
   state = defaultState();
+  applyAnimationPreference();
   saveState();
   currentMonth = todayStr().slice(0, 7);
   render();
@@ -2971,12 +3360,25 @@ $('#page-home').addEventListener('click', e => {
   if (t.closest('[data-act="toggleAll"]')) { showAllBookRecords = !showAllBookRecords; updateHomeView(); return; }
   if (t.closest('[data-act="prev"]')) { shiftMonth(-1); return; }
   if (t.closest('[data-act="next"]')) { shiftMonth(1); return; }
+  const viewBtn = t.closest('[data-home-view]');
+  if (viewBtn) {
+    if (homeViewMode !== viewBtn.dataset.homeView) {
+      homeViewMode = viewBtn.dataset.homeView;
+      updateHomeView();
+    }
+    return;
+  }
   const trAct = t.closest('[data-transfer]');
   if (trAct) { openAddSheet('transfer', { direction: trAct.dataset.transfer }); return; }
   if (t.closest('[data-open-book]')) { openBookSheet(state.currentBookId); return; }
   if (t.closest('#bookBtn')) {
     const drop = $('#bookDrop');
-    if (drop) drop.hidden = !drop.hidden;
+    if (drop) {
+      const open = drop.hidden;
+      drop.hidden = !open;
+      const btn = $('#bookBtn');
+      if (btn) btn.classList.toggle('open', open);
+    }
     return;
   }
   const sel = t.closest('[data-selbook]');
@@ -2992,7 +3394,11 @@ $('#page-home').addEventListener('click', e => {
 document.addEventListener('click', e => {
   const drop = document.getElementById('bookDrop');
   if (drop && !drop.hidden) {
-    if (!e.target.closest('#bookBtn') && !e.target.closest('#bookDrop')) drop.hidden = true;
+    if (!e.target.closest('#bookBtn') && !e.target.closest('#bookDrop')) {
+      drop.hidden = true;
+      const btn = document.getElementById('bookBtn');
+      if (btn) btn.classList.remove('open');
+    }
   }
   if (!e.target.closest('#noteWrap') && !e.target.closest('#noteHistory') && !e.target.closest('#catArea')) {
     hideNoteHistory();
@@ -3004,6 +3410,8 @@ $('#page-stats').addEventListener('click', e => {
   if (e.target.closest('[data-act="toggleAllStats"]')) { showAllBookRecords = !showAllBookRecords; updateStatsView(); return; }
   if (e.target.closest('[data-act="prev"]')) { shiftMonth(-1); return; }
   if (e.target.closest('[data-act="next"]')) { shiftMonth(1); return; }
+  const rank = e.target.closest('[data-rank-key]');
+  if (rank) { openRankDetail(rank.dataset.rankKey); return; }
   const st = e.target.closest('[data-stype]');
   if (st) { statsType = st.dataset.stype; updateStatsView(); return; }
   const tr = e.target.closest('[data-trange]');
@@ -3025,6 +3433,7 @@ $('#page-me').addEventListener('click', e => {
   const act = t.closest('[data-act]');
   if (act) {
     const a = act.dataset.act;
+    if (a === 'toggleanim') { toggleAnimations(); return; }
     if (a === 'editbook') { openBookSheet(act.dataset.bid); return; }
     if (a === 'delbook') { deleteBook(act.dataset.bid); return; }
     
@@ -3096,6 +3505,9 @@ $('#mask').addEventListener('click', () => {
   if ($('#bookSheet').classList.contains('show')) closeBookSheet();
   if ($('#catSheet').classList.contains('show')) closeCatSheet();
 });
+
+$('#rankMask').addEventListener('click', () => closeRankDetail());
+$('#rankClose').addEventListener('click', () => closeRankDetail());
 
 $('#dmBody').addEventListener('click', e => {
   const btn = e.target.closest('[data-dact]');
@@ -3516,6 +3928,12 @@ $('#trFee').addEventListener('input', e => {
 })();
 
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && rankDetailOpen) { closeRankDetail(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest && e.target.closest('.rank-item')) {
+    e.preventDefault();
+    openRankDetail(e.target.closest('.rank-item').dataset.rankKey);
+    return;
+  }
   if (e.key === 'Enter' && draft) { e.preventDefault(); saveRecord(); }
   if (e.key === 'Escape' && draft) closeAddSheet();
 });
@@ -3598,6 +4016,7 @@ fab.addEventListener('pointercancel', () => {
 /* =============== 启动 =============== */
 state = loadState();
 reconcileTransferFeeRecords();
+applyAnimationPreference();
 saveState();
 setTab('home');
 </script>
