@@ -1284,7 +1284,7 @@ function arcPath(cx, cy, R, r, a0, a1) {
 }
 
 function donutHtml(items, total) {
-  if (!items.length || total <= 0) return '<div class="empty-small">本月暂无数据</div>';
+  if (!items.length || total <= 0) return `<div class="empty-small">${showAllBookRecords ? '全部记录暂无数据' : '本月暂无数据'}</div>`;
   const cx = 80, cy = 80, R = 68, r = 46;
   let paths = '';
   
@@ -1339,20 +1339,31 @@ function renderCompare(monthRecs) {
 }
 
 function renderTrend(type) {
-  const n = trendRange;
-  const [cy, cm] = currentMonth.split('-').map(Number);
-  const months = [];
-  for (let i = n - 1; i >= 0; i--) {
-    const d = new Date(cy, cm - 1 - i, 1);
-    months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  let months = [];
+  if (showAllBookRecords) {
+    const withData = new Set();
+    state.records.forEach(r => {
+      if (r.bookId === state.currentBookId && r.type === type && !r.exclude) {
+        withData.add(r.date.slice(0, 7));
+      }
+    });
+    months = Array.from(withData).sort();
+  } else {
+    const [cy, cm] = currentMonth.split('-').map(Number);
+    for (let i = trendRange - 1; i >= 0; i--) {
+      const d = new Date(cy, cm - 1 - i, 1);
+      months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    }
   }
+  const n = months.length;
+  if (!n) return `<div class="empty-small">${showAllBookRecords ? '全部记录内暂无数据' : '所选周期内暂无数据'}</div>`;
   const values = months.map(m => {
     const recs = state.records.filter(r =>
       r.bookId === state.currentBookId && r.type === type && r.date.startsWith(m) && !r.exclude
     );
     return sumOf(recs);
   });
-  if (values.every(v => v === 0)) return '<div class="empty-small">所选周期内暂无数据</div>';
+  if (values.every(v => v === 0)) return `<div class="empty-small">${showAllBookRecords ? '全部记录内暂无数据' : '所选周期内暂无数据'}</div>`;
 
   const maxV = Math.max(...values, 1);
   const W = 320, H = 160;
@@ -1361,7 +1372,7 @@ function renderTrend(type) {
   const cH = H - padT - padB;
 
   const points = values.map((v, i) => {
-    const x = padL + (cW / (values.length - 1 || 1)) * i;
+    const x = n === 1 ? padL + cW / 2 : padL + (cW / (n - 1)) * i;
     const y = padT + cH - (v / maxV) * cH;
     return [x, y];
   });
@@ -1417,7 +1428,7 @@ function renderTrend(type) {
 }
 
 function statsData() {
-  const recs = state.records.filter(r => r.bookId === state.currentBookId && r.date.startsWith(currentMonth));
+  const recs = state.records.filter(r => r.bookId === state.currentBookId && (showAllBookRecords || r.date.startsWith(currentMonth)));
   const list = recs.filter(r => r.type === statsType && !r.exclude);
   const total = sumOf(list);
 
@@ -1447,7 +1458,7 @@ function statsData() {
       </div>
       <div class="rank-pct">${p.toFixed(1)}%</div>
     </div>`;
-  }).join('') : '<div class="empty-small">本月暂无数据</div>';
+  }).join('') : `<div class="empty-small">${showAllBookRecords ? '全部记录暂无数据' : '本月暂无数据'}</div>`;
 
   return { recs, total, items, rankHtml };
 }
@@ -1457,9 +1468,10 @@ function renderStats() {
     <div class="page-head">
       <div class="page-title">统计</div>
       <div class="month-nav">
-        <button class="m-btn dark" data-act="prev">‹</button>
-        <span id="statsMonthLabel">${monthLabel(currentMonth)}</span>
-        <button class="m-btn dark" data-act="next">›</button>
+        <button class="m-btn dark" data-act="prev" ${showAllBookRecords ? 'hidden' : ''}>‹</button>
+        <span id="statsMonthLabel">${showAllBookRecords ? '全部记录' : monthLabel(currentMonth)}</span>
+        <button class="m-btn dark" data-act="next" ${showAllBookRecords ? 'hidden' : ''}>›</button>
+        <button class="m-btn dark" data-act="toggleAllStats"><span id="statsToggleLabel">${showAllBookRecords ? '本月' : '全部'}</span></button>
       </div>
     </div>
     <div class="seg">
@@ -1474,7 +1486,7 @@ function renderStats() {
     <div class="card">
       <div class="card-title-row">
         <div class="card-title" id="statsTrendTitle">支出趋势</div>
-        <div class="trend-range">
+        <div class="trend-range" id="statsTrendRange" ${showAllBookRecords ? 'hidden' : ''}>
           <button data-trange="3" class="${trendRange === 3 ? 'on' : ''}">近3月</button>
           <button data-trange="6" class="${trendRange === 6 ? 'on' : ''}">近6月</button>
           <button data-trange="12" class="${trendRange === 12 ? 'on' : ''}">近1年</button>
@@ -1495,7 +1507,24 @@ function renderStats() {
 function updateStatsView() {
   if (!document.getElementById('statsMonthLabel')) { renderStats(); return; }
   const d = statsData();
-  document.getElementById('statsMonthLabel').textContent = monthLabel(currentMonth);
+  const monthLabelEl = document.getElementById('statsMonthLabel');
+  const newMonthLabel = showAllBookRecords ? '全部记录' : monthLabel(currentMonth);
+  if (monthLabelEl && monthLabelEl.textContent !== newMonthLabel) {
+    monthLabelEl.textContent = newMonthLabel;
+    restartAnim(monthLabelEl, 'label-slide');
+  }
+  const statsPrev = document.querySelector('#page-stats .month-nav [data-act="prev"]');
+  const statsNext = document.querySelector('#page-stats .month-nav [data-act="next"]');
+  if (statsPrev) statsPrev.hidden = showAllBookRecords;
+  if (statsNext) statsNext.hidden = showAllBookRecords;
+  const statsToggle = document.getElementById('statsToggleLabel');
+  const statsToggleText = showAllBookRecords ? '本月' : '全部';
+  if (statsToggle && statsToggle.textContent !== statsToggleText) {
+    statsToggle.textContent = statsToggleText;
+    restartAnim(statsToggle, 'label-slide');
+  }
+  const trendRangeEl = document.getElementById('statsTrendRange');
+  if (trendRangeEl) trendRangeEl.hidden = showAllBookRecords;
   $$('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.stype === statsType));
   $$('.trend-range button').forEach(b => b.classList.toggle('on', Number(b.dataset.trange) === trendRange));
   document.getElementById('statsTrendTitle').textContent = statsType === 'expense' ? '支出趋势' : '收入趋势';
@@ -2353,6 +2382,7 @@ document.addEventListener('click', e => {
 
 /* 统计页 */
 $('#page-stats').addEventListener('click', e => {
+  if (e.target.closest('[data-act="toggleAllStats"]')) { showAllBookRecords = !showAllBookRecords; updateStatsView(); return; }
   if (e.target.closest('[data-act="prev"]')) { shiftMonth(-1); return; }
   if (e.target.closest('[data-act="next"]')) { shiftMonth(1); return; }
   const st = e.target.closest('[data-stype]');
