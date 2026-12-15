@@ -2,9 +2,15 @@
 
 一个离线 Android 记账应用：界面使用 HTML/CSS/JS 实现，通过 WebView 打包为原生 APK；账目数据保存在本机 WebView 的 `localStorage` 中，不联网。
 
-- 最新版本：**v1.2（versionCode 3）**
+- 最新版本：**v0.2.1（versionCode 201）**
 - 安装包：[outputs/我的记账.apk](outputs/我的记账.apk)
 - 网页版源码：[work/我的记账.html](work/我的记账.html)
+
+## 版本与回滚
+
+版本号格式为 `0.2.x`，每次修改递增 `x`，并对应 Git 标签 `v0.2.x`。需要回滚时执行 `git checkout v0.2.x`。
+
+Android 的 `versionCode` 使用 `200 + x`（例如 0.2.1 对应 201），确保新版本可以覆盖安装旧版本。
 
 ## 目录结构
 

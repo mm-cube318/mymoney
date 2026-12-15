@@ -89,13 +89,27 @@ input,select{font-family:inherit;font-size:inherit;color:inherit;}
 @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
 .page-fade { animation: pageFade .22s ease both; }
 .swap-slow { animation: swapIn .52s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.label-slide { animation: labelSlide .34s cubic-bezier(0.22, 1, 0.36, 1); }
+.stats-refresh { animation: statsReveal .42s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes catIn {
-  from { opacity: 0; transform: scale(0.72); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes chipIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(5px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes noteChipIn {
+  from { opacity: 0; transform: translateY(5px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes statsReveal {
+  from { transform: translateY(10px); clip-path: inset(0 0 100% 0); }
+  to { transform: translateY(0); clip-path: inset(0 0 0 0); }
+}
+@keyframes labelSlide {
+  from { transform: translateY(6px); }
+  to { transform: translateY(0); }
 }
 @keyframes amountBump {
   0% { transform: translateY(0); }
@@ -182,7 +196,7 @@ input,select{font-family:inherit;font-size:inherit;color:inherit;}
 .seg-btn{flex:1;padding:8px 0;border-radius:10px;font-size:14px;color:#555;font-weight:500;transition:all .2s;}
 .seg-btn.active{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.06);}
 .card{background:#fff;border-radius:16px;margin:0 12px 12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.02); animation: slideInUp 0.3s ease both;}
-#page-stats .card{animation-duration:.45s;}
+#page-stats .card{animation: statsReveal .44s cubic-bezier(0.22,1,0.36,1) backwards;}
 .card-title{font-size:14px;font-weight:600;margin-bottom:10px;color:var(--text);}
 .card-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
 .card-title-row .card-title{margin-bottom:0;}
@@ -340,7 +354,7 @@ input,select{font-family:inherit;font-size:inherit;color:inherit;}
 .cat-area{flex:0 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden;}
 .cat-scroll{flex:0 1 auto;overflow-y:auto;min-height:0;max-height:none;}
 .cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px 0;padding:3px 8px;}
-.cat-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:10px;min-width:0;transition:all .2s;animation: catIn .32s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;}
+.cat-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:10px;min-width:0;transition:all .2s;animation: catIn .44s cubic-bezier(0.22, 1, 0.36, 1) backwards;}
 .cat-item.active{background:#F2F2F2;}
 .cat-ic{width:31px;height:31px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .2s;}
 .cat-ic .line-icon{width:19px;height:19px;}
@@ -350,7 +364,7 @@ input,select{font-family:inherit;font-size:inherit;color:inherit;}
 
 #subCatBar{flex:none;}
 .sub-cat-bar{display:flex;flex-wrap:wrap;gap:6px;padding:2px 10px 5px;}
-.sub-chip{display:flex;align-items:center;gap:3px;padding:4px 9px;border-radius:14px;background:#F5F5F5;font-size:11.5px;color:#555;border:1px solid transparent;white-space:nowrap;animation: chipIn .26s cubic-bezier(0.22, 1, 0.36, 1) backwards;}
+.sub-chip{display:flex;align-items:center;gap:3px;padding:4px 9px;border-radius:14px;background:#F5F5F5;font-size:11.5px;color:#555;border:1px solid transparent;white-space:nowrap;animation: chipIn .42s cubic-bezier(0.22, 1, 0.36, 1) backwards;}
 .sub-chip .line-icon{width:15px;height:15px;}
 .sub-chip.active{background:#EAEAEA;color:var(--text);border-color:#DDD;font-weight:600;}
 
@@ -361,13 +375,14 @@ input,select{font-family:inherit;font-size:inherit;color:inherit;}
 .note-wrap{width:100%;flex:none;position:relative;min-width:0;}
 .note-wrap .note-inp{width:100%;}
 .note-history{display:flex;align-items:center;gap:6px;width:100%;flex:none;padding:0 12px;max-height:0;opacity:0;pointer-events:none;overflow-x:auto;overflow-y:hidden;
-  background:transparent;scrollbar-width:none;
-  transition:max-height .26s cubic-bezier(0.22,1,0.36,1),padding .26s cubic-bezier(0.22,1,0.36,1),opacity .18s ease;}
-.note-history.open{max-height:48px;padding:3px 12px 5px;opacity:1;pointer-events:auto;}
+  background:transparent;scrollbar-width:none;transform:translateY(-6px);
+  transition:max-height .4s cubic-bezier(0.22,1,0.36,1),padding .4s cubic-bezier(0.22,1,0.36,1),opacity .28s ease,transform .4s cubic-bezier(0.22,1,0.36,1);}
+.note-history.open{max-height:48px;padding:3px 12px 5px;opacity:1;pointer-events:auto;transform:translateY(0);}
 .note-history::-webkit-scrollbar{display:none;}
 .note-history-title{flex:none;font-size:11px;color:var(--sub);padding-right:2px;}
 .note-history-item{flex:none;max-width:150px;padding:6px 10px;font-size:12px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:#F5F5F5;color:#555;border:1px solid #ECECEC;user-select:none;-webkit-touch-callout:none;touch-action:pan-x;
+  animation: noteChipIn .42s cubic-bezier(0.22,1,0.36,1) backwards;
   transition:max-width .2s ease,opacity .18s ease,transform .2s ease,padding .2s ease,border-width .2s ease;}
 .note-history-item:active{background:#F5F5F5;color:var(--text);}
 .note-history-item.removing{max-width:0;opacity:0;transform:translateY(4px);padding-left:0;padding-right:0;border-width:0;}
@@ -383,9 +398,10 @@ input,select{font-family:inherit;font-size:inherit;color:inherit;}
 .del-record-btn{width:100%;padding:10px;border-radius:10px;background:rgba(255, 8, 68, 0.05);color:var(--expense);font-size:13px;font-weight:500;}
 
 .keypad-wrap{flex:none;min-height:0;max-height:200px;overflow:hidden;opacity:1;
-  transition:max-height .4s cubic-bezier(0.4,0,0.2,1),opacity .4s ease;}
+  transition:max-height .42s cubic-bezier(0.4,0,0.2,1),opacity .34s ease;}
 /* 系统键盘（如编辑“详情”）弹出时，平滑收起自定义数字键盘，避免面板被挤压错位 */
-html.kb-open #addSheet .keypad-wrap{max-height:0;opacity:0;pointer-events:none;}
+html.kb-open #addSheet .keypad-wrap{max-height:0;opacity:0;pointer-events:none;
+  transition:max-height .6s cubic-bezier(0.4,0,0.2,1),opacity .45s ease;}
 .keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#EAEAEA;}
 .keypad button{background:#fff;height:44px;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;user-select:none;transition:background .12s, transform .12s;}
 .keypad button:active{background:#F1F1F1; color:var(--text);transform:scale(0.94);}
@@ -768,6 +784,35 @@ function animateHeightChange(el, update) {
   if (skipAnim) return;
   const to = el.getBoundingClientRect().height;
   animateHeightFromTo(el, from, to);
+}
+
+/* 数字切换时使用轻量缓动，让总收支变化更平滑 */
+function animateNumber(el, from, to, duration) {
+  if (!el) return;
+  if (el._numRaf) { cancelAnimationFrame(el._numRaf); el._numRaf = 0; }
+  const diff = to - from;
+  if (!heightAnimEnabled() || Math.abs(diff) < 0.005) {
+    el.textContent = fmt(to);
+    return;
+  }
+  const dur = duration || 420;
+  const start = performance.now();
+  const tick = now => {
+    const p = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(from + diff * eased);
+    if (p < 1) el._numRaf = requestAnimationFrame(tick);
+    else { el._numRaf = 0; el.textContent = fmt(to); }
+  };
+  el._numRaf = requestAnimationFrame(tick);
+}
+function updateHomeSum(el, to) {
+  if (!el) return;
+  const shown = Number(String(el.textContent || '').replace(/,/g, ''));
+  const stored = Number(el.dataset.val);
+  const from = Number.isFinite(shown) ? shown : (Number.isFinite(stored) ? stored : 0);
+  el.dataset.val = String(to);
+  animateNumber(el, from, to);
 }
 
 function calcExpr(expr) {
@@ -1175,12 +1220,12 @@ function renderHome() {
         <button class="m-btn" data-act="prev" ${showAllBookRecords ? 'hidden' : ''}>‹</button>
         <div class="m-label" id="homeMonthLabel">${showAllBookRecords ? '全部记录' : monthLabel(currentMonth)}</div>
         <button class="m-btn" data-act="next" ${showAllBookRecords ? 'hidden' : ''}>›</button>
-        <button class="m-btn" data-act="toggleAll">${showAllBookRecords ? '本月' : '全部'}</button>
+        <button class="m-btn" data-act="toggleAll"><span id="homeToggleLabel">${showAllBookRecords ? '本月' : '全部'}</span></button>
       </div>
       <div class="sum-row">
-        <div><div class="sum-label">支出</div><div class="sum-val" id="homeSumExp">${fmt(exp)}</div></div>
-        <div><div class="sum-label">收入</div><div class="sum-val" id="homeSumInc">${fmt(inc)}</div></div>
-        <div><div class="sum-label">结余</div><div class="sum-val" id="homeSumNet">${fmt(inc - exp)}</div></div>
+        <div><div class="sum-label">支出</div><div class="sum-val" id="homeSumExp" data-val="${exp}">${fmt(exp)}</div></div>
+        <div><div class="sum-label">收入</div><div class="sum-val" id="homeSumInc" data-val="${inc}">${fmt(inc)}</div></div>
+        <div><div class="sum-label">结余</div><div class="sum-val" id="homeSumNet" data-val="${inc - exp}">${fmt(inc - exp)}</div></div>
       </div>
       <div class="book-drop" id="bookDrop" hidden>
         ${bookItems}
@@ -1195,15 +1240,35 @@ function renderHome() {
 function updateHomeView() {
   if (tab !== 'home' || !document.getElementById('homeMonthLabel')) { renderHome(); return; }
   const { exp, inc } = homeSums();
-  document.getElementById('homeMonthLabel').textContent = monthLabel(currentMonth);
-  document.getElementById('homeSumExp').textContent = fmt(exp);
-  document.getElementById('homeSumInc').textContent = fmt(inc);
-  document.getElementById('homeSumNet').textContent = fmt(inc - exp);
+  const labelEl = document.getElementById('homeMonthLabel');
+  const newLabel = showAllBookRecords ? '全部记录' : monthLabel(currentMonth);
+  if (labelEl && labelEl.textContent !== newLabel) {
+    labelEl.textContent = newLabel;
+    restartAnim(labelEl, 'label-slide');
+  }
+  const sumExp = document.getElementById('homeSumExp');
+  const sumInc = document.getElementById('homeSumInc');
+  const sumNet = document.getElementById('homeSumNet');
+  updateHomeSum(sumExp, exp);
+  updateHomeSum(sumInc, inc);
+  updateHomeSum(sumNet, inc - exp);
+  const prevBtn = document.querySelector('#page-home .month-row [data-act="prev"]');
+  const nextBtn = document.querySelector('#page-home .month-row [data-act="next"]');
+  if (prevBtn) prevBtn.hidden = showAllBookRecords;
+  if (nextBtn) nextBtn.hidden = showAllBookRecords;
+  const toggleLabel = document.getElementById('homeToggleLabel');
+  const toggleText = showAllBookRecords ? '本月' : '全部';
+  if (toggleLabel && toggleLabel.textContent !== toggleText) {
+    toggleLabel.textContent = toggleText;
+    restartAnim(toggleLabel, 'label-slide');
+  }
   const box = document.getElementById('homeRecords');
-  animateHeightChange(box, () => {
-    box.innerHTML = homeListHtml();
-  });
-  restartAnim(box, 'swap-in');
+  if (box) {
+    animateHeightChange(box, () => {
+      box.innerHTML = homeListHtml();
+    });
+    restartAnim(box, 'swap-in');
+  }
   const drop = document.getElementById('bookDrop');
   if (drop) drop.hidden = true;
 }
@@ -1438,13 +1503,14 @@ function updateStatsView() {
   const compareEl = document.getElementById('statsCompare');
   const trendEl = document.getElementById('statsTrend');
   const rankEl = document.getElementById('statsRank');
+  const hadContent = [donutEl, compareEl, trendEl, rankEl].map(el => !!(el && el.innerHTML.trim()));
   animateHeightChange(donutEl, () => { donutEl.innerHTML = donutHtml(d.items, d.total); });
   animateHeightChange(compareEl, () => { compareEl.innerHTML = renderCompare(d.recs); });
   animateHeightChange(trendEl, () => { trendEl.innerHTML = renderTrend(statsType); });
   animateHeightChange(rankEl, () => { rankEl.innerHTML = d.rankHtml; });
-  // 放慢刷新动效，避免图表一闪而过
-  ['statsDonut', 'statsCompare', 'statsTrend', 'statsRank'].forEach(id => {
-    restartAnim(document.getElementById(id), 'swap-slow');
+  // 数据刷新改为上滑揭幕，不再使用淡入淡出；首次渲染由卡片入场负责
+  [donutEl, compareEl, trendEl, rankEl].forEach((el, i) => {
+    if (hadContent[i]) restartAnim(el, 'stats-refresh');
   });
 }
 
@@ -1702,7 +1768,7 @@ function renderCatGrid() {
   const parents = state.categories[draft.type] || [];
   const curParentId = currentParentId();
   $('#catGrid').innerHTML = parents.map((p, i) => `
-    <button class="cat-item ${p.id === curParentId ? 'active' : ''}" data-pcat="${p.id}" style="animation-delay:${Math.min(i * 20, 160)}ms">
+    <button class="cat-item ${p.id === curParentId ? 'active' : ''}" data-pcat="${p.id}" style="animation-delay:${Math.min(i * 28, 180)}ms">
       <span class="cat-ic" style="color:${draft.type === 'expense' ? 'var(--text)' : 'var(--income)'}">${getSvg(p.icon)}</span>
       <span class="cat-nm">${esc(p.name)}</span>
     </button>`).join('');
@@ -1715,7 +1781,7 @@ function renderSubChips() {
   if (expanded && expanded.children && expanded.children.length) {
     subHtml = `<div class="sub-cat-bar">
       ${expanded.children.map((c, i) => `
-        <button class="sub-chip ${draft.catId === c.id ? 'active' : ''}" data-schip="${c.id}" style="animation-delay:${Math.min(i * 18, 120)}ms">
+        <button class="sub-chip ${draft.catId === c.id ? 'active' : ''}" data-schip="${c.id}" style="animation-delay:${Math.min(i * 26, 160)}ms">
           <span style="color:var(--text)">${getSvg(c.icon)}</span><span>${esc(c.name)}</span>
         </button>`).join('')}
     </div>`;
@@ -1856,8 +1922,8 @@ function showNoteHistory() {
   if (!list.length) { hideNoteHistory(); return; }
   const collator = new Intl.Collator('zh-CN-u-co-pinyin', { numeric: true, sensitivity: 'base' });
   list.sort((a, b) => collator.compare(a, b));
-  box.innerHTML = `<span class="note-history-title">常用 · 长按删除</span>` + list.map(n =>
-    `<button type="button" class="note-history-item" data-note="${esc(n)}">${esc(n)}</button>`).join('');
+  box.innerHTML = `<span class="note-history-title">常用 · 长按删除</span>` + list.map((n, i) =>
+    `<button type="button" class="note-history-item" data-note="${esc(n)}" style="animation-delay:${Math.min(i * 28, 180)}ms">${esc(n)}</button>`).join('');
   box.classList.add('open');
 }
 
@@ -2259,7 +2325,7 @@ $$('.tab').forEach(btn => btn.addEventListener('click', () => setTab(btn.dataset
 /* 首页 */
 $('#page-home').addEventListener('click', e => {
   const t = e.target;
-  if (t.closest('[data-act="toggleAll"]')) { showAllBookRecords = !showAllBookRecords; render(); return; }
+  if (t.closest('[data-act="toggleAll"]')) { showAllBookRecords = !showAllBookRecords; updateHomeView(); return; }
   if (t.closest('[data-act="prev"]')) { shiftMonth(-1); return; }
   if (t.closest('[data-act="next"]')) { shiftMonth(1); return; }
   if (t.closest('#bookBtn')) {
