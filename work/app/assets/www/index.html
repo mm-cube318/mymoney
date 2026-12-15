@@ -39,7 +39,7 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 [hidden]{display:none !important;}
-html,body{margin:0;padding:0;height:100%;}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior-y:none;}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--bg);color:var(--text);font-size:15px;
@@ -51,7 +51,19 @@ button{font-family:inherit;border:none;background:none;color:inherit;font-size:i
 button:active, .rec-item:active, .cat-item:active, .sub-chip:active { transform: scale(0.96); opacity: 0.8; }
 input,select{font-family:inherit;font-size:inherit;color:inherit;}
 
-.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom));}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom));position:relative;z-index:2;}
+#page-home.overscroll-snap,#page-stats.overscroll-snap,#page-me.overscroll-snap{transition:transform .34s cubic-bezier(0.22,1,0.36,1);}
+
+/* 顶部/底部边界缓冲提示 */
+.overscroll-hint{
+  position:fixed;left:0;right:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  color:#A5A5A5;font-size:12px;line-height:1;letter-spacing:.5px;white-space:nowrap;
+  pointer-events:none;user-select:none;-webkit-user-select:none;
+  opacity:0;transition:opacity .22s ease,transform .26s ease;will-change:opacity;
+}
+.overscroll-hint i{display:block;width:16px;height:1px;border-radius:1px;background:#D6D6D6;flex:none;}
+.overscroll-hint.top{top:calc(12px + env(safe-area-inset-top));}
+.overscroll-hint.bottom{bottom:calc(66px + env(safe-area-inset-bottom));}
 
 /* 全局 SVG 图标样式 */
 .line-icon {
@@ -461,6 +473,9 @@ html.kb-open #addSheet .keypad-wrap{max-height:0;opacity:0;pointer-events:none;
   <div id="page-stats" hidden></div>
   <div id="page-me" hidden></div>
 </div>
+
+<div class="overscroll-hint top" id="overscrollTopHint"><i></i><span>再怎么滑也没有啦</span><i></i></div>
+<div class="overscroll-hint bottom" id="overscrollBottomHint"><i></i><span>再怎么滑也没有啦</span><i></i></div>
 
 <button class="fab" id="fab"><span class="plus">＋</span></button>
 
@@ -2730,6 +2745,137 @@ $('#recDate').addEventListener('change', e => {
   });
   document.addEventListener('focusout', () => setTimeout(syncKeyboardState, 90));
   setTimeout(syncKeyboardState, 100);
+})();
+
+/* =============== 页面顶部/底部边界缓冲 =============== */
+(function setupOverscroll() {
+  const topHint = document.getElementById('overscrollTopHint');
+  const bottomHint = document.getElementById('overscrollBottomHint');
+  if (!topHint || !bottomHint) return;
+  const MAX_PULL = 96;
+  const FACTOR = 0.5;
+  const HINT_OFFSET = 6;
+  let active = false;
+  let pageEl = null;
+  let startX = 0, startY = 0, startScroll = 0, maxScroll = 0;
+  let dir = 0, pull = 0;
+  let snapTimer = 0;
+
+  function getScrollTop() {
+    return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+  }
+  function getMaxScroll() {
+    return Math.max(0, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - window.innerHeight);
+  }
+  function setHintInitial(hint, sign, restoreTransition) {
+    hint.style.opacity = '0';
+    hint.style.transform = `translateY(${sign * HINT_OFFSET}px)`;
+    hint.style.transition = restoreTransition ? '' : 'none';
+  }
+  function resetVisual(restoreTransition) {
+    if (pageEl) {
+      pageEl.style.transform = '';
+      pageEl.classList.remove('overscroll-snap');
+    }
+    setHintInitial(topHint, -1, restoreTransition);
+    setHintInitial(bottomHint, 1, restoreTransition);
+    dir = 0;
+    pull = 0;
+  }
+  function applyDrag() {
+    const y = dir > 0 ? pull : -pull;
+    pageEl.style.transform = `translate3d(0, ${y}px, 0)`;
+    const progress = Math.min(1, pull / MAX_PULL);
+    const topVisible = dir > 0;
+    const bottomVisible = dir < 0;
+    topHint.style.opacity = topVisible ? String(progress) : '0';
+    bottomHint.style.opacity = bottomVisible ? String(progress) : '0';
+    topHint.style.transform = `translateY(${(topVisible ? (progress - 1) : -1) * HINT_OFFSET}px)`;
+    bottomHint.style.transform = `translateY(${(bottomVisible ? (1 - progress) : 1) * HINT_OFFSET}px)`;
+  }
+  function onStart(e) {
+    if (e.touches.length !== 1) return;
+    if (document.body.style.overflow === 'hidden') return;
+    if (!e.target.closest || !e.target.closest('.app')) return;
+    if (e.target.closest('input, textarea, select')) return;
+    pageEl = currentPageEl();
+    if (!pageEl || pageEl.classList.contains('overscroll-snap')) return;
+    const t = e.touches[0];
+    active = true;
+    startX = t.clientX;
+    startY = t.clientY;
+    startScroll = getScrollTop();
+    maxScroll = getMaxScroll();
+    dir = 0;
+    pull = 0;
+    pageEl.style.transition = '';
+    pageEl.style.transform = '';
+    topHint.style.transition = 'none';
+    bottomHint.style.transition = 'none';
+  }
+  function onMove(e) {
+    if (!active || !pageEl) return;
+    if (e.touches.length !== 1) return;
+    if (document.body.style.overflow === 'hidden') {
+      active = false;
+      resetVisual(true);
+      return;
+    }
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+    if (dir === 0 && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 12) {
+      active = false;
+      return;
+    }
+    const topRaw = Math.max(0, dy - Math.max(0, startScroll));
+    const bottomRaw = Math.max(0, -dy - Math.max(0, maxScroll - startScroll));
+    let nextDir = 0, raw = 0;
+    if (topRaw > 0) { nextDir = 1; raw = topRaw; }
+    else if (bottomRaw > 0) { nextDir = -1; raw = bottomRaw; }
+    if (!nextDir) {
+      if (pull > 0) resetVisual(false);
+      return;
+    }
+    dir = nextDir;
+    pull = Math.min(MAX_PULL, raw * FACTOR);
+    applyDrag();
+    e.preventDefault();
+  }
+  function finish(e) {
+    if (!active || !pageEl) return;
+    if (e && e.touches && e.touches.length > 0) return;
+    active = false;
+    if (pull <= 0) {
+      resetVisual(true);
+      return;
+    }
+    pageEl.classList.add('overscroll-snap');
+    pageEl.style.transform = 'translate3d(0, 0, 0)';
+    topHint.style.transition = '';
+    bottomHint.style.transition = '';
+    topHint.style.opacity = '0';
+    bottomHint.style.opacity = '0';
+    topHint.style.transform = `translateY(${-HINT_OFFSET}px)`;
+    bottomHint.style.transform = `translateY(${HINT_OFFSET}px)`;
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => {
+      if (pageEl) {
+        pageEl.classList.remove('overscroll-snap');
+        pageEl.style.transform = '';
+      }
+      topHint.style.opacity = '';
+      bottomHint.style.opacity = '';
+      topHint.style.transform = '';
+      bottomHint.style.transform = '';
+      dir = 0;
+      pull = 0;
+    }, 380);
+  }
+  document.addEventListener('touchstart', onStart, { passive: true });
+  document.addEventListener('touchmove', onMove, { passive: false });
+  document.addEventListener('touchend', finish, { passive: true });
+  document.addEventListener('touchcancel', finish, { passive: true });
 })();
 
 document.addEventListener('keydown', e => {
