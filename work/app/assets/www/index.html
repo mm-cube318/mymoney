@@ -1009,6 +1009,16 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
   .batch-bar-inner{max-width:560px;}
 }
 
+/* ================= v0.3.0 账单 CSV 导入 ================= */
+.csv-config{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.csv-config label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--sub);}
+.csv-config select{background:#F5F5F5;border:none;border-radius:10px;padding:9px 8px;font-size:12.5px;color:var(--text);outline:none;min-width:0;width:100%;}
+.csv-sample-row{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12px;}
+.csv-sample-row span:first-child{flex:none;color:var(--sub);}
+.csv-sample-row span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.csv-sample-row b{flex:none;color:var(--expense);font-variant-numeric:tabular-nums;}
+#csvConfirm:disabled{opacity:.4;}
+
 </style>
 </head>
 <body>
@@ -1125,6 +1135,7 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
   </div>
   <div class="dm-body" id="dmBody"></div>
   <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
 </div>
 
 <!-- 账本编辑弹层 -->
@@ -1300,6 +1311,20 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
 </div>
 
 <div class="batch-bar" id="batchBar" hidden></div>
+
+<!-- 账单 CSV 导入预览弹层 -->
+<div class="sheet" id="csvSheet">
+  <div class="sheet-head">
+    <button class="txt" data-csv-act="cancel">取消</button>
+    <div style="font-size:15px;font-weight:600;">导入账单预览</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div class="import-body" id="csvBody"></div>
+  <div class="import-actions">
+    <button class="ia-cancel" data-csv-act="cancel">取消</button>
+    <button class="ia-over" id="csvConfirm">确认导入</button>
+  </div>
+</div>
 
 <!-- 预算设置弹层 -->
 <div class="sheet" id="budgetSheet">
@@ -1717,7 +1742,7 @@ function calcExpr(expr) {
 
 /* =============== 默认数据 =============== */
 const STORE_KEY = 'mini_ledger_v1';
-const APP_VERSION = '0.2.13';
+const APP_VERSION = '0.3.0';
 const TRANSFER_FEE_CAT = { id: '__transfer_fee', name: '手续费', icon: 'percent' };
 
 const DEFAULT_CATEGORIES = {
@@ -4594,6 +4619,7 @@ function renderDataSheet() {
         <button class="btn-outline" data-dact="exportall">导出全部 JSON</button>
         <button class="btn-outline" data-dact="csvall">导出全部 CSV</button>
         <button class="btn-outline" data-dact="import">导入备份</button>
+        <button class="btn-outline" data-dact="importcsv">导入微信 / 支付宝账单</button>
       </div>
       <button class="btn-outline danger" data-dact="clearall" style="margin-top:8px">清空全部数据</button>
       <div class="tip">JSON 备份文件名带日期和版本，导入前先校验并显示差异预览，可选择覆盖或合并；确认前会自动快照并把当前数据移入回收站。CSV 为 UTF-8 BOM + CRLF，可用 Excel / WPS 直接打开。</div>
@@ -7771,6 +7797,283 @@ function appLockCardHtml() {
     </div>`;
 }
 
+/* =============== v0.3.0 账单 CSV 导入（微信 / 支付宝） =============== */
+let csvCtx = null;
+const BILL_SKIP_STATUS_RE = /退款|已全额退款|交易关闭|已关闭|关闭交易|支付失败|失败|已撤销|撤销|已取消|取消/;
+const BILL_HEADER_KEYS = ['交易时间', '交易创建时间', '付款时间', '收/支', '金额', '金额(元)', '交易对方', '商品', '商品名称', '交易单号', '交易号', '当前状态', '交易状态'];
+
+function parseCSVText(text) {
+  const rows = [];
+  let row = [], cell = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; } else inQ = false;
+      } else cell += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = '';
+      if (row.some(c => String(c).trim() !== '')) rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  if (cell !== '' || row.length) {
+    row.push(cell);
+    if (row.some(c => String(c).trim() !== '')) rows.push(row);
+  }
+  return rows;
+}
+function decodeBillBuffer(buf) {
+  const u8 = new Uint8Array(buf);
+  if (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) {
+    try { return { text: new TextDecoder('utf-8').decode(u8.subarray(3)), encoding: 'UTF-8' }; } catch (e) {}
+  }
+  try {
+    const t = new TextDecoder('utf-8', { fatal: true }).decode(u8);
+    if (!/\uFFFD/.test(t)) return { text: t, encoding: 'UTF-8' };
+  } catch (e) {}
+  try { return { text: new TextDecoder('gbk').decode(u8), encoding: 'GBK' }; } catch (e) {}
+  try { return { text: new TextDecoder('gb18030').decode(u8), encoding: 'GB18030' }; } catch (e) {}
+  return { text: new TextDecoder('utf-8').decode(u8), encoding: 'UTF-8' };
+}
+function normBillHeader(h) {
+  return String(h || '').replace(/\uFEFF/g, '').replace(/\s+/g, '').replace(/（/g, '(').replace(/）/g, ')').replace(/：/g, ':');
+}
+function findBillHeader(rows) {
+  for (let i = 0; i < Math.min(rows.length, 40); i++) {
+    const cells = rows[i].map(normBillHeader);
+    let hit = 0;
+    cells.forEach(c => {
+      if (c === '交易时间' || c === '交易创建时间' || c === '付款时间' || c === '收/支' || c.includes('金额') || c === '交易对方' || c.includes('商品') || c.includes('交易单号') || c.includes('交易号') || c.includes('状态')) hit++;
+    });
+    const hasTime = cells.some(c => c === '交易时间' || c === '交易创建时间' || c === '付款时间');
+    const hasAmount = cells.some(c => c.startsWith('金额'));
+    if (hit >= 3 && (hasTime || hasAmount)) return i;
+  }
+  return -1;
+}
+function billCol(headers, exactList, fuzzyRe) {
+  for (const ex of exactList) {
+    const i = headers.findIndex(h => h === ex);
+    if (i >= 0) return i;
+  }
+  if (fuzzyRe) {
+    const i = headers.findIndex(h => fuzzyRe.test(h));
+    if (i >= 0) return i;
+  }
+  return -1;
+}
+function parseBillDateTime(v) {
+  const s = String(v || '').trim().replace(/\//g, '-');
+  const m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (!m) return null;
+  const pad = n => String(n).padStart(2, '0');
+  const date = `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  const hh = m[4] ? pad(m[4]) : '00', mm = m[5] || '00', ss = m[6] || '00';
+  const ts = new Date(`${date}T${hh}:${mm}:${ss}`).getTime();
+  return { date, ts: isFinite(ts) ? ts : Date.now() };
+}
+function parseBillMoney(v) {
+  const n = Number(String(v == null ? '' : v).replace(/[¥￥,\s元]/g, ''));
+  return isFinite(n) ? Math.round(n * 100) / 100 : 0;
+}
+function billFingerprint(date, amount, counterparty, product, source) {
+  const s = [source, date, Number(amount).toFixed(2), counterparty || '', product || ''].join('|');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'fp_' + (h >>> 0).toString(36) + '_' + s.length;
+}
+function detectBillSource(fileName, headers) {
+  const name = String(fileName || '');
+  const joined = headers.join(',');
+  if (/微信|wechat|weixin/i.test(name) || joined.includes('交易单号') || joined.includes('商户单号')) return 'wechat-csv';
+  if (/支付宝|alipay/i.test(name) || joined.includes('交易号') || joined.includes('商家订单号')) return 'alipay-csv';
+  return joined.includes('交易单号') ? 'wechat-csv' : 'alipay-csv';
+}
+function parseBillCsv(text, fileName) {
+  const rows = parseCSVText(text);
+  const hi = findBillHeader(rows);
+  if (hi < 0) throw new Error('未找到微信 / 支付宝账单表头（需要包含交易时间、金额、收/支等列）');
+  const headers = rows[hi].map(normBillHeader);
+  const source = detectBillSource(fileName, headers);
+  const iTime = billCol(headers, ['交易时间', '付款时间', '交易创建时间', '创建时间', '交易日期'], /时间|日期/);
+  const iDir = billCol(headers, ['收/支', '收支类型', '收支'], /收.*支/);
+  const iAmount = billCol(headers, ['金额(元)', '金额'], /^金额/);
+  const iCounter = billCol(headers, ['交易对方', '对方名称', '交易商户', '收/付款方'], /对方/);
+  const iProduct = billCol(headers, ['商品', '商品名称', '商品说明', '备注'], /商品/);
+  const iOrder = billCol(headers, ['交易单号', '交易号', '交易订单号', '商家订单号', '商户单号'], /交易单号|交易号|订单号/);
+  const iStatus = billCol(headers, ['当前状态', '交易状态', '状态', '资金状态'], /状态/);
+  if (iTime < 0 || iAmount < 0) throw new Error('账单缺少交易时间或金额列');
+  const existingIds = new Set();
+  state.records.forEach(r => { if (r.sourceId) existingIds.add(String(r.sourceId)); });
+  const seenInFile = new Set();
+  const skipped = { count: 0, reasons: {} };
+  const skip = reason => { skipped.count++; skipped.reasons[reason] = (skipped.reasons[reason] || 0) + 1; };
+  const records = [];
+  for (let ri = hi + 1; ri < rows.length; ri++) {
+    const row = rows[ri];
+    if (!row || !row.some(c => String(c).trim() !== '')) continue;
+    const firstCell = String(row[0] || '').trim();
+    const status = iStatus >= 0 ? String(row[iStatus] || '').trim() : '';
+    const dir = iDir >= 0 ? String(row[iDir] || '').trim() : '';
+    if (!iDir && /^#|^---|^合计|^总支出|^总收入/.test(firstCell)) continue;
+    const dt = parseBillDateTime(iTime >= 0 ? row[iTime] : '');
+    const amount = parseBillMoney(iAmount >= 0 ? row[iAmount] : '');
+    if (!dt && !amount) continue;
+    if (status && BILL_SKIP_STATUS_RE.test(status)) {
+      if (/退款/.test(status)) skip('退款');
+      else skip('交易关闭/失败/取消');
+      continue;
+    }
+    if (iDir >= 0) {
+      if (!dir || /不计收支|中性/.test(dir)) { skip('不计收支/非支出'); continue; }
+      if (/收入|收款|收$/.test(dir) && !/支出/.test(dir)) { skip('收入/收款'); continue; }
+      if (!/支出|支/.test(dir)) { skip('非支出'); continue; }
+    } else if (dir && !/支出/.test(dir)) { skip('非支出'); continue; }
+    if (!dt) { skip('时间无法解析'); continue; }
+    if (!(amount > 0)) { skip('金额无效'); continue; }
+    const counterparty = iCounter >= 0 ? String(row[iCounter] || '').trim() : '';
+    const product = iProduct >= 0 ? String(row[iProduct] || '').trim() : '';
+    const orderRaw = iOrder >= 0 ? String(row[iOrder] || '').trim().replace(/[^A-Za-z0-9_-]/g, '') : '';
+    const sourceId = orderRaw ? (source === 'wechat-csv' ? 'wx_' : 'ali_') + orderRaw : billFingerprint(dt.date, amount, counterparty, product, source);
+    if (existingIds.has(sourceId) || seenInFile.has(sourceId)) { skip('重复交易'); continue; }
+    seenInFile.add(sourceId);
+    records.push({
+      sourceId, date: dt.date, ts: dt.ts, amount, counterparty, product, orderRaw,
+      note: [counterparty, product].filter(Boolean).join(' · ').slice(0, 40),
+      status
+    });
+  }
+  return { source, encoding: '', headerRow: hi, totalRows: Math.max(0, rows.length - hi - 1), records, skipped };
+}
+function csvCatOptionsHtml(selectedId) {
+  let html = '';
+  (state.categories.expense || []).forEach(p => {
+    html += `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${esc(p.name)}</option>`;
+    (p.children || []).forEach(c => {
+      html += `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>　${esc(p.name)} / ${esc(c.name)}</option>`;
+    });
+  });
+  return html;
+}
+function skippedReasonText(reasons) {
+  return Object.keys(reasons || {}).map(k => `${k} ${reasons[k]} 条`).join('、') || '无';
+}
+function openCsvPreview(ctx) {
+  csvCtx = ctx;
+  const firstCat = (state.categories.expense[0] || { id: '' }).id;
+  const total = round2(ctx.records.reduce((s, r) => s + r.amount, 0));
+  const sample = ctx.records.slice(0, 5).map(r =>
+    `<div class="csv-sample-row"><span>${esc(r.date)}</span><span>${esc(r.note || '（无备注）')}</span><b>¥${fmt(r.amount)}</b></div>`).join('');
+  const bookOpts = state.books.map(b => `<option value="${b.id}" ${b.id === state.currentBookId ? 'selected' : ''}>${esc(b.name)} · ${bookKindLabel(b)}</option>`).join('');
+  $('#csvBody').innerHTML = `
+    <div class="import-head">${ctx.source === 'wechat-csv' ? '微信支付账单' : '支付宝账单'} · ${esc(ctx.fileName || '账单.csv')}</div>
+    <div class="import-grid">
+      <div class="import-cell"><b>${ctx.records.length}</b><span>可导入支出（笔）</span></div>
+      <div class="import-cell"><b>¥${fmt(total)}</b><span>支出合计</span></div>
+      <div class="import-cell"><b>${ctx.skipped.count}</b><span>跳过（条）</span></div>
+      <div class="import-cell"><b>${ctx.totalRows}</b><span>账单数据行</span></div>
+    </div>
+    <div>跳过原因：${esc(skippedReasonText(ctx.skipped.reasons))}</div>
+    <div>识别编码：${esc(ctx.encoding || 'UTF-8')} · 只导入支出；收入、收款、退款、关闭交易、不计收支会跳过。</div>
+    <div class="csv-config">
+      <label>导入到账本<select id="csvBook">${bookOpts}</select></label>
+      <label>默认分类<select id="csvCat">${csvCatOptionsHtml(firstCat)}</select></label>
+    </div>
+    <div class="import-sample" style="margin-top:8px">${sample || '没有可导入的支出记录'}
+      ${ctx.records.length > 5 ? `<div class="tip" style="margin-top:6px">仅显示前 5 条，共 ${ctx.records.length} 条</div>` : ''}
+    </div>
+    <div class="tip">交易单号存入 sourceId，无单号时用“时间 + 金额 + 对方 + 商品”生成指纹；同时与现有记录和本次文件内去重。确认后才写入，写入异常会自动回滚。</div>`;
+  $('#csvConfirm').disabled = !ctx.records.length;
+  $('#csvSheet').classList.add('show');
+  $('#mask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeCsvSheet() {
+  csvCtx = null;
+  $('#csvSheet').classList.remove('show');
+  if (!sheetAnyOpen()) { $('#mask').classList.remove('show'); document.body.style.overflow = ''; }
+}
+function handleCsvFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const decoded = decodeBillBuffer(reader.result);
+      const parsed = parseBillCsv(decoded.text, file.name || '');
+      parsed.encoding = decoded.encoding;
+      parsed.fileName = file.name || '账单.csv';
+      openCsvPreview(parsed);
+    } catch (e) {
+      showIssue('账单解析失败', (e && e.message) || '无法解析该账单文件，请确认是微信或支付宝导出的 CSV 账单。');
+    }
+  };
+  reader.onerror = () => showIssue('读取失败', '无法读取所选账单文件');
+  reader.readAsArrayBuffer(file);
+}
+function resolveCsvCategory(rec, defaultCatId) {
+  return defaultCatId;
+}
+function applyCsvImport() {
+  if (!csvCtx) return;
+  const ctx = csvCtx;
+  const bookId = (document.getElementById('csvBook') || {}).value || state.currentBookId;
+  const catId = (document.getElementById('csvCat') || {}).value || (state.categories.expense[0] || {}).id;
+  if (!state.books.some(b => b.id === bookId)) { toast('目标账本不存在'); return; }
+  if (!catId) { toast('请选择默认分类'); return; }
+  const newRecs = [];
+  ctx.records.forEach(r => {
+    newRecs.push({
+      id: uid(), bookId, type: 'expense', amount: round2(r.amount),
+      catId: resolveCsvCategory(r, catId) || catId,
+      date: r.date, note: r.note || '', exclude: false, ts: Number(r.ts) || Date.now(),
+      source: ctx.source, sourceId: r.sourceId, currency: 'CNY', rate: 1, fxAmount: round2(r.amount),
+      tags: [], reimburse: '', counterparty: r.counterparty || '', product: r.product || ''
+    });
+  });
+  if (!newRecs.length) { toast('没有可导入的支出'); return; }
+  beginWrite();
+  let cand = null;
+  try {
+    cand = JSON.parse(JSON.stringify(stripTrashState(state)));
+    cand.records = cand.records.concat(newRecs);
+    cand.currentBookId = bookId;
+    Store.writeMain(JSON.stringify(stripTrashState(cand)));
+  } catch (e) {
+    if (isQuotaError(e)) handleSaveFailure(e);
+    else showIssue('导入失败', '写入异常，已回滚保持原数据：' + ((e && e.message) || ''));
+    render();
+    if (dataSheetOpen) renderDataSheet();
+    return;
+  }
+  cand.trash = state.trash || [];
+  state = cand;
+  reconcileTransferFeeRecords();
+  saveState();
+  closeCsvSheet();
+  const sum = round2(newRecs.reduce((s, r) => s + r.amount, 0));
+  render();
+  if (dataSheetOpen) renderDataSheet();
+  haptic(10);
+  showIssue('账单导入完成', `${ctx.source === 'wechat-csv' ? '微信支付' : '支付宝'}账单导入完成：\n成功导入 ${newRecs.length} 笔支出，合计 ¥${fmt(sum)}。\n跳过 ${ctx.skipped.count} 条：${skippedReasonText(ctx.skipped.reasons)}。\n重复交易已自动去重。`);
+}
+(function setupV0300Events() {
+  const fileEl = document.getElementById('csvFile');
+  if (fileEl) fileEl.addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) handleCsvFile(f);
+    e.target.value = '';
+  });
+  const sheet = document.getElementById('csvSheet');
+  if (sheet) sheet.addEventListener('click', e => {
+    if (e.target.closest('[data-csv-act="cancel"]')) { closeCsvSheet(); return; }
+    if (e.target.closest('#csvConfirm')) applyCsvImport();
+  });
+})();
+
 /* =============== 数据备份 =============== */
 function downloadBlob(name, blob) {
   const url = URL.createObjectURL(blob);
@@ -7827,7 +8130,9 @@ function exportCSV(opts) {
       date: r.date || '', ts: Number(r.ts) || 0, order: 0,
       cells: [r.date || '', timeHM(r.ts), r.type === 'expense' ? '支出' : '收入', round2(r.amount).toFixed(2),
         getBook(r.bookId).name, info.parent ? info.parent.name : info.cat.name, info.parent ? info.cat.name : '',
-        r.note || '', r.exclude ? '否' : '是', r.source || 'manual']
+        r.note || '', r.exclude ? '否' : '是', r.source || 'manual',
+        r.currency || 'CNY', String(Number(r.rate) || 1), baseAmount(r).toFixed(2),
+        r.reimburse === 'pending' ? '待报销' : (r.reimburse === 'done' ? '已报销' : ''), (Array.isArray(r.tags) ? r.tags.join(' ') : '')]
     });
   });
   state.transfers.forEach(t => {
@@ -7840,12 +8145,13 @@ function exportCSV(opts) {
     rows.push({
       date: t.date || '', ts: Number(t.ts) || 0, order: 1,
       cells: [t.date || '', timeHM(t.ts), '转账', round2(t.amount).toFixed(2), bookName, '转账', side,
-        [Number(t.fee) > 0 ? '手续费 ' + fmt(t.fee) : '', t.note || ''].filter(Boolean).join(' · '), '否', 'transfer']
+        [Number(t.fee) > 0 ? '手续费 ' + fmt(t.fee) : '', t.note || ''].filter(Boolean).join(' · '), '否', t.source || 'transfer',
+        'CNY', '1', round2(t.amount).toFixed(2), '', '']
     });
   });
   if (!rows.length) { toast('没有可导出的记录'); return; }
   rows.sort((a, b) => a.date === b.date ? (a.ts - b.ts || a.order - b.order) : (a.date < b.date ? -1 : 1));
-  const header = ['日期', '时间', '类型', '金额', '账本', '父分类', '子分类', '备注', '计入收支', '来源'];
+  const header = ['日期', '时间', '类型', '金额', '账本', '父分类', '子分类', '备注', '计入收支', '来源', '币种', '汇率', '折算金额', '报销', '标签'];
   const lines = [header.map(csvCell).join(',')].concat(rows.map(r => r.cells.map(csvCell).join(',')));
   const csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
   const scope = scopeBook ? getBook(scopeBook).name.replace(/[\\/:*?"<>|\s]+/g, '_') : (scopeMonth || '全部');
@@ -8229,6 +8535,7 @@ $('#mask').addEventListener('click', () => {
   if ($('#recurringSheet').classList.contains('show')) closeRecurringSheet();
   if ($('#budgetSheet').classList.contains('show')) closeBudgetSheet();
   if ($('#mergeSheet').classList.contains('show')) closeMergeSheet();
+  if ($('#csvSheet').classList.contains('show')) closeCsvSheet();
   if ($('#pinSheet').classList.contains('show')) closePinSheet();
   if ($('#addSheet').classList.contains('show')) closeAddSheet();
   if ($('#dataSheet').classList.contains('show')) closeDataSheet();
@@ -8253,6 +8560,7 @@ $('#dmBody').addEventListener('click', e => {
   else if (act === 'exportall') { exportData(); }
   else if (act === 'csvall') { exportCSV(); }
   else if (act === 'import') { $('#importFile').click(); }
+  else if (act === 'importcsv') { $('#csvFile').click(); }
   else if (act === 'clearall') { clearAll(); }
   else if (act === 'snapshotnow') { toast(pushSnapshot('手动快照') ? '已生成快照' : '数据未变化，无需重复快照'); if (dataSheetOpen) renderDataSheet(); }
   else if (act === 'restoresnap') { restoreSnapshot(btn.dataset.sid); }
