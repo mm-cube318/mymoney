@@ -856,6 +856,67 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
 .rec-form .save-btn{margin-top:6px;padding:11px;border-radius:12px;background:var(--text);color:#fff;font-size:14px;font-weight:600;text-align:center;}
 .view-switch button{min-width:50px;padding:5px 8px;}
 
+/* ================= v0.2.12 预算统计版 ================= */
+.budget-body{padding:12px 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;flex:1;}
+.bud-top-card{background:#F8F8F8;border-radius:14px;padding:12px;margin-bottom:12px;}
+.bud-top-card label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--sub);}
+.bud-top-card input{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;color:var(--text);outline:none;width:100%;}
+.bud-alerts{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
+.bud-alert{font-size:12px;color:#B42318;background:#FFF1F0;border-radius:8px;padding:6px 8px;}
+.bud-list-title{font-size:12px;color:var(--sub);margin:2px 2px 6px;}
+.bud-cat-block{background:#fff;border:1px solid #F0F0F0;border-radius:12px;padding:10px 10px 8px;margin-bottom:8px;}
+.bud-cat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
+.bud-cat-nm{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--text);}
+.bud-cat-nm .line-icon{width:16px;height:16px;}
+.bud-cat-spent{font-size:11px;color:var(--sub);text-align:right;}
+.bud-cat-spent.over{color:#B42318;}
+.bud-parent-row,.bud-sub-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#555;padding:3px 0;}
+.bud-parent-row input,.bud-sub-row input{width:112px;background:#F5F5F5;border:none;border-radius:8px;padding:6px 8px;font-size:12.5px;text-align:right;outline:none;}
+.bud-sub-wrap{padding-left:12px;border-left:2px solid #F0F0F0;margin-top:2px;}
+.stats-rank-switch{display:flex;gap:2px;padding:2px;background:#ECECEC;border-radius:10px;}
+.stats-rank-switch button{padding:4px 9px;border-radius:8px;font-size:11px;color:var(--sub);font-weight:500;}
+.stats-rank-switch button.on{background:#fff;color:var(--text);font-weight:700;}
+.budget-rank-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F4F4F4;}
+.budget-rank-row:last-child{border-bottom:none;}
+.budget-rank-row .rank-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;}
+.budget-rank-row .rank-ic .line-icon{width:18px;height:18px;}
+.budget-rank-row .rank-main{flex:1;min-width:0;}
+.budget-rank-row .rank-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:5px;}
+.budget-rank-row .rank-amt{font-size:12px;color:#555;font-variant-numeric:tabular-nums;}
+.budget-rank-row .rank-bar{height:6px;background:#F0F0F0;border-radius:3px;overflow:hidden;margin-bottom:4px;}
+.budget-rank-row .rank-bar i{display:block;height:100%;border-radius:3px;}
+.stat-range{display:flex;flex-direction:column;gap:8px;}
+.stat-range-quick{display:flex;gap:6px;flex-wrap:wrap;}
+.stat-range-quick button{padding:5px 11px;border-radius:9px;background:#F5F5F5;font-size:12px;color:#555;}
+.stat-range-quick button.on{background:#EEF7F0;color:#2D8A46;font-weight:600;}
+.stat-range-inputs{display:flex;align-items:center;gap:6px;}
+.stat-range-inputs input{flex:1;min-width:0;background:#F5F5F5;border:none;border-radius:9px;padding:7px 6px;font-size:12px;color:var(--text);outline:none;}
+.stat-range-inputs span{font-size:12px;color:var(--sub);}
+.stat-compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.stat-cmp-cell{background:#F8F8F8;border-radius:11px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;}
+.stat-cmp-cell span{font-size:11px;color:var(--sub);}
+.stat-cmp-cell b{font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;}
+.stat-cmp-cell b.up{color:var(--expense);}
+.stat-cmp-cell b.down{color:var(--income);}
+.stat-cmp-cell em{font-style:normal;font-size:10.5px;color:var(--sub);line-height:1.5;}
+.asset-sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.asset-cell{background:#F8F8F8;border-radius:11px;padding:9px 8px;text-align:center;}
+.asset-cell b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;}
+.asset-cell span{font-size:11px;color:var(--sub);}
+.asset-trend{margin-top:8px;}
+.asset-legend{display:flex;gap:12px;justify-content:center;font-size:10.5px;color:var(--sub);margin-top:2px;}
+.asset-legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:3px;vertical-align:middle;}
+.heat-month{margin-bottom:8px;}
+.heat-title{font-size:11.5px;color:var(--sub);margin-bottom:4px;}
+.heat-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.heat-cell{aspect-ratio:1/1;border-radius:5px;background:#F7F7F7;display:flex;align-items:center;justify-content:center;font-size:10px;color:#666;}
+.heat-cell.empty-cell{background:transparent;}
+.heat-cell.today{outline:1.5px solid var(--primary-dark);outline-offset:-1px;}
+.heat-cell.out{opacity:.35;}
+.heat-legend{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--sub);margin-top:4px;}
+.heat-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;}
+.heat-legend .heat-max{margin-left:auto;}
+
 </style>
 </head>
 <body>
@@ -1092,6 +1153,16 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
 </div>
 
 <div class="batch-bar" id="batchBar" hidden></div>
+
+<!-- 预算设置弹层 -->
+<div class="sheet" id="budgetSheet">
+  <div class="sheet-head">
+    <button class="txt" id="budgetClose">取消</button>
+    <div style="font-size:15px;font-weight:600;">预算设置</div>
+    <button class="save" id="budgetSave">保存</button>
+  </div>
+  <div class="budget-body" id="budgetBody"></div>
+</div>
 
 <div id="toast"></div>
 
@@ -1475,7 +1546,7 @@ function calcExpr(expr) {
 
 /* =============== 默认数据 =============== */
 const STORE_KEY = 'mini_ledger_v1';
-const APP_VERSION = '0.2.11';
+const APP_VERSION = '0.2.12';
 const TRANSFER_FEE_CAT = { id: '__transfer_fee', name: '手续费', icon: 'percent' };
 
 const DEFAULT_CATEGORIES = {
@@ -1552,7 +1623,7 @@ const DEFAULT_CATEGORIES = {
 
 function defaultState() {
   return {
-    version: 9,
+    version: 10,
     books: [
       { id: 'b_main', name: '日常账本', icon: 'book', kind: 'daily', budget: 0 },
       { id: 'b_savings', name: '储蓄卡', icon: 'wallet', kind: 'savings', savingGoal: 0, goalName: '储蓄目标', openingBalance: 0 }
@@ -1566,7 +1637,10 @@ function defaultState() {
     trash: [],
     trashDays: 7,
     recurring: [],
-    templates: []
+    templates: [],
+    budgets: {},
+    budgetNotify: false,
+    assetHistory: {}
   };
 }
 
@@ -1738,7 +1812,28 @@ function migrate(s) {
     t.note = t.note || '';
     t.bookId = t.bookId || (s.books[0] && s.books[0].id) || '';
   });
-  s.version = 9;
+  // v0.2.12: 分类预算表、结转开关、超支通知与资产月度留点
+  if (!s.budgets || typeof s.budgets !== 'object' || Array.isArray(s.budgets)) s.budgets = {};
+  s.books.forEach(b => {
+    const cfg = s.budgets[b.id];
+    if (!cfg || typeof cfg !== 'object') {
+      s.budgets[b.id] = { carryOver: false, cats: {} };
+    } else {
+      if (typeof cfg.carryOver !== 'boolean') cfg.carryOver = false;
+      const clean = {};
+      if (cfg.cats && typeof cfg.cats === 'object') {
+        Object.keys(cfg.cats).forEach(k => {
+          const v = round2(cfg.cats[k]);
+          if (v > 0) clean[k] = v;
+        });
+      }
+      cfg.cats = clean;
+    }
+  });
+  Object.keys(s.budgets).forEach(k => { if (!s.books.some(b => b.id === k)) delete s.budgets[k]; });
+  if (typeof s.budgetNotify !== 'boolean') s.budgetNotify = false;
+  if (!s.assetHistory || typeof s.assetHistory !== 'object' || Array.isArray(s.assetHistory)) s.assetHistory = {};
+  s.version = 10;
   return s;
 }
 
@@ -2078,6 +2173,7 @@ function loadState() {
 
 function saveState(opts) {
   opts = opts || {};
+  try { recordAssetPoint(); } catch (e) {}
   let json;
   try { json = JSON.stringify(stateForStorage()); } catch (e) { handleSaveFailure(e); return false; }
   try { Store.writeMain(json); }
@@ -2280,9 +2376,11 @@ function shiftMonth(delta) {
   const dt = new Date(y, m - 1 + delta, 1);
   currentMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
   calSelectedDate = '';
+  statsRange = { start: '', end: '' };
   if (tab === 'home') updateHomeView({ dir: delta });
   else if (tab === 'stats') updateStatsView('period');
   else render();
+  try { checkBudgetAlerts(true); } catch (e) {}
 }
 
 /* =============== 渲染：首页 =============== */
@@ -2472,23 +2570,28 @@ function homePlanHtml(book) {
     </div>`;
   }
   const budget = Math.max(0, Number(book.budget) || 0);
-  if (!budget) {
+  const catBudgetTotal = totalParentBudget(book.id);
+  const effective = budget > 0 ? budget : catBudgetTotal;
+  if (!effective) {
     return `<div class="plan-box">
-      <div class="plan-top"><span class="plan-title">月度预算</span><button class="plan-link" data-open-book="1">去设置</button></div>
-      <div class="plan-sub"><span>设置后掌握每月消费节奏</span><span>未设置</span></div>
+      <div class="plan-top"><span class="plan-title">月度预算</span><span class="plan-top-right"><button class="plan-link" data-open-budget="1">预算设置</button></span></div>
+      <div class="plan-sub"><span>设置总预算或分类预算后掌握消费节奏</span><span>未设置</span></div>
     </div>`;
   }
+  const carryIn = budgetCarryIn(book.id, currentMonth);
   const spent = monthlyBudgetSpent(book.id, currentMonth);
-  const pct = Math.max(0, Math.min(100, spent / budget * 100));
-  const over = spent > budget;
-  const left = Math.abs(budget - spent);
+  const remain = round2(carryIn + effective - spent);
+  const pct = Math.max(0, Math.min(100, spent / effective * 100));
+  const over = remain < 0;
+  const left = Math.abs(remain);
+  const rate = effective > 0 ? (spent / effective * 100).toFixed(0) : '0';
   return `<div class="plan-box ${over ? 'over' : ''}">
     <div class="plan-top">
       <span class="plan-title">月度预算</span>
-      <span class="plan-top-right"><span class="plan-value">${over ? `超支 ¥${fmt(left)}` : `剩余 ¥${fmt(left)}`}</span><button class="plan-link" data-open-book="1">修改</button></span>
+      <span class="plan-top-right"><span class="plan-value">${over ? `超支 ¥${fmt(left)}` : `剩余 ¥${fmt(left)}`}</span><button class="plan-link" data-open-budget="1">预算设置</button></span>
     </div>
     <div class="plan-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-    <div class="plan-sub"><span>当月已用 ¥${fmt(spent)}</span><span>预算 ¥${fmt(budget)}</span></div>
+    <div class="plan-sub"><span>已用 ¥${fmt(spent)} · 执行率 ${rate}%</span><span>预算 ¥${fmt(effective)}${carryIn ? ' · 结转 ' + (carryIn >= 0 ? '+' : '-') + '¥' + fmt(Math.abs(carryIn)) : ''}</span></div>
   </div>`;
 }
 
@@ -2853,56 +2956,6 @@ function renderTrend(type) {
   `;
 }
 
-function statsData() {
-  const recs = state.records.filter(r => r.bookId === state.currentBookId && (showAllBookRecords || r.date.startsWith(currentMonth)));
-  const list = recs.filter(r => r.type === statsType && !r.exclude);
-  const total = sumOf(list);
-
-  const map = {};
-  const detailsMap = {};
-  list.forEach(r => {
-    const info = findCatInfo(r.type, r.catId);
-    const parent = info.parent || info.cat;
-    const key = parent.id;
-    map[key] = (map[key] || 0) + r.amount;
-    if (!detailsMap[key]) detailsMap[key] = {};
-    const note = (r.note || '').trim();
-    const dkey = info.parent ? `sub:${info.cat.id}` : `note:${note || '__none'}`;
-    const label = info.parent ? info.cat.name : (note || '未分子类');
-    const icon = info.parent ? info.cat.icon : parent.icon;
-    if (!detailsMap[key][dkey]) detailsMap[key][dkey] = { label, icon, amount: 0, count: 0, kind: info.parent ? 'sub' : 'note', catId: info.parent ? info.cat.id : '', note: info.parent ? '' : note, parentId: key };
-    detailsMap[key][dkey].amount += r.amount;
-    detailsMap[key][dkey].count++;
-  });
-  const items = Object.entries(map).map(([id, v]) => {
-    const parent = (state.categories[statsType] || []).find(p => p.id === id);
-    let cat;
-    if (parent) cat = parent;
-    else { const info = findCatInfo(statsType, id); cat = info.parent || info.cat; }
-    const details = Object.values(detailsMap[id] || {})
-      .map(d => ({ ...d, amount: Math.round(d.amount * 100) / 100 }))
-      .sort((a, b) => b.amount - a.amount);
-    return { cat, value: Math.round(v * 100) / 100, details };
-  }).sort((a, b) => b.value - a.value);
-
-  const rankHtml = items.length ? items.map((it, idx) => {
-    const p = total > 0 ? it.value / total * 100 : 0;
-    const barColor = chartColor(statsType, idx);
-    const iconColor = darkenColor(barColor, 0.12);
-    return `<div class="rank-item" data-rank-key="${it.cat.id}" role="button" tabindex="0">
-      <div class="rank-ic" style="background:${barColor}1A;color:${iconColor}">${getSvg(it.cat.icon)}</div>
-      <div class="rank-main">
-        <div class="rank-top"><span>${esc(it.cat.name)}</span><span class="rank-amt">${fmt(it.value)}</span></div>
-        <div class="rank-bar"><i style="width:${p.toFixed(1)}%;background:${barColor}"></i></div>
-      </div>
-      <div class="rank-pct">${p.toFixed(1)}%</div>
-      <span class="rank-chevron" aria-hidden="true">⌄</span>
-    </div>`;
-  }).join('') : `<div class="empty-small">${showAllBookRecords ? '全部记录暂无数据' : '本月暂无数据'}</div>`;
-
-  return { recs, total, items, rankHtml };
-}
-
 function rankDetailRowsHtml(item) {
   const total = item.value || 0;
   const rows = (item.details || []).map((d, i) => {
@@ -2978,6 +3031,15 @@ function renderStats() {
       <button class="seg-btn ${statsType === 'expense' ? 'active' : ''}" data-stype="expense">支出</button>
       <button class="seg-btn ${statsType === 'income' ? 'active' : ''}" data-stype="income">收入</button>
     </div>
+    <div class="card">
+      <div class="card-title-row"><div class="card-title">资产总览</div><button type="button" class="mini-btn" data-open-budget="1">预算设置</button></div>
+      <div id="statsAssets"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">统计口径</div>
+      <div id="statsRangeBox"></div>
+      <div id="statsCompareMore"></div>
+    </div>
     <div class="card"><div id="statsDonut"></div></div>
     <div class="card">
       <div class="card-title">收支对比</div>
@@ -2996,8 +3058,18 @@ function renderStats() {
       <div id="statsTrend"></div>
     </div>
     <div class="card">
-      <div class="card-title">分类排行</div>
+      <div class="card-title-row">
+        <div class="card-title">分类排行</div>
+        <div class="stats-rank-switch" id="statsRankSwitch">
+          <button type="button" class="${statsRankView === 'rank' ? 'on' : ''}" data-rankview="rank">排行</button>
+          <button type="button" class="${statsRankView === 'budget' ? 'on' : ''}" data-rankview="budget">预算执行率</button>
+        </div>
+      </div>
       <div id="statsRank"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="statsHeatTitle">${statsType === 'expense' ? '支出' : '收入'}热力图</div>
+      <div id="statsHeat"></div>
     </div>
     <div style="height:16px"></div>
   `;
@@ -3078,8 +3150,9 @@ function updateStatsView(mode) {
   if (updateRank) {
     const hadEmpty = !!rankEl.querySelector('.empty-small');
     rankEl.classList.remove('chart-first');
-    rankEl.innerHTML = d.rankHtml;
+    rankEl.innerHTML = statsRankView === 'budget' ? budgetRankHtml() : d.rankHtml;
     if (isInit) markChartFirst(rankEl, 'rank');
+    else if (statsRankView === 'budget') playFadeIn(rankEl, 150);
     else {
       const emptyEl = rankEl.querySelector('.empty-small');
       if (emptyEl && !hadEmpty) playEmptyIn(emptyEl);
@@ -3089,6 +3162,18 @@ function updateStatsView(mode) {
       }
     }
   }
+  const rvWrap = document.getElementById('statsRankSwitch');
+  if (rvWrap) $$('#statsRankSwitch [data-rankview]').forEach(b => b.classList.toggle('on', b.dataset.rankview === statsRankView));
+  const assetsEl = document.getElementById('statsAssets');
+  if (assetsEl) { assetsEl.innerHTML = assetOverviewHtml(); if (!isInit) playFadeIn(assetsEl, 150); }
+  const rangeBox = document.getElementById('statsRangeBox');
+  if (rangeBox) rangeBox.innerHTML = statsRangeHtml();
+  const cmpMore = document.getElementById('statsCompareMore');
+  if (cmpMore) cmpMore.innerHTML = statsCompareMoreHtml();
+  const heatTitle = document.getElementById('statsHeatTitle');
+  if (heatTitle) heatTitle.textContent = (statsType === 'expense' ? '支出' : '收入') + '热力图';
+  const heatBox = document.getElementById('statsHeat');
+  if (heatBox) { heatBox.innerHTML = statsHeatHtml(); if (!isInit) playFadeIn(heatBox, 150); }
 }
 
 /* =============== 渲染：我的页 =============== */
@@ -3190,6 +3275,17 @@ function renderMe() {
       <button class="btn-outline" id="openDataBtn">📦 打开数据管理</button>
       <div class="tip">
         可导出全部或按账本、按月份备份，也能删除指定账本或月份的数据。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">预算提醒</div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">系统通知（可选）</div>
+          <div class="setting-desc">启动、保存与切换月份时在本地计算超支并弹出提示；开启后额外尝试发送 Web Notification，不联网、不上传数据。</div>
+        </div>
+        <button class="toggle" id="budgetNotifyToggle" data-act="toggleBudgetNotify" data-on="${state.budgetNotify ? '1' : '0'}" aria-label="预算超支通知"><i></i></button>
       </div>
     </div>
 
@@ -4865,7 +4961,10 @@ function processRecurring() {
   } finally { recurringBusy = false; }
   return changed;
 }
-function afterStateSave() { try { processRecurring(); } catch (e) {} }
+function afterStateSave() {
+  try { processRecurring(); } catch (e) {}
+  try { budgetAfterSave(); } catch (e) {}
+}
 function pendingRecurringList() {
   const today = todayStr();
   return (state.recurring || []).filter(it => it && !it.paused && it.mode === 'manual' && it.nextDate && it.nextDate <= today);
@@ -5354,6 +5453,539 @@ function timeListHtmlFromEntries(entries) {
 })();
 let batchLongTimer = 0, batchLongTarget = null, batchLongX = 0, batchLongY = 0;
 
+/* =============== v0.2.12 预算统计版 =============== */
+let statsRankView = 'rank';
+let statsRange = { start: '', end: '' };
+let budgetSheetOpen = false;
+let lastBudgetAlertSig = '';
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+function monthAdd(ym, delta) {
+  const [y, m] = String(ym).split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+}
+function bookBudgetCfg(bookId) {
+  if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
+  if (!state.budgets[bookId] || typeof state.budgets[bookId] !== 'object') state.budgets[bookId] = { carryOver: false, cats: {} };
+  const cfg = state.budgets[bookId];
+  if (typeof cfg.carryOver !== 'boolean') cfg.carryOver = false;
+  if (!cfg.cats || typeof cfg.cats !== 'object') cfg.cats = {};
+  return cfg;
+}
+function parentSpentMap(bookId, month) {
+  const map = {};
+  state.records.forEach(r => {
+    if (r.bookId !== bookId || r.type !== 'expense' || r.exclude || !(r.date || '').startsWith(month)) return;
+    const info = findCatInfo('expense', r.catId);
+    const p = info.parent || info.cat;
+    map[p.id] = round2((map[p.id] || 0) + (Number(r.amount) || 0));
+  });
+  return map;
+}
+function parentBudgetOf(cfg, p) {
+  let sum = Number(cfg.cats[p.id]) || 0;
+  (p.children || []).forEach(c => { sum += Number(cfg.cats[c.id]) || 0; });
+  return round2(sum);
+}
+function totalParentBudget(bookId) {
+  const cfg = bookBudgetCfg(bookId);
+  let sum = 0;
+  (state.categories.expense || []).forEach(p => { sum += parentBudgetOf(cfg, p); });
+  return round2(sum);
+}
+function effectiveBookBudget(bookId) {
+  const b = getBook(bookId);
+  const legacy = Math.max(0, Number(b && b.budget) || 0);
+  return legacy > 0 ? legacy : totalParentBudget(bookId);
+}
+function earliestMonthOf(bookId) {
+  let min = '';
+  state.records.forEach(r => { if (r.bookId === bookId && r.date && (!min || r.date < min)) min = r.date; });
+  state.transfers.forEach(t => { if ((t.fromBookId === bookId || t.toBookId === bookId) && t.date && (!min || t.date < min)) min = t.date; });
+  return (min || todayStr()).slice(0, 7);
+}
+function budgetCarryIn(bookId, month) {
+  const cfg = bookBudgetCfg(bookId);
+  if (!cfg.carryOver) return 0;
+  const budget = effectiveBookBudget(bookId);
+  if (!(budget > 0)) return 0;
+  const earliest = earliestMonthOf(bookId);
+  const minM = monthAdd(month, -12);
+  let m = earliest < month ? earliest : monthAdd(month, -1);
+  if (m < minM) m = minM;
+  let rem = 0, guard = 0;
+  if (m >= month) return 0;
+  while (m < month && guard < 60) {
+    rem = round2(rem + budget - monthlyBudgetSpent(bookId, m));
+    m = monthAdd(m, 1);
+    guard++;
+  }
+  return rem;
+}
+function budgetAlerts(month) {
+  const book = getBook(state.currentBookId);
+  const alerts = [];
+  if (bookKind(book) !== 'daily') return alerts;
+  const m = month || currentMonth;
+  const budget = effectiveBookBudget(book.id);
+  const spent = monthlyBudgetSpent(book.id, m);
+  const remain = round2(budgetCarryIn(book.id, m) + budget - spent);
+  if (budget > 0 && remain < 0) alerts.push({ kind: 'total', label: book.name + ' 总预算超支 ¥' + fmt(-remain) });
+  const cfg = bookBudgetCfg(book.id);
+  const spentMap = parentSpentMap(book.id, m);
+  (state.categories.expense || []).forEach(p => {
+    const pb = parentBudgetOf(cfg, p);
+    if (!(pb > 0)) return;
+    const sp = spentMap[p.id] || 0;
+    if (sp > pb) alerts.push({ kind: 'cat', label: p.name + ' 预算超支 ¥' + fmt(sp - pb) });
+  });
+  return alerts;
+}
+function checkBudgetAlerts(force) {
+  if (!state) return;
+  const alerts = budgetAlerts(currentMonth);
+  if (!alerts.length) { lastBudgetAlertSig = ''; return; }
+  const sig = currentMonth + '|' + alerts.map(a => a.kind + ':' + a.label).join('|');
+  if (!force && sig === lastBudgetAlertSig) return;
+  lastBudgetAlertSig = sig;
+  const text = alerts.map(a => a.label).join('；');
+  toast('预算提醒：' + text);
+  if (state.budgetNotify && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    try { new Notification('预算超支提醒 · ' + monthLabel(currentMonth), { body: text }); } catch (e) {}
+  }
+}
+function budgetAfterSave() { checkBudgetAlerts(false); }
+function toggleBudgetNotify() {
+  if (state.budgetNotify) {
+    state.budgetNotify = false;
+    saveState();
+    renderMe();
+    toast('已关闭预算通知');
+    return;
+  }
+  if (typeof Notification === 'undefined') {
+    showIssue('不支持系统通知', '当前环境不支持系统通知，仍会在应用内弹出预算超支提示。');
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    state.budgetNotify = true;
+    saveState();
+    renderMe();
+    toast('已开启预算通知');
+    return;
+  }
+  try {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') {
+        state.budgetNotify = true;
+        saveState();
+        if (tab === 'me') renderMe();
+        toast('已开启预算通知');
+      } else toast('未授予通知权限，仅保留应用内提醒');
+    }).catch(() => toast('无法请求通知权限'));
+  } catch (e) { toast('无法请求通知权限'); }
+}
+
+/* ---------- 预算设置弹层 ---------- */
+function sheetAnyOpen() {
+  return ['dataSheet', 'addSheet', 'bookSheet', 'catSheet', 'importSheet', 'filterSheet', 'batchSheet', 'recurringSheet', 'budgetSheet']
+    .some(id => { const el = document.getElementById(id); return el && el.classList.contains('show'); });
+}
+function renderBudgetSheetBody() {
+  const book = getBook(state.currentBookId);
+  const cfg = bookBudgetCfg(book.id);
+  const parents = state.categories.expense || [];
+  const spentMap = parentSpentMap(book.id, currentMonth);
+  const rows = parents.map(p => {
+    const subs = (p.children || []).map(c => {
+      const v = Number(cfg.cats[c.id]) || 0;
+      return `<div class="bud-sub-row"><span>${esc(c.name)}</span><input type="number" inputmode="decimal" min="0" step="0.01" data-bud-cat="${c.id}" value="${v > 0 ? v : ''}" placeholder="不设"></div>`;
+    }).join('');
+    const pv = Number(cfg.cats[p.id]) || 0;
+    const total = parentBudgetOf(cfg, p);
+    const spent = spentMap[p.id] || 0;
+    const over = total > 0 && spent > total;
+    return `<div class="bud-cat-block">
+      <div class="bud-cat-top">
+        <span class="bud-cat-nm">${getSvg(p.icon)}${esc(p.name)}</span>
+        <span class="bud-cat-spent ${over ? 'over' : ''}">已用 ¥${fmt(spent)}${total > 0 ? ' / 预算 ¥' + fmt(total) + (over ? '（超支 ¥' + fmt(spent - total) + '）' : '') : ''}</span>
+      </div>
+      <div class="bud-parent-row"><span>父类预算</span><input type="number" inputmode="decimal" min="0" step="0.01" data-bud-cat="${p.id}" value="${pv > 0 ? pv : ''}" placeholder="不设"></div>
+      ${subs ? `<div class="bud-sub-wrap">${subs}</div>` : ''}
+    </div>`;
+  }).join('');
+  const overHtml = budgetAlerts(currentMonth).map(a => `<div class="bud-alert">${esc(a.label)}</div>`).join('');
+  $('#budgetBody').innerHTML = `
+    <div class="bud-top-card">
+      <label>${esc(book.name)} · 月度总预算<input type="number" id="budTotal" inputmode="decimal" min="0" step="0.01" value="${book.budget > 0 ? book.budget : ''}" placeholder="留空表示按分类预算合计"></label>
+      <div class="setting-row" style="margin-top:8px">
+        <div class="setting-info"><div class="setting-title">上月剩余结转</div><div class="setting-desc">开启后：剩余 = 上月剩余 + 本月预算 − 本月已用。</div></div>
+        <button type="button" class="toggle" id="budCarryToggle" data-on="${cfg.carryOver ? '1' : '0'}" aria-label="上月剩余结转"><i></i></button>
+      </div>
+      ${overHtml ? `<div class="bud-alerts">${overHtml}</div>` : ''}
+    </div>
+    <div class="bud-list-title">分类预算（子类预算归入父类统计）</div>
+    ${rows}
+    <div class="tip">月度已用沿用“未排除支出”口径：当月未标记不计入的支出记录；转账本金不占用预算，手续费按独立支出计入。</div>`;
+}
+function openBudgetSheet(bookId) {
+  if (bookId && state.books.some(b => b.id === bookId)) state.currentBookId = bookId;
+  budgetSheetOpen = true;
+  renderBudgetSheetBody();
+  $('#budgetSheet').classList.add('show');
+  $('#mask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeBudgetSheet() {
+  budgetSheetOpen = false;
+  $('#budgetSheet').classList.remove('show');
+  if (!sheetAnyOpen()) {
+    $('#mask').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+function saveBudgetSheet() {
+  const book = getBook(state.currentBookId);
+  const cfg = bookBudgetCfg(book.id);
+  const totalEl = document.getElementById('budTotal');
+  book.budget = Math.max(0, round2(totalEl ? totalEl.value : 0));
+  const ct = document.getElementById('budCarryToggle');
+  cfg.carryOver = !!ct && ct.dataset.on === '1';
+  const cats = {};
+  $$('#budgetBody [data-bud-cat]').forEach(inp => {
+    const v = round2(inp.value);
+    if (v > 0) cats[inp.dataset.budCat] = v;
+  });
+  cfg.cats = cats;
+  saveState();
+  closeBudgetSheet();
+  render();
+  checkBudgetAlerts(true);
+  toast('预算已保存');
+}
+function budgetRankHtml() {
+  const book = getBook(state.currentBookId);
+  if (bookKind(book) !== 'daily') return '<div class="empty-small">仅常规账本支持预算</div>';
+  const cfg = bookBudgetCfg(book.id);
+  const spentMap = parentSpentMap(book.id, currentMonth);
+  const rows = [];
+  (state.categories.expense || []).forEach(p => {
+    const pb = parentBudgetOf(cfg, p);
+    if (!(pb > 0)) return;
+    rows.push({ p, pb, spent: spentMap[p.id] || 0 });
+  });
+  if (!rows.length) return '<div class="empty-small">还没有分类预算，点上方“预算设置”添加</div>';
+  rows.sort((a, b) => (b.spent / b.pb) - (a.spent / a.pb));
+  return rows.map((r, i) => {
+    const pct = r.spent / r.pb * 100;
+    const over = r.spent > r.pb;
+    const color = over ? '#C92A2A' : chartColor('expense', i);
+    const left = Math.abs(r.pb - r.spent);
+    return `<div class="budget-rank-row">
+      <div class="rank-ic" style="background:${color}1A;color:${darkenColor(color, 0.12)}">${getSvg(r.p.icon)}</div>
+      <div class="rank-main">
+        <div class="rank-top"><span>${esc(r.p.name)}</span><span class="rank-amt">${fmt(r.spent)} / ${fmt(r.pb)}</span></div>
+        <div class="rank-bar"><i style="width:${Math.min(100, pct).toFixed(1)}%;background:${color}"></i></div>
+        <div class="rank-detail-sub"><span>${over ? '超支 ¥' + fmt(left) : '剩余 ¥' + fmt(left)}</span><span>${pct.toFixed(0)}%</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- 统计口径、同比环比、热力图 ---------- */
+function statsDateBounds() {
+  if (statsRange.start || statsRange.end) {
+    return { start: statsRange.start || '2000-01-01', end: statsRange.end || todayStr(), custom: true };
+  }
+  const recs = state.records.filter(r => r.bookId === state.currentBookId && !r.exclude);
+  if (showAllBookRecords) {
+    const dates = recs.map(r => r.date).filter(Boolean).sort();
+    const today = todayStr();
+    return { start: dates[0] || today, end: dates[dates.length - 1] || today, custom: false };
+  }
+  const [y, m] = currentMonth.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  return { start: `${currentMonth}-01`, end: `${currentMonth}-${pad2(last)}`, custom: false };
+}
+function sumTypeInRange(type, start, end) {
+  return sumOf(state.records.filter(r => r.bookId === state.currentBookId && r.type === type && !r.exclude && r.date >= start && r.date <= end));
+}
+function shiftDateStr(ds, dm, dy) {
+  const [y, m, d] = String(ds).split('-').map(Number);
+  const dt = new Date(y + (dy || 0), m - 1 + (dm || 0), 1);
+  const last = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+  dt.setDate(Math.min(d, last));
+  return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+}
+function rangeDays(start, end) {
+  const a = new Date(start + 'T00:00:00'), b = new Date(end + 'T00:00:00');
+  return Math.max(1, Math.round((b - a) / 86400000) + 1);
+}
+function rangeMonths(start, end) {
+  let n = 0, m = String(start).slice(0, 7);
+  const em = String(end).slice(0, 7);
+  while (m <= em && n < 600) { n++; m = monthAdd(m, 1); }
+  return Math.max(1, n);
+}
+function statsRangeHtml() {
+  const b = statsDateBounds();
+  const custom = !!(statsRange.start || statsRange.end);
+  const prevM = monthAdd(currentMonth, -1);
+  const yoyM = (Number(currentMonth.slice(0, 4)) - 1) + currentMonth.slice(4);
+  const lastDayOf = ym => { const [y, m] = ym.split('-').map(Number); return `${ym}-${pad2(new Date(y, m, 0).getDate())}`; };
+  const isPrev = custom && statsRange.start === prevM + '-01';
+  const isYoy = custom && statsRange.start === yoyM + '-01' && statsRange.end === lastDayOf(yoyM);
+  const startVal = b.start > '2000-01-01' ? b.start : '';
+  const endVal = b.end < '2100-01-01' ? b.end : '';
+  return `<div class="stat-range">
+    <div class="stat-range-quick">
+      <button type="button" data-srange="month" class="${!custom && !showAllBookRecords ? 'on' : ''}">本月</button>
+      <button type="button" data-srange="all" class="${!custom && showAllBookRecords ? 'on' : ''}">全部</button>
+      <button type="button" data-srange="prevmonth" class="${isPrev ? 'on' : ''}">上月</button>
+      <button type="button" data-srange="yoy" class="${isYoy ? 'on' : ''}">去年同月</button>
+    </div>
+    <div class="stat-range-inputs">
+      <input type="date" id="statsStart" value="${startVal}">
+      <span>至</span>
+      <input type="date" id="statsEnd" value="${endVal}">
+      <button type="button" class="mini-btn primary" data-srange="apply">应用</button>
+      ${custom ? '<button type="button" class="mini-btn" data-srange="clear">清除</button>' : ''}
+    </div>
+  </div>`;
+}
+function statsCompareMoreHtml() {
+  const b = statsDateBounds();
+  const cur = sumTypeInRange(statsType, b.start, b.end);
+  const momPrev = sumTypeInRange(statsType, shiftDateStr(b.start, -1, 0), shiftDateStr(b.end, -1, 0));
+  const yoyPrev = sumTypeInRange(statsType, shiftDateStr(b.start, 0, -1), shiftDateStr(b.end, 0, -1));
+  const pctText = (curV, prevV) => {
+    if (prevV <= 0) return curV > 0 ? '新增' : '—';
+    const pct = (curV - prevV) / prevV * 100;
+    return (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+  };
+  const cls = (curV, prevV) => prevV <= 0 ? '' : (curV > prevV ? 'up' : (curV < prevV ? 'down' : ''));
+  const days = rangeDays(b.start, b.end);
+  const monthsN = rangeMonths(b.start, b.end);
+  const dailyAvg = round2(cur / days);
+  const monthlyAvg = round2(cur / monthsN);
+  const typeLabel = statsType === 'expense' ? '支出' : '收入';
+  return `<div class="stat-compare-grid">
+    <div class="stat-cmp-cell"><span>环比（较上月同期）</span><b class="${cls(cur, momPrev)}">${pctText(cur, momPrev)}</b><em>上月同期 ¥${fmt(momPrev)}</em></div>
+    <div class="stat-cmp-cell"><span>同比（较去年同月）</span><b class="${cls(cur, yoyPrev)}">${pctText(cur, yoyPrev)}</b><em>去年同月 ¥${fmt(yoyPrev)}</em></div>
+    <div class="stat-cmp-cell"><span>${typeLabel}合计</span><b>¥${fmt(cur)}</b><em>${esc(b.start)} ~ ${esc(b.end)}</em></div>
+    <div class="stat-cmp-cell"><span>日均${typeLabel} / 月均</span><b>¥${fmt(dailyAvg)}</b><em>月均 ¥${fmt(monthlyAvg)} · ${days} 天 / ${monthsN} 个月</em></div>
+  </div>`;
+}
+function statsHeatHtml() {
+  const b = statsDateBounds();
+  const endM = String(b.end).slice(0, 7);
+  const months = [];
+  for (let i = 3; i >= 0; i--) {
+    const mm = monthAdd(endM, -i);
+    if (mm >= String(b.start).slice(0, 7) || i === 0) months.push(mm);
+  }
+  const uniq = months.filter((m, i, a) => a.indexOf(m) === i);
+  const recs = state.records.filter(r => r.bookId === state.currentBookId && !r.exclude && r.type === statsType && r.date >= b.start && r.date <= b.end);
+  const byDay = {};
+  recs.forEach(r => { byDay[r.date] = round2((byDay[r.date] || 0) + r.amount); });
+  let max = 0;
+  Object.keys(byDay).forEach(k => { if (byDay[k] > max) max = byDay[k]; });
+  const today = todayStr();
+  const html = uniq.map(mm => {
+    const [y, mo] = mm.split('-').map(Number);
+    const days = new Date(y, mo, 0).getDate();
+    const first = (new Date(y, mo - 1, 1).getDay() + 6) % 7;
+    let cells = '';
+    for (let i = 0; i < first; i++) cells += '<div class="heat-cell empty-cell"></div>';
+    for (let d = 1; d <= days; d++) {
+      const ds = `${mm}-${pad2(d)}`;
+      const v = byDay[ds] || 0;
+      const inRange = ds >= b.start && ds <= b.end;
+      const lvl = v > 0 && max > 0 ? Math.max(0.15, Math.min(1, v / max)) : 0;
+      const bg = v > 0 ? `background:rgba(201,42,42,${(0.12 + 0.68 * lvl).toFixed(2)});` : '';
+      const color = v > 0 && lvl > 0.45 ? 'color:#fff;' : '';
+      cells += `<div class="heat-cell ${ds === today ? 'today' : ''} ${inRange ? '' : 'out'}" style="${bg}${color}" title="${ds} ¥${fmt(v)}"><span>${d}</span></div>`;
+    }
+    return `<div class="heat-month"><div class="heat-title">${monthLabel(mm)}</div><div class="heat-grid">${cells}</div></div>`;
+  }).join('');
+  return html + `<div class="heat-legend"><span>少</span><i style="background:#F5F5F5"></i><i style="background:rgba(201,42,42,.22)"></i><i style="background:rgba(201,42,42,.45)"></i><i style="background:rgba(201,42,42,.8)"></i><span>多</span><span class="heat-max">最高单日 ¥${fmt(max)}</span></div>`;
+}
+function handleStatsRangeAction(act) {
+  const lastDayOf = ym => { const [y, m] = ym.split('-').map(Number); return `${ym}-${pad2(new Date(y, m, 0).getDate())}`; };
+  if (act === 'month') { statsRange = { start: '', end: '' }; showAllBookRecords = false; }
+  else if (act === 'all') { statsRange = { start: '', end: '' }; showAllBookRecords = true; }
+  else if (act === 'prevmonth') { const pm = monthAdd(currentMonth, -1); statsRange = { start: pm + '-01', end: lastDayOf(pm) }; }
+  else if (act === 'yoy') { const yoy = (Number(currentMonth.slice(0, 4)) - 1) + currentMonth.slice(4); statsRange = { start: yoy + '-01', end: lastDayOf(yoy) }; }
+  else if (act === 'apply') {
+    const sv = (document.getElementById('statsStart') || {}).value || '';
+    const ev = (document.getElementById('statsEnd') || {}).value || '';
+    if (sv && ev && sv > ev) { toast('开始日期不能晚于结束日期'); return; }
+    if (!sv && !ev) statsRange = { start: '', end: '' };
+    else statsRange = { start: sv || '2000-01-01', end: ev || todayStr() };
+  }
+  else if (act === 'clear') statsRange = { start: '', end: '' };
+  updateStatsView('all');
+}
+
+function statsData(opts) {
+  opts = opts || {};
+  const b = statsDateBounds();
+  const recs = state.records.filter(r => r.bookId === state.currentBookId && r.date >= b.start && r.date <= b.end);
+  const list = recs.filter(r => r.type === statsType && !r.exclude);
+  const total = sumOf(list);
+  const map = {};
+  const detailsMap = {};
+  list.forEach(r => {
+    const info = findCatInfo(r.type, r.catId);
+    const parent = info.parent || info.cat;
+    const key = parent.id;
+    map[key] = (map[key] || 0) + r.amount;
+    if (!detailsMap[key]) detailsMap[key] = {};
+    const note = (r.note || '').trim();
+    const dkey = info.parent ? `sub:${info.cat.id}` : `note:${note || '__none'}`;
+    const label = info.parent ? info.cat.name : (note || '未分子类');
+    const icon = info.parent ? info.cat.icon : parent.icon;
+    if (!detailsMap[key][dkey]) detailsMap[key][dkey] = { label, icon, amount: 0, count: 0, kind: info.parent ? 'sub' : 'note', catId: info.parent ? info.cat.id : '', note: info.parent ? '' : note, parentId: key };
+    detailsMap[key][dkey].amount += r.amount;
+    detailsMap[key][dkey].count++;
+  });
+  const items = Object.entries(map).map(([id, v]) => {
+    const parent = (state.categories[statsType] || []).find(p => p.id === id);
+    let cat;
+    if (parent) cat = parent;
+    else { const info = findCatInfo(statsType, id); cat = info.parent || info.cat; }
+    const details = Object.values(detailsMap[id] || {})
+      .map(d => ({ ...d, amount: Math.round(d.amount * 100) / 100 }))
+      .sort((a, b) => b.amount - a.amount);
+    return { cat, value: Math.round(v * 100) / 100, details };
+  }).sort((a, b) => b.value - a.value);
+
+  const rankHtml = items.length ? items.map((it, idx) => {
+    const p = total > 0 ? it.value / total * 100 : 0;
+    const barColor = chartColor(statsType, idx);
+    const iconColor = darkenColor(barColor, 0.12);
+    return `<div class="rank-item" data-rank-key="${it.cat.id}" role="button" tabindex="0">
+      <div class="rank-ic" style="background:${barColor}1A;color:${iconColor}">${getSvg(it.cat.icon)}</div>
+      <div class="rank-main">
+        <div class="rank-top"><span>${esc(it.cat.name)}</span><span class="rank-amt">${fmt(it.value)}</span></div>
+        <div class="rank-bar"><i style="width:${p.toFixed(1)}%;background:${barColor}"></i></div>
+      </div>
+      <div class="rank-pct">${p.toFixed(1)}%</div>
+      <span class="rank-chevron" aria-hidden="true">⌄</span>
+    </div>`;
+  }).join('') : `<div class="empty-small">${showAllBookRecords ? '全部记录暂无数据' : '本月暂无数据'}</div>`;
+
+  return { recs, total, items, rankHtml, bounds: b };
+}
+
+/* ---------- 资产总览与按月留点 ---------- */
+function balanceAsOf(bookId, monthEnd) {
+  const b = getBook(bookId);
+  let bal = Math.max(0, Number(b.openingBalance) || 0);
+  state.records.forEach(r => {
+    if (r.bookId !== bookId || r.exclude || r.date > monthEnd) return;
+    if (r.type !== 'expense' && r.type !== 'income') return;
+    bal += (r.type === 'income' ? 1 : -1) * (Number(r.amount) || 0);
+  });
+  state.transfers.forEach(t => {
+    if ((t.date || '') > monthEnd) return;
+    if (t.fromBookId === bookId) bal -= Number(t.amount) || 0;
+    if (t.toBookId === bookId) bal += Number(t.amount) || 0;
+  });
+  return round2(bal);
+}
+function assetSnapshot() {
+  const snap = { daily: 0, savings: 0, debt: 0, credit: 0, net: 0 };
+  state.books.forEach(b => {
+    const bal = bookBalance(b.id);
+    const k = bookKind(b);
+    if (k === 'savings') snap.savings += bal;
+    else if (k === 'debt') snap.debt += bal;
+    else if (k === 'credit') snap.credit += creditUsedOf(b);
+    else snap.daily += bal;
+  });
+  snap.daily = round2(snap.daily); snap.savings = round2(snap.savings);
+  snap.debt = round2(snap.debt); snap.credit = round2(snap.credit);
+  snap.net = round2(snap.daily + snap.savings + snap.debt - snap.credit);
+  return snap;
+}
+function creditUsedOf(b) { return 0; }
+function assetTrendPoints(n) {
+  n = n || 6;
+  const pts = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const ym = monthAdd(currentMonth, -i);
+    const [y, m] = ym.split('-').map(Number);
+    const end = `${ym}-${pad2(new Date(y, m, 0).getDate())}`;
+    let daily = 0, savings = 0, debt = 0, credit = 0;
+    state.books.forEach(b => {
+      const bal = balanceAsOf(b.id, end);
+      const k = bookKind(b);
+      if (k === 'savings') savings += bal;
+      else if (k === 'debt') debt += bal;
+      else if (k === 'credit') credit += creditUsedOf(b);
+      else daily += bal;
+    });
+    pts.push({ ym, daily: round2(daily), savings: round2(savings), debt: round2(debt), credit: round2(credit), net: round2(daily + savings + debt - credit) });
+  }
+  return pts;
+}
+function recordAssetPoint() {
+  if (!state) return;
+  const ym = currentMonth || todayStr().slice(0, 7);
+  const s = assetSnapshot();
+  if (!state.assetHistory || typeof state.assetHistory !== 'object') state.assetHistory = {};
+  const prev = state.assetHistory[ym];
+  if (prev && prev.net === s.net && prev.daily === s.daily && prev.savings === s.savings && prev.debt === s.debt && prev.credit === s.credit) return;
+  state.assetHistory[ym] = { ts: Date.now(), daily: s.daily, savings: s.savings, debt: s.debt, credit: s.credit, net: s.net };
+  const keys = Object.keys(state.assetHistory).sort();
+  while (keys.length > 36) delete state.assetHistory[keys.shift()];
+}
+function assetOverviewHtml() {
+  const s = assetSnapshot();
+  const points = assetTrendPoints(6);
+  const vals = [];
+  points.forEach(p => { vals.push(p.net, p.daily, p.savings); });
+  let maxV = Math.max.apply(null, [1].concat(vals.map(v => Math.abs(v))));
+  let minV = Math.min.apply(null, [0].concat(vals.map(v => Math.abs(v))));
+  const W = 320, H = 120, padL = 10, padR = 14, padT = 12, padB = 22;
+  const cW = W - padL - padR, cH = H - padT - padB;
+  const x = i => points.length <= 1 ? padL + cW / 2 : padL + cW * i / (points.length - 1);
+  const y = v => padT + cH - ((Math.abs(v) - minV) / Math.max(1, maxV - minV)) * cH;
+  const path = key => points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' ');
+  const labels = points.map((p, i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#8A8A8A">${Number(p.ym.slice(5))}月</text>`).join('');
+  return `<div class="asset-sum-grid">
+      <div class="asset-cell"><b>${fmt(s.net)}</b><span>净资产</span></div>
+      <div class="asset-cell"><b>${fmt(s.daily)}</b><span>日常余额</span></div>
+      <div class="asset-cell"><b>${fmt(s.savings)}</b><span>储蓄余额</span></div>
+    </div>
+    <div class="asset-trend">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+        <path d="${path('net')}" fill="none" stroke="#2D8A46" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="${path('daily')}" fill="none" stroke="#4263D8" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <path d="${path('savings')}" fill="none" stroke="#C92A2A" stroke-width="1.5" stroke-dasharray="3 3"/>
+        ${labels}
+      </svg>
+      <div class="asset-legend"><span><i style="background:#2D8A46"></i>净资产</span><span><i style="background:#4263D8"></i>日常余额</span><span><i style="background:#C92A2A"></i>储蓄余额</span></div>
+    </div>`;
+}
+
+/* ---------- v0.2.12 事件绑定 ---------- */
+(function setupV0212Events() {
+  const bClose = document.getElementById('budgetClose');
+  if (bClose) bClose.addEventListener('click', closeBudgetSheet);
+  const bSave = document.getElementById('budgetSave');
+  if (bSave) bSave.addEventListener('click', saveBudgetSheet);
+  const bBody = document.getElementById('budgetBody');
+  if (bBody) {
+    bBody.addEventListener('click', e => {
+      const t = e.target.closest('#budCarryToggle');
+      if (t) t.dataset.on = t.dataset.on === '1' ? '0' : '1';
+    });
+  }
+})();
+
 /* =============== 数据备份 =============== */
 function downloadBlob(name, blob) {
   const url = URL.createObjectURL(blob);
@@ -5645,6 +6277,7 @@ $('#page-home').addEventListener('click', e => {
   }
   const pendBtn = t.closest('[data-pend-act]');
   if (pendBtn) { handlePendingAction(pendBtn.dataset.pendAct, pendBtn.dataset.pid); return; }
+  if (t.closest('[data-open-budget]')) { openBudgetSheet(state.currentBookId); return; }
   if (t.closest('[data-act="toggleAll"]')) { showAllBookRecords = !showAllBookRecords; updateHomeView({ fade: true }); return; }
   if (t.closest('[data-act="prev"]')) { shiftMonth(-1); return; }
   if (t.closest('[data-act="next"]')) { shiftMonth(1); return; }
@@ -5701,7 +6334,12 @@ $('#page-stats').addEventListener('click', e => {
     });
     return;
   }
-  if (e.target.closest('[data-act="toggleAllStats"]')) { showAllBookRecords = !showAllBookRecords; updateStatsView('period'); return; }
+  const rvBtn = e.target.closest('[data-rankview]');
+  if (rvBtn) { statsRankView = rvBtn.dataset.rankview === 'budget' ? 'budget' : 'rank'; updateStatsView('all'); return; }
+  const srBtn = e.target.closest('[data-srange]');
+  if (srBtn) { handleStatsRangeAction(srBtn.dataset.srange); return; }
+  if (e.target.closest('[data-open-budget]')) { openBudgetSheet(state.currentBookId); return; }
+  if (e.target.closest('[data-act="toggleAllStats"]')) { showAllBookRecords = !showAllBookRecords; statsRange = { start: '', end: '' }; updateStatsView('period'); return; }
   if (e.target.closest('[data-act="prev"]')) { shiftMonth(-1); return; }
   if (e.target.closest('[data-act="next"]')) { shiftMonth(1); return; }
   const rank = e.target.closest('[data-rank-key]');
@@ -5728,6 +6366,7 @@ $('#page-me').addEventListener('click', e => {
   if (act) {
     const a = act.dataset.act;
     if (a === 'toggleanim') { toggleAnimations(); return; }
+    if (a === 'toggleBudgetNotify') { toggleBudgetNotify(); return; }
     if (a === 'editbook') { openBookSheet(act.dataset.bid); return; }
     if (a === 'delbook') { deleteBook(act.dataset.bid); return; }
     
@@ -5799,6 +6438,7 @@ $('#mask').addEventListener('click', () => {
   if ($('#filterSheet').classList.contains('show')) closeFilterSheet();
   if ($('#batchSheet').classList.contains('show')) closeBatchSheet();
   if ($('#recurringSheet').classList.contains('show')) closeRecurringSheet();
+  if ($('#budgetSheet').classList.contains('show')) closeBudgetSheet();
   if ($('#addSheet').classList.contains('show')) closeAddSheet();
   if ($('#dataSheet').classList.contains('show')) closeDataSheet();
   if ($('#bookSheet').classList.contains('show')) closeBookSheet();
@@ -6612,6 +7252,7 @@ try { lastDailySnapDay = localStorage.getItem(STORE_KEY + '_snapday') || ''; } c
 processRecurring();
 saveState();
 setTab('home');
+setTimeout(() => { try { checkBudgetAlerts(true); } catch (e) {} }, 700);
 Store.loadExtras().then(extras => {
   snapshots = extras.snapshots || [];
   state.trash = extras.trash || [];

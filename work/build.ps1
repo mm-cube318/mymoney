@@ -49,8 +49,8 @@ Step "2. aapt2 link"
     --auto-add-overlay `
     --min-sdk-version 24 `
     --target-sdk-version 34 `
-    --version-code 211 `
-    --version-name "0.2.11"
+    --version-code 212 `
+    --version-name "0.2.12"
 Check $LASTEXITCODE "aapt2 link"
 
 Step "3. javac"
