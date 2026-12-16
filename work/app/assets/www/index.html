@@ -1019,6 +1019,16 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
 .csv-sample-row b{flex:none;color:var(--expense);font-variant-numeric:tabular-nums;}
 #csvConfirm:disabled{opacity:.4;}
 
+/* ================= v0.3.1 支付通知待确认 ================= */
+.native-pending{margin:0 12px 10px;padding:0;}
+.native-pending .pending-title{background:#EEF7F0;border-radius:12px 12px 0 0;padding:8px 10px;margin:0;color:#245C38;}
+.native-pending .pending-item{border-radius:0;box-shadow:none;border:1px solid #EEF0F2;border-top:none;background:#fff;}
+.native-pending .pending-item:last-child{border-radius:0 0 14px 14px;}
+.ntp-badge{display:inline-block;min-width:16px;text-align:center;padding:1px 5px;border-radius:8px;background:#2D8A46;color:#fff;font-size:10px;margin-left:4px;}
+.ntp-status{font-size:12.5px;border-radius:10px;padding:8px 10px;line-height:1.5;}
+.ntp-status.ok{background:#EEF7F0;color:#2D8A46;}
+.ntp-status.warn{background:#FFF4E5;color:#B54708;}
+
 </style>
 </head>
 <body>
@@ -1742,7 +1752,7 @@ function calcExpr(expr) {
 
 /* =============== 默认数据 =============== */
 const STORE_KEY = 'mini_ledger_v1';
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.3.1';
 const TRANSFER_FEE_CAT = { id: '__transfer_fee', name: '手续费', icon: 'percent' };
 
 const DEFAULT_CATEGORIES = {
@@ -2923,7 +2933,7 @@ function renderHome() {
       </div>
       <div class="book-drop" id="bookDrop" hidden></div>
     </div>
-    <div id="homePending">${pendingHtml()}</div>
+    <div id="homePending">${pendingHtml()}${nativePendingHtml()}</div>
     ${filterBarHtml()}
     <div class="records-toolbar">
       <div class="toolbar-left">
@@ -3492,6 +3502,7 @@ function renderMe() {
 
     ${appearanceCardHtml()}
     ${appLockCardHtml()}
+    ${nativePendingCardHtml()}
 
     <div class="card">
       <div class="card-title">周期记账</div>
@@ -4175,6 +4186,8 @@ function saveRecord() {
   let fxRate = rateEl && rateEl.value !== '' ? Number(rateEl.value) : (Number(draft.rate) || 1);
   if (!(fxRate > 0)) fxRate = 1;
   const fxAmount = round2(Math.round(amount * 100) / 100 * fxRate);
+  const nativePid = draft && draft.nativePendingId ? draft.nativePendingId : '';
+  const nativeSrc = draft && draft.nativeSource ? draft.nativeSource : '';
   if (note && state.hiddenNoteHistory) state.hiddenNoteHistory = state.hiddenNoteHistory.filter(n => n !== note);
 
   let message = '已保存';
@@ -4219,13 +4232,14 @@ function saveRecord() {
       rate: fxRate,
       fxAmount,
       interest: !!draft.interest,
-      source: 'manual',
+      source: nativeSrc || 'manual',
       ts: Date.now()
     });
     highlightId = newId;
   }
   reconcileTransferFeeRecords();
   saveState();
+  if (nativePid) removeNativePendingLocal(nativePid);
   const m = date.slice(0, 7);
   if (m !== currentMonth) currentMonth = m;
   closeAddSheet();
@@ -4973,7 +4987,7 @@ function openFilterSheet() {
     .map(o => `<option value="${o[0]}" ${sel(f.type, o[0])}>${o[1]}</option>`).join('');
   const exclOpts = [['', '全部'], ['1', '仅计入收支'], ['0', '仅不计入']]
     .map(o => `<option value="${o[0]}" ${sel(f.exclude, o[0])}>${o[1]}</option>`).join('');
-  const srcOpts = [['', '全部来源'], ['manual', '手动记账'], ['recurring', '周期记账'], ['wechat-csv', '微信账单'], ['alipay-csv', '支付宝账单'], ['transfer', '转账']]
+  const srcOpts = [['', '全部来源'], ['manual', '手动记账'], ['recurring', '周期记账'], ['wechat-csv', '微信账单'], ['alipay-csv', '支付宝账单'], ['wechat-notify', '微信支付通知'], ['alipay-notify', '支付宝支付通知'], ['transfer', '转账']]
     .map(o => `<option value="${o[0]}" ${sel(f.source, o[0])}>${o[1]}</option>`).join('');
   const reimbOpts = [['', '全部'], ['pending', '待报销'], ['done', '已报销'], ['none', '未标记报销']]
     .map(o => `<option value="${o[0]}" ${sel(f.reimburse, o[0])}>${o[1]}</option>`).join('');
@@ -8074,6 +8088,152 @@ function applyCsvImport() {
   });
 })();
 
+/* =============== v0.3.1 通知监听 → 待确认支出 =============== */
+let nativePending = [];
+let nativeNotifAccess = false;
+
+function hasAndroidBridge() {
+  return !!(window.AndroidBridge && typeof window.AndroidBridge.getPendingPayments === 'function');
+}
+function sourceLabel(src) {
+  return ({
+    manual: '手动', recurring: '周期', 'wechat-csv': '微信账单', 'alipay-csv': '支付宝账单',
+    'wechat-notify': '微信支付通知', 'alipay-notify': '支付宝支付通知', transfer: '转账'
+  })[src] || src || '手动';
+}
+function refreshAndroidPending() {
+  if (!hasAndroidBridge()) {
+    nativePending = [];
+    nativeNotifAccess = false;
+    renderNativePending();
+    return;
+  }
+  try { nativeNotifAccess = !!window.AndroidBridge.hasNotificationAccess(); } catch (e) { nativeNotifAccess = false; }
+  try {
+    const raw = window.AndroidBridge.getPendingPayments();
+    const arr = raw ? JSON.parse(raw) : [];
+    nativePending = Array.isArray(arr) ? arr : [];
+  } catch (e) { nativePending = []; }
+  renderNativePending();
+}
+window.__mymoneyRefreshPending = function () {
+  try { refreshAndroidPending(); } catch (e) {}
+};
+function nativePendingHtml() {
+  if (!hasAndroidBridge() || !nativePending.length) return '';
+  const items = nativePending.map(p => {
+    const srcLabel = p.source === 'alipay-notify' ? '支付宝' : (p.source === 'wechat-notify' ? '微信' : (p.pkg || '通知'));
+    return `<div class="pending-item ntp-item" data-ntp-id="${esc(p.id)}">
+      <div class="pending-main">
+        <div class="pending-name">${srcLabel}支付通知 · ¥${fmt(Number(p.amount) || 0)}</div>
+        <div class="pending-meta">${esc(String(p.title || '').slice(0, 20))}${p.text ? ' · ' + esc(String(p.text).slice(0, 40)) : ''} · ${fmtTime(p.ts)}</div>
+      </div>
+      <div class="pending-btns">
+        <button class="mini-btn primary" data-ntp-act="confirm" data-ntp-id="${esc(p.id)}">确认</button>
+        <button class="mini-btn" data-ntp-act="ignore" data-ntp-id="${esc(p.id)}">忽略</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="pending-box native-pending" id="nativePendingBox">
+    <div class="pending-title">待确认支出（来自支付通知，尚未入账）<span class="ntp-badge">${nativePending.length}</span><button class="mini-btn" data-ntp-act="ignore-all" style="margin-left:auto">全部忽略</button></div>
+    ${items}
+  </div>`;
+}
+function nativeMeCardInnerHtml() {
+  const access = nativeNotifAccess ? '已开启通知访问权限' : '未开启通知访问权限';
+  return `<div class="ntp-status ${nativeNotifAccess ? 'ok' : 'warn'}">${access} · 待确认 ${nativePending.length} 条</div>
+    <div class="tip" style="margin-top:4px">只监听微信（com.tencent.mm）与支付宝（com.eg.android.AlipayGphone）的支付通知，只读取通知标题 / 正文 / 长文本，不读取聊天内容，不联网。不解析商户分类、不自动入账：需在明细页确认并选择分类后保存；待确认项独立于账本存储，未确认前不进入记录、不参与统计与预算。</div>
+    <div class="dm-btns" style="margin-top:8px">
+      <button class="btn-outline" data-ntp-me="settings">开启通知访问权限</button>
+      <button class="btn-outline" data-ntp-me="refresh">刷新待确认</button>
+    </div>`;
+}
+function nativePendingCardHtml() {
+  if (!hasAndroidBridge()) return '';
+  return `<div class="card" id="nativePendingMeCard">
+      <div class="card-title">支付通知待确认</div>
+      <div id="nativePendingMe">${nativeMeCardInnerHtml()}</div>
+    </div>`;
+}
+function renderNativePending() {
+  const box = document.getElementById('homePending');
+  if (box) {
+    const recPart = (typeof pendingHtml === 'function') ? pendingHtml() : '';
+    box.innerHTML = recPart + nativePendingHtml();
+  }
+  const meBox = document.getElementById('nativePendingMe');
+  if (meBox) meBox.innerHTML = nativeMeCardInnerHtml();
+}
+function confirmNativePending(id) {
+  const p = nativePending.find(x => String(x.id) === String(id));
+  if (!p) { refreshAndroidPending(); toast('待确认项已不存在'); return; }
+  openAddSheet('expense');
+  if (!draft) return;
+  draft.expr = String(round2(Number(p.amount) || 0));
+  const dt = p.ts ? new Date(Number(p.ts)) : new Date();
+  if (isFinite(dt.getTime())) draft.date = ymd(dt);
+  draft.note = [p.title, p.text].filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 30) || '支付通知';
+  draft.nativePendingId = p.id;
+  draft.nativeSource = p.source === 'alipay-notify' ? 'alipay-notify' : 'wechat-notify';
+  draft.tags = [p.source === 'alipay-notify' ? '支付宝' : '微信'];
+  const noteEl = document.getElementById('recNote');
+  if (noteEl) noteEl.value = draft.note;
+  const dateEl = document.getElementById('recDate');
+  if (dateEl) dateEl.value = draft.date;
+  updateAmountDisplay();
+  hideNoteHistory();
+  toast('已预填金额与备注，请选择分类后保存');
+}
+function removeNativePendingLocal(id) {
+  if (hasAndroidBridge()) {
+    try { window.AndroidBridge.removePendingPayment(String(id)); } catch (e) {}
+  }
+  nativePending = nativePending.filter(x => String(x.id) !== String(id));
+  renderNativePending();
+}
+function ignoreNativePending(id) {
+  removeNativePendingLocal(id);
+  toast('已忽略该待确认支出');
+}
+function ignoreAllNativePending() {
+  if (!nativePending.length) { toast('没有待确认支出'); return; }
+  if (!confirm('忽略全部 ' + nativePending.length + ' 条待确认支出？\n忽略后不会入账。')) return;
+  if (hasAndroidBridge()) {
+    try { window.AndroidBridge.clearPendingPayments(); } catch (e) {}
+  }
+  nativePending = [];
+  renderNativePending();
+  toast('已全部忽略');
+}
+(function setupV031Events() {
+  const home = document.getElementById('page-home');
+  if (home) {
+    home.addEventListener('click', e => {
+      const btn = e.target.closest('[data-ntp-act]');
+      if (!btn) return;
+      const act = btn.dataset.ntpAct;
+      if (act === 'confirm') confirmNativePending(btn.dataset.ntpId);
+      else if (act === 'ignore') ignoreNativePending(btn.dataset.ntpId);
+      else if (act === 'ignore-all') ignoreAllNativePending();
+    });
+  }
+  const me = document.getElementById('page-me');
+  if (me) {
+    me.addEventListener('click', e => {
+      const btn = e.target.closest('[data-ntp-me]');
+      if (!btn) return;
+      if (btn.dataset.ntpMe === 'settings') {
+        if (hasAndroidBridge() && typeof window.AndroidBridge.openNotificationSettings === 'function') {
+          try { window.AndroidBridge.openNotificationSettings(); } catch (err) { toast('无法打开通知设置'); }
+        } else toast('网页版不支持通知监听');
+      } else if (btn.dataset.ntpMe === 'refresh') {
+        refreshAndroidPending();
+        toast('已刷新待确认列表');
+      }
+    });
+  }
+})();
+
 /* =============== 数据备份 =============== */
 function downloadBlob(name, blob) {
   const url = URL.createObjectURL(blob);
@@ -9354,6 +9514,7 @@ saveState();
 setTab('home');
 setTimeout(() => { try { checkBudgetAlerts(true); } catch (e) {} }, 700);
 setTimeout(() => { try { if (pinEnabled()) showLock('unlock'); } catch (e) {} }, 80);
+try { refreshAndroidPending(); } catch (e) {}
 Store.loadExtras().then(extras => {
   snapshots = extras.snapshots || [];
   state.trash = extras.trash || [];

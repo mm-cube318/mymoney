@@ -253,6 +253,9 @@ public class MainActivity extends Activity {
         super.onResume();
         if (webView != null) {
             webView.onResume();
+            webView.evaluateJavascript(
+                    "(function(){try{if(window.__mymoneyRefreshPending)window.__mymoneyRefreshPending();}catch(e){}})()",
+                    null);
         }
     }
 
@@ -295,6 +298,44 @@ public class MainActivity extends Activity {
                 return;
             }
             runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
+        }
+
+        /* ---------- v0.3.1 支付通知待确认队列 ---------- */
+
+        @JavascriptInterface
+        public String getPendingPayments() {
+            return PayNotifyListener.getPendingJson(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean removePendingPayment(String id) {
+            return PayNotifyListener.removePending(MainActivity.this, id);
+        }
+
+        @JavascriptInterface
+        public void clearPendingPayments() {
+            PayNotifyListener.clearPending(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean hasNotificationAccess() {
+            return PayNotifyListener.isEnabled(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void openNotificationSettings() {
+            try {
+                Intent intent = new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            } catch (Exception e) {
+                try {
+                    Intent fallback = new Intent(android.provider.Settings.ACTION_SETTINGS);
+                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(fallback);
+                } catch (Exception ignored) {
+                }
+            }
         }
     }
 

@@ -2,7 +2,7 @@
 
 一个离线 Android 记账应用：界面使用 HTML / CSS / JavaScript 编写，通过 Android WebView 打包安装，账目数据保存在本机 WebView 的 `localStorage` 中，不联网、不上传。
 
-- 最新版本：**v0.3.0（versionCode 300）**
+- 最新版本：**v0.3.1（versionCode 301）**
 - 安装包：[outputs/我的记账.apk](outputs/我的记账.apk)
 - 网页版：[outputs/我的记账.html](outputs/我的记账.html)
 - 网页版源码：[work/我的记账.html](work/我的记账.html)
@@ -30,6 +30,7 @@
 - 搜索筛选、排行联动查看流水、批量操作、周期记账、记账模板、日历视图、标签与报销
 - 分类预算与上月结转、本地超支提醒、自定义统计口径（同比 / 环比 / 日均 / 月均）、预算执行率排行、热力图与资产总览
 - 微信 / 支付宝账单 CSV 导入（自动识别编码、只导入支出、去重、预览确认）
+- Android 支付通知监听 → 待确认支出（只监听微信 / 支付宝，手动确认后入账）
 - 深色主题 / 字号 / 高对比、本地 PIN 应用锁、多币种、借贷与信用账本、储蓄子目标与收益、分类隐藏合并拖拽、常用详情管理、分批渲染与宽屏双栏
 - 兼容旧版备份和旧账本结构
 
@@ -290,6 +291,53 @@ v0.2.8 起应用使用一套统一的动效参数，遵循“补转场，不补�
 > 当月未标记“不计入收支”的支出记录
 
 转账本金、收入、已排除记录不占用预算；转账手续费作为独立支出正常计入。
+
+---
+
+## v0.3.1 改动
+
+### Android 侧：支付通知监听
+
+- 新增 `PayNotifyListener`（`NotificationListenerService`），只处理微信 `com.tencent.mm` 与支付宝 `com.eg.android.AlipayGphone` 两个包名的通知。
+- `AndroidManifest.xml` 为服务声明 `android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"` 与 `NotificationListenerService` intent-filter。
+- 只从 Notification extras 读取 `EXTRA_TITLE / EXTRA_TEXT / EXTRA_BIG_TEXT / EXTRA_SUB_TEXT`，不读取聊天内容；过滤“收款、退款、收入、到账、转账、失败、待支付、取消、关闭、红包、提现、充值”等词，只保留支付类通知；正则提取金额（优先 `¥/￥/RMB/人民币`，其次 `xx元`），失败静默丢弃；同一通知 key 更新不重复入队，忽略 / 确认后 24 小时内同一 key 不再入队。
+
+### 持久队列与 JS 桥
+
+- 待确认队列以 JSON 存在 `SharedPreferences`（`mymoney_pay_queue`），独立于 `localStorage` / 账本数据。
+- `AndroidBridge` 新增：`getPendingPayments()`、`removePendingPayment(id)`、`clearPendingPayments()`、`hasNotificationAccess()`、`openNotificationSettings()`。
+- `MainActivity.onResume` 会调用 `window.__mymoneyRefreshPending()`，从通知设置页返回后自动刷新。
+
+### 页面：待确认支出
+
+- 启动与返回前台时拉取队列；明细页显示“待确认支出”入口徽标与列表，显示来源（微信 / 支付宝）、金额、通知摘要与时间。
+- 点“确认”打开记账弹层：预填金额、日期（通知时间）、备注（通知摘要）与来源，分类由用户自己选择；保存后记录带 `source = wechat-notify / alipay-notify`，并从队列移除。
+- 支持单条忽略与“全部忽略”；待确认项不进入 `state.records`，未确认前不参与统计与预算。
+- “我的”页新增“支付通知待确认”卡片：显示通知访问权限状态、待确认数量、开启通知访问权限（跳转系统通知监听设置）与刷新按钮。
+- 检测不到 `window.AndroidBridge` 的网页版会隐藏待确认入口与卡片。
+
+### 权限开启方式（Android）
+
+1. 安装 APK 后打开“我的 → 支付通知待确认 → 开启通知访问权限”（或系统设置 → 通知 → 通知访问权限 / 设备与应用通知）。
+2. 在列表中找到“我的记账”并允许通知访问。
+3. 返回应用即可在明细页看到截获的支付通知待确认项。
+
+### 限制
+
+- 不解析商户分类（如餐饮、交通），分类始终由用户在确认时选择。
+- 不自动入账：所有通知金额都必须手动确认后才写入账本。
+- 只能识别通知正文里带金额的支付类通知；部分机型 / 微信支付宝版本可能不推送可解析的金额，解析失败会静默丢弃。
+- 仅监听微信与支付宝两个包名，不处理其它应用通知，不读取聊天内容。
+
+### 隐私
+
+- 通知监听全程在本机完成，不联网、不上传；应用没有联网权限。
+- 队列独立于账本存储在应用私有 SharedPreferences，确认 / 忽略后即从队列移除（仅保留 24 小时去重 key）。
+
+### 真机测试范围
+
+- 当前构建环境没有可用的 Android 真机或模拟器：已完成 APK 编译、d8、原签名校验与 Service 声明校验（`aapt2 dump xmltree`），并用模拟的 `AndroidBridge` 在桌面浏览器验证待确认列表、确认预填、忽略与全部忽略流程；未执行真机通知监听实测。
+- APK versionCode 301 / versionName 0.3.1，原签名覆盖安装。
 
 ---
 
@@ -713,7 +761,7 @@ v0.2.8 起应用使用一套统一的动效参数，遵循“补转场，不补�
 - 从 v0.2.3 升级到 v0.2.13 会自动补全账本类型（常规 / 储蓄 / 借贷 / 信用）、转账、手续费、数据来源、回收站、快照、标签 / 报销、周期记账、模板、分类预算、资产留点、主题外观、应用锁与多币种结构。
 - 旧版备份没有 `transfers`、`kind`、`animationsEnabled`、`source`、`trash`、`tags`、`reimburse`、`recurring`、`templates`、`budgets`、`assetHistory` 等字段时，导入会自动迁移。
 - v0.2.13 保存的数据包含账本类型、预算、分类预算与结转、储蓄目标与子目标、借贷 / 信用信息、转账与规则、来源标记、标签 / 报销、周期记账、模板、资产月度留点、主题外观、应用锁哈希与多币种字段。
-- APK 沿用原签名，覆盖安装不会清除手机上的账目数据（v0.2.13 可直接覆盖安装到 v0.2.12）。
+- APK 沿用原签名，覆盖安装不会清除手机上的账目数据（v0.3.1 可直接覆盖安装到 v0.3.0 / v0.2.x）。
 
 ---
 
