@@ -1045,6 +1045,26 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
 :root[data-theme="dark"] .ntp-check{background:#24282D;border-color:#4A5057;}
 :root[data-theme="dark"] .ntp-check.on{background:#2D8A46;border-color:#2D8A46;}
 
+/* ================= v0.3.3 修复：记账弹层布局/切换卡顿与日历配色 ================= */
+/* 常用详情：独立两行（工具栏 + 词条滚动行），展开时占正常文档流，不再固定 40px 高度导致溢出重叠 */
+.note-history{display:none !important;height:auto !important;max-height:none !important;padding:0 !important;opacity:1 !important;visibility:visible !important;transform:none !important;overflow:hidden;pointer-events:none;background:transparent;border-top:1px solid #F4F4F4;width:100%;transition:none !important;flex:none;}
+.note-history.open{display:block !important;pointer-events:auto;}
+.note-history-inner{display:flex;flex-direction:column;gap:2px;padding:4px 0 7px;min-width:0;}
+.note-history-chips{display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;padding:0 12px;min-height:30px;flex:none;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.note-history-chips::-webkit-scrollbar{display:none;}
+.note-history .note-history-tools{padding:2px 12px 4px;margin:0;border-bottom:none;flex-wrap:nowrap;overflow-x:auto;}
+.note-history .note-search{flex:1;min-width:80px;}
+.note-history .note-history-item{padding:5px 10px;}
+/* 日历配色：支出红、收入绿、两者都有时上红下绿；文字颜色用显式色值，避免个别 WebView 变量继承异常 */
+.cal-cell .ce{color:#E0362F !important;}
+.cal-cell .ci{color:#17915F !important;}
+.cal-cell.has-exp{background:#FFF1F0;}
+.cal-cell.has-inc{background:#EEF9F3;}
+.cal-legend{display:flex;gap:12px;align-items:center;padding:0 4px 8px;font-size:10.5px;color:var(--sub);flex-wrap:wrap;}
+.cal-legend span{display:inline-flex;align-items:center;gap:4px;}
+.cal-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;}
+.cal-legend i.dual{background:linear-gradient(180deg,#F3B4B0 0 50%,#A9DCC4 50% 100%);}
+
 </style>
 </head>
 <body>
@@ -1768,7 +1788,7 @@ function calcExpr(expr) {
 
 /* =============== 默认数据 =============== */
 const STORE_KEY = 'mini_ledger_v1';
-const APP_VERSION = '0.3.2';
+const APP_VERSION = '0.3.3';
 const TRANSFER_FEE_CAT = { id: '__transfer_fee', name: '手续费', icon: 'percent' };
 
 const DEFAULT_CATEGORIES = {
@@ -3948,6 +3968,8 @@ function cancelAddSheetHeightAnim() {
   if (sheet) { sheet.classList.remove('height-anim'); sheet.style.height = ''; }
 }
 function animateAddSheetHeight(oldH) {
+  // v0.3.3: 高度动画会触发布局抖动导致切换卡顿，已停用
+  return;
   const sheet = $('#addSheet');
   if (!sheet) return;
   cancelAddSheetHeightAnim();
@@ -3970,6 +3992,8 @@ function animateAddSheetHeight(oldH) {
   anim.finished.then(finish, () => {});
 }
 function playAddMiddleFade() {
+  // v0.3.3: 大区域淡入在 WebView 中开销高，已停用
+  return;
   if (!draft || !animationsOn() || document.documentElement.classList.contains('kb-open')) return;
   const el = draft.type === 'transfer' ? $('#transferArea') : $('#catArea');
   if (!el || el.hidden) return;
@@ -5526,40 +5550,63 @@ function renderCalendarHtml() {
   const entries = calendarBaseEntries().filter(e => (e.date || '').startsWith(currentMonth));
   const byDay = {};
   entries.forEach(e => {
-    const d = byDay[e.date] = byDay[e.date] || { exp: 0, inc: 0, cnt: 0 };
-    d.cnt++;
     if (e.kind === 'transfer') return;
     const r = e.record;
-    if (r.exclude) return;
-    if (r.type === 'expense') d.exp += Number(r.amount) || 0; else d.inc += Number(r.amount) || 0;
+    if (!r || r.exclude) return;
+    const d = byDay[e.date] = byDay[e.date] || { exp: 0, inc: 0 };
+    const amt = baseAmount(r);
+    if (!(amt > 0)) return;
+    if (r.type === 'expense') d.exp = round2(d.exp + amt);
+    else if (r.type === 'income') d.inc = round2(d.inc + amt);
   });
   const today = todayStr();
+  let maxExp = 0, maxInc = 0;
+  Object.keys(byDay).forEach(k => {
+    if (byDay[k].exp > maxExp) maxExp = byDay[k].exp;
+    if (byDay[k].inc > maxInc) maxInc = byDay[k].inc;
+  });
   let cells = '';
   ['一', '二', '三', '四', '五', '六', '日'].forEach(w => { cells += `<div class="cal-wk">${w}</div>`; });
   for (let i = 0; i < firstDow; i++) cells += '<div class="cal-cell empty-cell"></div>';
-  let maxExp = 1;
-  Object.keys(byDay).forEach(k => { if (byDay[k].exp > maxExp) maxExp = byDay[k].exp; });
+  const fmtShort = v => v >= 10000 ? (v / 10000).toFixed(1) + 'w' : (v >= 100 ? String(Math.round(v)) : String(Math.round(v * 100) / 100));
   for (let day = 1; day <= daysInMonth; day++) {
     const ds = `${currentMonth}-${String(day).padStart(2, '0')}`;
     const d = byDay[ds];
+    const exp = d ? round2(d.exp) : 0;
+    const inc = d ? round2(d.inc) : 0;
+    const hasExp = exp > 0;
+    const hasInc = inc > 0;
     const cls = ['cal-cell'];
-    if (d && d.exp > 0) cls.push('has-exp');
-    else if (d && d.inc > 0) cls.push('has-inc');
+    if (hasExp) cls.push('has-exp');
+    if (hasInc) cls.push('has-inc');
     if (ds === today) cls.push('today');
     if (ds === calSelectedDate) cls.push('on');
-    const style = d && d.exp > 0 ? ` style="background:rgba(201,42,42,${(0.06 + 0.16 * (d.exp / maxExp)).toFixed(2)})"` : '';
-    const fmtShort = v => v >= 10000 ? (v / 10000).toFixed(1) + 'w' : String(Math.round(v));
+    let style = '';
+    if (hasExp && hasInc) {
+      const expShare = Math.max(20, Math.min(80, Math.round(exp / (exp + inc) * 100)));
+      const aE = (0.15 + 0.17 * Math.min(1, exp / (maxExp || 1))).toFixed(2);
+      const aI = (0.15 + 0.17 * Math.min(1, inc / (maxInc || 1))).toFixed(2);
+      style = ` style="background:linear-gradient(180deg, rgba(224,54,47,${aE}) 0 ${expShare}%, rgba(23,145,95,${aI}) ${expShare}% 100%)"`;
+    } else if (hasExp) {
+      const a = (0.08 + 0.16 * Math.min(1, exp / (maxExp || 1))).toFixed(2);
+      style = ` style="background:rgba(224,54,47,${a})"`;
+    } else if (hasInc) {
+      const a = (0.08 + 0.16 * Math.min(1, inc / (maxInc || 1))).toFixed(2);
+      style = ` style="background:rgba(23,145,95,${a})"`;
+    }
     cells += `<button type="button" class="${cls.join(' ')}" data-calday="${ds}"${style}>
       <span class="cd">${day}</span>
-      ${d && d.exp > 0 ? `<span class="ce">-${fmtShort(d.exp)}</span>` : ''}
-      ${d && d.inc > 0 ? `<span class="ci">+${fmtShort(d.inc)}</span>` : ''}
+      ${hasExp ? `<span class="ce" style="color:#E0362F">-${fmtShort(exp)}</span>` : ''}
+      ${hasInc ? `<span class="ci" style="color:#17915F">+${fmtShort(inc)}</span>` : ''}
     </button>`;
   }
   return `<div class="cal-card">
     <div class="cal-head"><span>${monthLabel(currentMonth)} 日历</span><span>${calSelectedDate ? '已选 ' + calSelectedDate : '点击日期查看当天流水'}</span></div>
+    <div class="cal-legend"><span><i style="background:#E0362F"></i>支出</span><span><i style="background:#17915F"></i>收入</span><span><i class="dual"></i>收 + 支（上红下绿）</span></div>
     <div class="cal-grid">${cells}</div>
   </div>`;
 }
+
 function calendarDayEntries() {
   if (!calSelectedDate) return [];
   return calendarBaseEntries().filter(e => e.date === calSelectedDate);
@@ -7352,12 +7399,15 @@ function renderNoteHistoryList() {
     const sel = noteHistoryUi.selected.has(x.note);
     return `<button type="button" class="note-history-item ${sel ? 'sel' : ''}" data-note="${esc(x.note)}">${noteHistoryUi.manage ? `<i class="note-check">${sel ? '✓' : ''}</i>` : ''}${esc(x.note)}${noteHistoryUi.manage ? `<em>${x.count}</em>` : ''}</button>`;
   }).join('');
-  box.innerHTML = `<div class="note-history-tools">
+  box.innerHTML = `<div class="note-history-inner">
+    <div class="note-history-tools">
       <input type="text" id="noteSearchInput" class="note-search" placeholder="搜索常用详情" value="${esc(noteHistoryUi.kw)}">
       <button type="button" class="mini-btn" data-note-sort="1">${sortLabel}⇅</button>
       <button type="button" class="mini-btn" data-note-manage="1">${noteHistoryUi.manage ? '完成' : '管理'}</button>
       ${noteHistoryUi.manage ? `<button type="button" class="mini-btn danger" data-note-del-selected="1">删除所选(${noteHistoryUi.selected.size})</button>` : ''}
-    </div>` + (chips || '<div class="trash-empty" style="padding:6px 4px">没有匹配的常用详情</div>');
+    </div>
+    <div class="note-history-chips">${chips || '<div class="trash-empty" style="padding:4px 0">没有匹配的常用详情</div>'}</div>
+  </div>`;
 }
 function showNoteHistory() {
   if (!draft || !draft.catId || draft.type === 'transfer') { hideNoteHistory(); return; }
@@ -9036,30 +9086,24 @@ $$('.type-tab').forEach(btn => {
     if (draft.type === nextType) return;
     if (nextType === 'transfer') {
       if (state.books.length < 2) { toast('至少需要两个账本才能转账'); return; }
-      const oldH = captureAddSheetHeight();
       if (!draft.fromBookId || !draft.toBookId) {
         const dir = defaultTransferDirection();
         draft.fromBookId = dir.fromBookId;
         draft.toBookId = dir.toBookId;
       }
       if (draft.fee === undefined) draft.fee = 0;
+      hideNoteHistory();
       draft.type = 'transfer';
       renderAddSheet();
-      hideNoteHistory();
-      playAddMiddleFade();
-      animateAddSheetHeight(oldH);
       return;
     }
-    const oldH = captureAddSheetHeight();
-    draft.type = nextType;
-    const parents = state.categories[draft.type] || [];
+    const parents = state.categories[nextType] || [];
     const first = parents[0];
+    hideNoteHistory();
+    draft.type = nextType;
     if (!parents.some(p => p.id === draft.catId)) draft.catId = first ? first.id : null;
     draft.expandedId = first ? first.id : null;
     renderAddSheet();
-    hideNoteHistory();
-    playAddMiddleFade();
-    animateAddSheetHeight(oldH);
   });
 });
 
