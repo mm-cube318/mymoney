@@ -782,6 +782,80 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
 .import-actions .ia-over{background:var(--text);color:#fff;}
 .import-actions .ia-cancel{background:#F5F5F5;color:#555;flex:.7;}
 
+/* ================= v0.2.11 记账效率版 ================= */
+.toolbar-left{display:flex;align-items:center;gap:8px;}
+.filter-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9px;background:#fff;border:1px solid var(--line);font-size:11.5px;color:var(--sub);font-weight:500;position:relative;}
+.filter-dot{width:6px;height:6px;border-radius:50%;background:var(--expense);display:inline-block;}
+.filter-bar{display:flex;align-items:flex-start;gap:8px;margin:0 12px 10px;padding:8px 10px;border-radius:12px;background:#EEF7F0;font-size:11.5px;color:#245C38;line-height:1.6;}
+.filter-bar .fb-main{flex:1;min-width:0;word-break:break-all;}
+.filter-bar button{flex:none;color:#2D8A46;font-weight:600;font-size:11.5px;padding:2px 4px;}
+.pending-box{margin:0 12px 10px;display:flex;flex-direction:column;gap:8px;}
+.pending-title{font-size:11px;color:#2D8A46;font-weight:600;margin:2px 4px 0;display:flex;align-items:center;gap:4px;}
+.pending-item{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);display:flex;align-items:center;gap:8px;}
+.pending-main{flex:1;min-width:0;}
+.pending-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pending-meta{font-size:11px;color:var(--sub);margin-top:2px;}
+.pending-btns{display:flex;gap:4px;flex:none;}
+.pending-btns .mini-btn{padding:4px 7px;}
+.cal-card{background:#fff;border-radius:16px;padding:10px 10px 12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.02);}
+.cal-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 8px;font-size:12px;color:var(--sub);gap:8px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-wk{text-align:center;font-size:10px;color:var(--sub);padding:2px 0;}
+.cal-cell{min-height:46px;border-radius:9px;background:#FAFAFA;padding:3px 1px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;font-size:11px;color:var(--text);}
+.cal-cell.empty-cell{background:transparent;pointer-events:none;}
+.cal-cell .cd{font-size:11px;line-height:1.2;color:#555;}
+.cal-cell .ce{font-size:9px;color:var(--expense);line-height:1.1;}
+.cal-cell .ci{font-size:9px;color:var(--income);line-height:1.1;}
+.cal-cell.has-inc{background:#EEF9F3;}
+.cal-cell.on{outline:2px solid var(--primary-dark);outline-offset:-2px;}
+.cal-cell.today .cd{font-weight:700;color:var(--text);}
+.cal-tip{font-size:11.5px;color:var(--sub);text-align:center;padding:4px 0 14px;}
+.filter-body{padding:12px 14px 20px;overflow-y:auto;flex:1;}
+.flt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;}
+.flt-field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--sub);}
+.flt-field.full{grid-column:1 / -1;}
+.flt-field input,.flt-field select{background:#F5F5F5;border:none;border-radius:10px;padding:9px 10px;font-size:13px;color:var(--text);outline:none;min-width:0;width:100%;}
+.flt-actions{display:flex;gap:8px;margin-top:14px;}
+.flt-actions button{flex:1;padding:10px;border-radius:11px;font-size:13px;font-weight:600;background:#F5F5F5;color:#555;}
+.flt-actions .primary{background:var(--text);color:#fff;}
+.badge{padding:1px 5px;border-radius:4px;margin-left:5px;vertical-align:middle;font-weight:normal;font-size:10px;display:inline-block;}
+.tag-badge{background:#F0F4FF;color:#4263D8;}
+.reimb-badge.pending{background:#FFF4E5;color:#B54708;}
+.reimb-badge.done{background:#EEF7F0;color:#2D8A46;}
+.rank-detail-sub{display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.rank-flow-btn{padding:2px 6px;font-size:10px;flex:none;}
+.tag-row{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:6px;padding:0 12px 6px;align-items:center;}
+.tag-row input,.tag-row select{background:#F5F5F5;border:none;border-radius:9px;padding:7px 10px;font-size:12px;outline:none;min-width:0;width:100%;}
+.tpl-bar{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;flex:none;-webkit-overflow-scrolling:touch;border-top:1px solid #F4F4F4;}
+.tpl-chip{flex:none;padding:6px 10px;border-radius:10px;background:#F5F5F5;font-size:12px;color:#333;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;}
+.tpl-chip .tpl-amt{color:var(--sub);font-size:11px;}
+.tpl-chip.add{background:#EEF7F0;color:#2D8A46;font-weight:600;}
+.batch-bar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:center;pointer-events:none;}
+.batch-bar-inner{pointer-events:auto;max-width:480px;width:calc(100% - 16px);margin:0 8px 8px;background:#fff;border-radius:16px;box-shadow:0 -2px 18px rgba(0,0,0,.12);display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;}
+.batch-bar .bb-count{font-size:12px;font-weight:600;color:var(--text);padding:0 6px;white-space:nowrap;}
+.batch-bar .bb-btn{flex:none;padding:7px 9px;border-radius:9px;background:#F5F5F5;font-size:12px;color:#333;white-space:nowrap;}
+.batch-bar .bb-btn.danger{background:rgba(255,8,68,.06);color:var(--expense);}
+.rec-item.sel{background:#F2FBF4;}
+.rec-item.sel .icon-box{opacity:.45;}
+.batch-body{padding:12px 14px 24px;overflow-y:auto;flex:1;}
+.batch-cat-group{margin-bottom:10px;}
+.batch-cat-title{font-size:12px;color:var(--sub);margin:4px 2px 6px;}
+.batch-chip-row{display:flex;flex-wrap:wrap;gap:6px;}
+.batch-chip{padding:7px 10px;border-radius:10px;background:#F5F5F5;font-size:12.5px;color:#333;}
+.batch-chip.green{background:#EEF7F0;color:#2D8A46;}
+.rec-manage-row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #F4F4F4;}
+.rec-manage-row:last-child{border-bottom:none;}
+.rec-manage-main{flex:1;min-width:0;}
+.rec-manage-name{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rec-manage-meta{font-size:11px;color:var(--sub);margin-top:2px;}
+.rec-manage-row .mini-btn{padding:4px 6px;}
+.rec-form{padding:12px 14px 20px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;}
+.rec-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);}
+.rec-form input,.rec-form select{background:#F5F5F5;border:none;border-radius:10px;padding:9px 10px;font-size:13.5px;color:var(--text);outline:none;width:100%;}
+.rec-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.rec-form .save-btn{margin-top:6px;padding:11px;border-radius:12px;background:var(--text);color:#fff;font-size:14px;font-weight:600;text-align:center;}
+.view-switch button{min-width:50px;padding:5px 8px;}
+
 </style>
 </head>
 <body>
@@ -849,6 +923,7 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
     <div class="transfer-preview" id="trFeePreview" hidden></div>
     <div class="transfer-tip">转账本金不计入收入、支出、分类统计，也不占用常规账本预算；手续费会作为一笔独立的“手续费”支出单独记录。</div>
   </div>
+  <div class="tpl-bar" id="tplBar" hidden></div>
   <div class="extra">
     <input type="date" id="recDate">
     <div class="note-wrap" id="noteWrap">
@@ -856,6 +931,14 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
     </div>
   </div>
   <div class="note-history" id="noteHistory"></div>
+  <div class="tag-row" id="tagRow" hidden>
+    <input type="text" id="recTags" placeholder="标签，逗号分隔（可选）" maxlength="40" autocomplete="off">
+    <select id="recReimb">
+      <option value="">不报销</option>
+      <option value="pending">待报销</option>
+      <option value="done">已报销</option>
+    </select>
+  </div>
   <div class="exclude-row" id="excludeRow">
     <span class="exclude-lb">不计入收支统计</span>
     <button class="toggle" id="excludeToggle" data-on="0"><i></i></button>
@@ -977,6 +1060,38 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
     <button class="ia-over" data-iact="over">覆盖导入</button>
   </div>
 </div>
+
+<!-- 搜索筛选弹层 -->
+<div class="sheet" id="filterSheet">
+  <div class="sheet-head">
+    <button class="txt" id="filterClose">取消</button>
+    <div style="font-size:15px;font-weight:600;">搜索与筛选</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div class="filter-body" id="filterBody"></div>
+</div>
+
+<!-- 批量操作弹层 -->
+<div class="sheet" id="batchSheet">
+  <div class="sheet-head">
+    <button class="txt" id="batchClose">取消</button>
+    <div style="font-size:15px;font-weight:600;" id="batchTitle">批量操作</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div class="batch-body" id="batchBody"></div>
+</div>
+
+<!-- 周期记账弹层 -->
+<div class="sheet" id="recurringSheet">
+  <div class="sheet-head">
+    <button class="txt" id="recurringClose">取消</button>
+    <div style="font-size:15px;font-weight:600;" id="recurringTitle">新增周期记账</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div class="rec-form" id="recurringBody"></div>
+</div>
+
+<div class="batch-bar" id="batchBar" hidden></div>
 
 <div id="toast"></div>
 
@@ -1360,7 +1475,7 @@ function calcExpr(expr) {
 
 /* =============== 默认数据 =============== */
 const STORE_KEY = 'mini_ledger_v1';
-const APP_VERSION = '0.2.10';
+const APP_VERSION = '0.2.11';
 const TRANSFER_FEE_CAT = { id: '__transfer_fee', name: '手续费', icon: 'percent' };
 
 const DEFAULT_CATEGORIES = {
@@ -1437,7 +1552,7 @@ const DEFAULT_CATEGORIES = {
 
 function defaultState() {
   return {
-    version: 8,
+    version: 9,
     books: [
       { id: 'b_main', name: '日常账本', icon: 'book', kind: 'daily', budget: 0 },
       { id: 'b_savings', name: '储蓄卡', icon: 'wallet', kind: 'savings', savingGoal: 0, goalName: '储蓄目标', openingBalance: 0 }
@@ -1449,7 +1564,9 @@ function defaultState() {
     animationsEnabled: true,
     hiddenNoteHistory: [],
     trash: [],
-    trashDays: 7
+    trashDays: 7,
+    recurring: [],
+    templates: []
   };
 }
 
@@ -1593,7 +1710,35 @@ function migrate(s) {
   if (!Array.isArray(s.trash)) s.trash = [];
   s.trash = s.trash.filter(t => t && t.id && t.type && t.ts);
   s.trashDays = Math.min(30, Math.max(7, Number(s.trashDays) || 7));
-  s.version = 8;
+  // v0.2.11: 标签、报销、周期记账与记账模板
+  s.records.forEach(r => {
+    if (!Array.isArray(r.tags)) r.tags = [];
+    if (r.reimburse !== 'pending' && r.reimburse !== 'done') r.reimburse = '';
+  });
+  if (!Array.isArray(s.recurring)) s.recurring = [];
+  s.recurring = s.recurring.filter(it => it && it.id && (it.type === 'expense' || it.type === 'income') && it.nextDate);
+  s.recurring.forEach(it => {
+    it.amount = round2(it.amount);
+    if (!(it.amount > 0)) it.amount = 0;
+    it.cycle = RECURRING_CYCLES[it.cycle] ? it.cycle : 'monthly';
+    it.customDays = Math.max(1, Math.round(Number(it.customDays) || 30));
+    it.mode = it.mode === 'auto' ? 'auto' : 'manual';
+    it.remindDays = Math.max(0, Math.min(30, Math.round(Number(it.remindDays) || 0)));
+    it.startDate = it.startDate || it.nextDate;
+    it.nextDate = it.nextDate || it.startDate;
+    it.note = it.note || '';
+    it.paused = !!it.paused;
+  });
+  if (!Array.isArray(s.templates)) s.templates = [];
+  s.templates = s.templates.filter(t => t && t.id && t.catId && (t.type === 'expense' || t.type === 'income'));
+  s.templates.forEach(t => {
+    t.amount = round2(t.amount);
+    if (!(t.amount > 0)) t.amount = 0;
+    t.name = t.name || '';
+    t.note = t.note || '';
+    t.bookId = t.bookId || (s.books[0] && s.books[0].id) || '';
+  });
+  s.version = 9;
   return s;
 }
 
@@ -2134,6 +2279,7 @@ function shiftMonth(delta) {
   const [y, m] = currentMonth.split('-').map(Number);
   const dt = new Date(y, m - 1 + delta, 1);
   currentMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+  calSelectedDate = '';
   if (tab === 'home') updateHomeView({ dir: delta });
   else if (tab === 'stats') updateStatsView('period');
   else render();
@@ -2153,6 +2299,7 @@ function dayLabel(dateStr) {
 }
 
 function homeMonthEntries() {
+  if (filterState.active) return filteredEntries();
   return bookEntries(state.currentBookId, showAllBookRecords ? null : currentMonth);
 }
 
@@ -2197,10 +2344,12 @@ function recordListHtml(r, opts) {
   if (r.exclude) amtCls = 'gray';
   else if (r.type === 'income') amtCls = 'inc';
   const time = opts.showTime ? `<div class="rec-time">${esc(formatEntryTime({ date: r.date, ts: r.ts }))}</div>` : '';
+  const tagBadges = (Array.isArray(r.tags) ? r.tags : []).map(t => `<span class="badge tag-badge">#${esc(t)}</span>`).join('');
+  const reimbBadge = r.reimburse === 'pending' ? '<span class="badge reimb-badge pending">待报销</span>' : (r.reimburse === 'done' ? '<span class="badge reimb-badge done">已报销</span>' : '');
   return `<div class="rec-item" data-rid="${r.id}">
     <div class="icon-box" style="color:${r.exclude ? 'var(--sub)' : (r.type === 'expense' ? 'var(--expense)' : 'var(--income)')}">${getSvg(info.cat.icon)}</div>
     <div class="rec-main">
-      <div class="rec-name">${esc(displayName)}${r.feeRecord ? '<span class="transfer-tag">转账</span>' : ''}${r.exclude ? '<span class="exclude-tag">不计</span>' : ''}</div>
+      <div class="rec-name">${esc(displayName)}${r.feeRecord ? '<span class="transfer-tag">转账</span>' : ''}${r.exclude ? '<span class="exclude-tag">不计</span>' : ''}${reimbBadge}${tagBadges}</div>
       ${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ''}
       ${time}
     </div>
@@ -2228,29 +2377,7 @@ function transferListHtml(e, showTime, index) {
 }
 
 function homeTimeListHtml() {
-  const groups = {};
-  homeMonthEntries().forEach(e => { (groups[e.date] = groups[e.date] || []).push(e); });
-  const dates = Object.keys(groups).sort().reverse();
-  if (!dates.length) return homeEmptyHtml();
-  return dates.map(d => {
-    const items = groups[d].slice().sort((a, b) => b.ts - a.ts);
-    let de = 0, di = 0, hasTransfer = false;
-    items.forEach(e => {
-      if (e.kind === 'transfer') { hasTransfer = true; return; }
-      const r = e.record;
-      if (r.exclude) return;
-      r.type === 'expense' ? de += r.amount : di += r.amount;
-    });
-    const dayParts = [de > 0 ? `支 ¥${fmt(de)}` : '', di > 0 ? `收 ¥${fmt(di)}` : '', hasTransfer ? '转账' : ''].filter(Boolean);
-    const daySum = dayParts.join(' · ');
-    return `<div class="day-group">
-      <div class="day-head"><span class="cat-head-left"><span>${dayLabel(d)}</span><span class="cat-head-count">${items.length}笔</span></span><span>${daySum || '不计入'}</span></div>
-      ${items.map((e, idx) => e.kind === 'transfer'
-        ? transferListHtml(e, true, idx)
-        : recordListHtml(e.record, { index: idx, showTime: true })
-      ).join('')}
-    </div>`;
-  }).join('');
+  return timeListHtmlFromEntries(homeMonthEntries());
 }
 
 function homeCategoryListHtml() {
@@ -2309,6 +2436,14 @@ function homeCategoryListHtml() {
 }
 
 function homeListHtml() {
+  if (homeViewMode === 'calendar') {
+    const cal = renderCalendarHtml();
+    if (!calSelectedDate) {
+      const entries = calendarBaseEntries().filter(e => (e.date || '').startsWith(currentMonth));
+      return cal + `<div class="cal-tip">${entries.length ? monthLabel(currentMonth) + '共 ' + entries.length + ' 笔，点击日期筛选当天流水' : '本月还没有记录，点击日期可查看当天流水'}</div>`;
+    }
+    return cal + timeListHtmlFromEntries(calendarDayEntries());
+  }
   return homeViewMode === 'category' ? homeCategoryListHtml() : homeTimeListHtml();
 }
 
@@ -2444,12 +2579,18 @@ function renderHome() {
       </div>
       <div class="book-drop" id="bookDrop" hidden></div>
     </div>
+    <div id="homePending">${pendingHtml()}</div>
+    ${filterBarHtml()}
     <div class="records-toolbar">
-      <div class="records-toolbar-title">流水</div>
+      <div class="toolbar-left">
+        <div class="records-toolbar-title">流水</div>
+        <button type="button" class="filter-btn" id="openFilterBtn">搜索筛选${filterState.active ? '<i class="filter-dot"></i>' : ''}</button>
+      </div>
       <div class="view-switch" role="group" aria-label="流水展示方式">
         <span class="seg-indicator" aria-hidden="true"></span>
         <button type="button" class="${homeViewMode === 'time' ? 'on' : ''}" data-home-view="time">按时间</button>
         <button type="button" class="${homeViewMode === 'category' ? 'on' : ''}" data-home-view="category">按父类</button>
+        <button type="button" class="${homeViewMode === 'calendar' ? 'on' : ''}" data-home-view="calendar">日历</button>
       </div>
     </div>
     <div class="records" id="homeRecords">${listHtml}</div>
@@ -2729,7 +2870,7 @@ function statsData() {
     const dkey = info.parent ? `sub:${info.cat.id}` : `note:${note || '__none'}`;
     const label = info.parent ? info.cat.name : (note || '未分子类');
     const icon = info.parent ? info.cat.icon : parent.icon;
-    if (!detailsMap[key][dkey]) detailsMap[key][dkey] = { label, icon, amount: 0, count: 0 };
+    if (!detailsMap[key][dkey]) detailsMap[key][dkey] = { label, icon, amount: 0, count: 0, kind: info.parent ? 'sub' : 'note', catId: info.parent ? info.cat.id : '', note: info.parent ? '' : note, parentId: key };
     detailsMap[key][dkey].amount += r.amount;
     detailsMap[key][dkey].count++;
   });
@@ -2767,12 +2908,15 @@ function rankDetailRowsHtml(item) {
   const rows = (item.details || []).map((d, i) => {
     const pct = total > 0 ? d.amount / total * 100 : 0;
     const color = chartColor(statsType, i);
+    const flowBtn = d.kind === 'sub'
+      ? `<button type="button" class="mini-btn rank-flow-btn" data-flow-cat="${esc(d.catId || '')}" data-flow-type="${statsType}">查看流水</button>`
+      : `<button type="button" class="mini-btn rank-flow-btn" data-flow-note="${esc(d.note || '')}" data-flow-parent="${esc(d.parentId || '')}" data-flow-type="${statsType}">查看流水</button>`;
     return `<div class="rank-detail-row" style="--i:${i}">
       <div class="rank-detail-ic" style="background:${color}1A;color:${darkenColor(color, 0.12)}">${getSvg(d.icon)}</div>
       <div class="rank-detail-main">
         <div class="rank-detail-top"><span>${esc(d.label)}</span><span class="rank-detail-amt">¥${fmt(d.amount)}</span></div>
         <div class="rank-detail-bar"><i style="width:${pct.toFixed(1)}%;background:${color}"></i></div>
-        <div class="rank-detail-sub">${d.count} 笔 · ${pct.toFixed(1)}%</div>
+        <div class="rank-detail-sub"><span>${d.count} 笔 · ${pct.toFixed(1)}%</span>${flowBtn}</div>
       </div>
     </div>`;
   }).join('');
@@ -3023,6 +3167,19 @@ function renderMe() {
         <button id="addCatBtn">添加</button>
       </div>
       <div class="tip">点击父分类可展开子分类；不选图标时，系统会自动截取名字首字生成图标。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">周期记账</div>
+      ${recurringManageHtml()}
+      <button class="btn-outline" id="addRecurringBtn">＋ 新增周期记账</button>
+      <div class="tip">自动模式在启动 / 保存时扫描到期项直接写入；手动模式进入明细页“待确认”，确认后才入账；可暂停、跳过或删除。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">记账模板</div>
+      ${templatesManageHtml()}
+      <div class="tip">在记账弹层顶部的模板条可一键回填金额、分类与备注；原有“常用详情自动填充”保持不变。</div>
     </div>
 
     <div class="card">
@@ -3345,6 +3502,8 @@ function openAddSheet(type, opts) {
       date: todayStr(),
       note: '',
       exclude: false,
+      tags: [],
+      reimburse: '',
       editId: null,
       editKind: null
     };
@@ -3373,6 +3532,8 @@ function openEditSheet(recordId) {
     date: r.date,
     note: r.note || '',
     exclude: !!r.exclude,
+    tags: Array.isArray(r.tags) ? r.tags.slice() : [],
+    reimburse: r.reimburse || '',
     editId: r.id,
     editKind: 'record'
   };
@@ -3522,11 +3683,17 @@ function renderAddSheet() {
   $('#catArea').hidden = isTransfer;
   $('#transferArea').hidden = !isTransfer;
   $('#excludeRow').hidden = isTransfer;
+  if ($('#tagRow')) $('#tagRow').hidden = isTransfer;
+  if ($('#recTags')) $('#recTags').value = (draft.tags || []).join(', ');
+  if ($('#recReimb')) $('#recReimb').value = draft.reimburse || '';
   if (isTransfer) {
+    const tb = $('#tplBar');
+    if (tb) { tb.hidden = true; tb.innerHTML = ''; }
     renderTransferArea();
     hideNoteHistory();
   } else {
     renderCatArea();
+    renderTemplatesBar();
   }
   updateAmountDisplay();
   syncSegIndicator(document.querySelector('#addSheet .type-tabs'));
@@ -3652,6 +3819,8 @@ function saveRecord() {
 
   const note = $('#recNote').value.trim();
   const date = $('#recDate').value || todayStr();
+  const tags = parseTagsInput($('#recTags') ? $('#recTags').value : (draft.tags || []).join(','));
+  const reimburse = $('#recReimb') ? $('#recReimb').value : (draft.reimburse || '');
   if (note && state.hiddenNoteHistory) state.hiddenNoteHistory = state.hiddenNoteHistory.filter(n => n !== note);
 
   let message = '已保存';
@@ -3665,6 +3834,8 @@ function saveRecord() {
     r.date = date;
     r.note = note;
     r.exclude = !!draft.exclude;
+    r.tags = tags;
+    r.reimburse = reimburse;
     r.ts = Date.now();
     message = '已更新';
   } else {
@@ -3684,6 +3855,9 @@ function saveRecord() {
       date,
       note,
       exclude: !!draft.exclude,
+      tags,
+      reimburse,
+      source: 'manual',
       ts: Date.now()
     });
     highlightId = newId;
@@ -4272,6 +4446,914 @@ function closeIconPicker(immediate) {
   iconCloseTimer = setTimeout(finish, MOTION.close);
 }
 
+/* =============== v0.2.11 记账效率版 =============== */
+function filterObjActive(f) {
+  return !!(f.kw || f.amtMin !== '' || f.amtMax !== '' || f.from || f.to || f.bookId || f.parentId || f.catId || f.type || f.exclude !== '' || f.source || f.tag || f.reimburse);
+}
+function FILTER_DEFAULT() {
+  return { active: false, kw: '', amtMin: '', amtMax: '', from: '', to: '', bookId: '', parentId: '', catId: '', type: '', exclude: '', source: '', tag: '', reimburse: '' };
+}
+let filterState = FILTER_DEFAULT();
+let calSelectedDate = '';
+let batchMode = false;
+let batchSel = new Set();
+let batchLongTriggered = false;
+let recurringBusy = false;
+let recurringDraft = null;
+
+function parseTagsInput(v) {
+  return String(v || '').split(/[,，;；\s]+/).map(x => x.trim()).filter(Boolean).slice(0, 6);
+}
+function recordReimbLabel(v) { return v === 'pending' ? '待报销' : (v === 'done' ? '已报销' : ''); }
+function sourceLabel(src) {
+  return ({ manual: '手动', recurring: '周期', 'wechat-csv': '微信账单', 'alipay-csv': '支付宝账单', transfer: '转账' })[src] || src || '手动';
+}
+function catOptionsHtml(type, selectedId) {
+  let html = '';
+  (state.categories[type] || []).forEach(p => {
+    html += `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${esc(p.name)}</option>`;
+    (p.children || []).forEach(c => {
+      html += `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>　${esc(p.name)} / ${esc(c.name)}</option>`;
+    });
+  });
+  return html;
+}
+
+/* ---------- 搜索与筛选 ---------- */
+function filteredEntries() {
+  const f = filterState;
+  const scopeBook = f.bookId || state.currentBookId;
+  const useDateRange = !!(f.from || f.to);
+  const monthScope = (!useDateRange && !showAllBookRecords) ? currentMonth : '';
+  const inDate = d => {
+    d = d || '';
+    if (f.from && d < f.from) return false;
+    if (f.to && d > f.to) return false;
+    if (monthScope && !d.startsWith(monthScope)) return false;
+    return true;
+  };
+  const kw = (f.kw || '').trim().toLowerCase();
+  const min = f.amtMin === '' ? null : Number(f.amtMin);
+  const max = f.amtMax === '' ? null : Number(f.amtMax);
+  const inAmt = v => {
+    v = Number(v) || 0;
+    if (min !== null && isFinite(min) && v < min) return false;
+    if (max !== null && isFinite(max) && v > max) return false;
+    return true;
+  };
+  const out = [];
+  if (f.type !== 'transfer') {
+    state.records.forEach(r => {
+      if (r.bookId !== scopeBook) return;
+      if (!inDate(r.date)) return;
+      if (f.type && r.type !== f.type) return;
+      if (!inAmt(r.amount)) return;
+      const info = findCatInfo(r.type, r.catId);
+      const parent = info.parent || info.cat;
+      if (f.parentId && parent.id !== f.parentId) return;
+      if (f.catId && r.catId !== f.catId) return;
+      if (f.exclude === '1' && r.exclude) return;
+      if (f.exclude === '0' && !r.exclude) return;
+      const src = r.source || 'manual';
+      if (f.source && src !== f.source) return;
+      const tags = Array.isArray(r.tags) ? r.tags : [];
+      if (f.reimburse === 'none') { if (r.reimburse) return; }
+      else if (f.reimburse && (r.reimburse || '') !== f.reimburse) return;
+      if (f.tag && !tags.some(t => t.toLowerCase().includes(f.tag.toLowerCase()))) return;
+      if (kw) {
+        const hay = [r.note || '', info.cat.name, parent.name, tags.join(' '), String(r.amount)].join(' ').toLowerCase();
+        if (!hay.includes(kw)) return;
+      }
+      out.push({ kind: 'record', id: r.id, type: r.type, amount: r.amount, date: r.date, note: r.note || '', ts: r.ts || 0, record: r });
+    });
+  }
+  const transferAllowed = (!f.type || f.type === 'transfer') && !f.parentId && !f.catId && !f.exclude && !f.reimburse && !f.tag &&
+    (!f.source || f.source === 'transfer');
+  if (transferAllowed) {
+    state.transfers.forEach(t => {
+      if (t.fromBookId !== scopeBook && t.toBookId !== scopeBook) return;
+      if (!inDate(t.date)) return;
+      if (!inAmt(t.amount)) return;
+      const isOut = t.fromBookId === scopeBook;
+      const title = isOut ? '转出至 ' + getBook(t.toBookId).name : '来自 ' + getBook(t.fromBookId).name + ' 的转入';
+      if (kw) {
+        const hay = [t.note || '', title, '转账', String(t.amount), String(t.fee || '')].join(' ').toLowerCase();
+        if (!hay.includes(kw)) return;
+      }
+      out.push({ kind: 'transfer', id: t.id, type: isOut ? 'transfer-out' : 'transfer-in', amount: t.amount, date: t.date, note: t.note || '', ts: t.ts || 0, transfer: t, from: getBook(t.fromBookId), to: getBook(t.toBookId) });
+    });
+  }
+  out.sort((a, b) => a.date === b.date ? ((b.ts || 0) - (a.ts || 0)) : (a.date < b.date ? 1 : -1));
+  return out;
+}
+function filterSummaryText() {
+  const f = filterState, parts = [];
+  if (f.kw) parts.push('关键词「' + f.kw + '」');
+  if (f.type) parts.push('类型：' + ({ expense: '支出', income: '收入', transfer: '转账' })[f.type]);
+  if (f.bookId) parts.push('账本：' + getBook(f.bookId).name);
+  if (f.parentId) { const p = findCatInfo(f.type || 'expense', f.parentId); parts.push('分类：' + (p.parent ? p.parent.name : p.cat.name)); }
+  if (f.catId) parts.push('子类：' + findCatInfo(f.type || 'expense', f.catId).cat.name);
+  if (f.amtMin !== '' || f.amtMax !== '') parts.push('金额 ' + (f.amtMin !== '' ? f.amtMin : '0') + '~' + (f.amtMax !== '' ? f.amtMax : '不限'));
+  if (f.from || f.to) parts.push((f.from || '最早') + '~' + (f.to || '最新'));
+  if (f.exclude === '1') parts.push('计入收支'); else if (f.exclude === '0') parts.push('不计入');
+  if (f.source) parts.push('来源：' + sourceLabel(f.source));
+  if (f.tag) parts.push('标签：' + f.tag);
+  if (f.reimburse) parts.push(f.reimburse === 'pending' ? '待报销' : (f.reimburse === 'done' ? '已报销' : '未标记报销'));
+  return parts.join(' · ');
+}
+function filterBarHtml() {
+  if (!filterState.active) return '';
+  return '<div class="filter-bar"><div class="fb-main">筛选：' + esc(filterSummaryText() || '已启用筛选') + '</div><button type="button" id="filterClearBtn">清除</button></div>';
+}
+function resetFilter() {
+  filterState = FILTER_DEFAULT();
+  renderHome();
+  toast('已清除筛选');
+}
+function refreshFilterCatSelects(selParent, selCat) {
+  const typeEl = document.getElementById('fltType');
+  const parentEl = document.getElementById('fltParent');
+  const catEl = document.getElementById('fltCat');
+  if (!parentEl || !catEl) return;
+  const type = typeEl ? typeEl.value : '';
+  const types = type === 'transfer' ? [] : (type ? [type] : ['expense', 'income']);
+  const curParent = selParent !== undefined ? (selParent || '') : parentEl.value;
+  let parentHtml = '<option value="">全部父分类</option>';
+  types.forEach(tp => {
+    (state.categories[tp] || []).forEach(p => {
+      parentHtml += `<option value="${p.id}" ${p.id === curParent ? 'selected' : ''}>${tp === 'income' ? '收 · ' : '支 · '}${esc(p.name)}</option>`;
+    });
+  });
+  parentEl.innerHTML = parentHtml;
+  parentEl.disabled = types.length === 0;
+  if (types.length === 0) { catEl.innerHTML = '<option value="">转账无需选择分类</option>'; catEl.disabled = true; return; }
+  catEl.disabled = false;
+  const pid = parentEl.value;
+  const curCat = selCat !== undefined ? (selCat || '') : catEl.value;
+  let catHtml = '<option value="">全部子分类</option>';
+  types.forEach(tp => {
+    (state.categories[tp] || []).forEach(p => {
+      if (pid && p.id !== pid) return;
+      (p.children || []).forEach(c => {
+        catHtml += `<option value="${c.id}" ${c.id === curCat ? 'selected' : ''}>${esc(pid ? c.name : p.name + ' / ' + c.name)}</option>`;
+      });
+    });
+  });
+  catEl.innerHTML = catHtml;
+}
+function openFilterSheet() {
+  const f = filterState;
+  const sel = (cur, val) => cur === val ? 'selected' : '';
+  const bookOpts = `<option value="">当前账本（${esc(getBook(state.currentBookId).name)}）</option>` +
+    state.books.map(b => `<option value="${b.id}" ${sel(f.bookId, b.id)}>${esc(b.name)}</option>`).join('');
+  const typeOpts = [['', '全部类型'], ['expense', '支出'], ['income', '收入'], ['transfer', '转账']]
+    .map(o => `<option value="${o[0]}" ${sel(f.type, o[0])}>${o[1]}</option>`).join('');
+  const exclOpts = [['', '全部'], ['1', '仅计入收支'], ['0', '仅不计入']]
+    .map(o => `<option value="${o[0]}" ${sel(f.exclude, o[0])}>${o[1]}</option>`).join('');
+  const srcOpts = [['', '全部来源'], ['manual', '手动记账'], ['recurring', '周期记账'], ['wechat-csv', '微信账单'], ['alipay-csv', '支付宝账单'], ['transfer', '转账']]
+    .map(o => `<option value="${o[0]}" ${sel(f.source, o[0])}>${o[1]}</option>`).join('');
+  const reimbOpts = [['', '全部'], ['pending', '待报销'], ['done', '已报销'], ['none', '未标记报销']]
+    .map(o => `<option value="${o[0]}" ${sel(f.reimburse, o[0])}>${o[1]}</option>`).join('');
+  $('#filterBody').innerHTML = `
+    <div class="flt-grid">
+      <label class="flt-field full">关键词<input id="fltKw" type="text" placeholder="备注、分类、标签、金额" value="${esc(f.kw)}"></label>
+      <label class="flt-field">最小金额<input id="fltMin" type="number" inputmode="decimal" placeholder="0" value="${esc(f.amtMin)}"></label>
+      <label class="flt-field">最大金额<input id="fltMax" type="number" inputmode="decimal" placeholder="不限" value="${esc(f.amtMax)}"></label>
+      <label class="flt-field">开始日期<input id="fltFrom" type="date" value="${esc(f.from)}"></label>
+      <label class="flt-field">结束日期<input id="fltTo" type="date" value="${esc(f.to)}"></label>
+      <label class="flt-field">账本<select id="fltBook">${bookOpts}</select></label>
+      <label class="flt-field">类型<select id="fltType">${typeOpts}</select></label>
+      <label class="flt-field">父分类<select id="fltParent"></select></label>
+      <label class="flt-field">子分类<select id="fltCat"></select></label>
+      <label class="flt-field">计入收支<select id="fltExclude">${exclOpts}</select></label>
+      <label class="flt-field">来源<select id="fltSource">${srcOpts}</select></label>
+      <label class="flt-field">标签<input id="fltTag" type="text" placeholder="如 报销、旅行" value="${esc(f.tag)}"></label>
+      <label class="flt-field">报销<select id="fltReimb">${reimbOpts}</select></label>
+    </div>
+    <div class="flt-actions">
+      <button type="button" id="fltReset">重置</button>
+      <button type="button" class="primary" id="fltApply">应用筛选</button>
+    </div>
+    <div class="tip">日期留空时沿用明细页“本月 / 全部”范围；设置日期区间后在全部记录中筛选；转账同样纳入筛选结果。</div>`;
+  refreshFilterCatSelects(f.parentId, f.catId);
+  $('#filterSheet').classList.add('show');
+  $('#mask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeFilterSheet() {
+  $('#filterSheet').classList.remove('show');
+  if (!$('#dataSheet').classList.contains('show') && !$('#addSheet').classList.contains('show') && !$('#bookSheet').classList.contains('show') && !$('#catSheet').classList.contains('show') && !$('#importSheet').classList.contains('show') && !$('#batchSheet').classList.contains('show') && !$('#recurringSheet').classList.contains('show')) {
+    $('#mask').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+function applyFilterFromSheet() {
+  const v = id => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+  const f = FILTER_DEFAULT();
+  f.kw = v('fltKw'); f.amtMin = v('fltMin'); f.amtMax = v('fltMax'); f.from = v('fltFrom'); f.to = v('fltTo');
+  f.bookId = v('fltBook'); f.parentId = v('fltParent'); f.catId = v('fltCat'); f.type = v('fltType');
+  f.exclude = v('fltExclude'); f.source = v('fltSource'); f.tag = v('fltTag'); f.reimburse = v('fltReimb');
+  if (f.from && f.to && f.from > f.to) { toast('开始日期不能晚于结束日期'); return; }
+  if (f.amtMin !== '' && f.amtMax !== '' && Number(f.amtMin) > Number(f.amtMax)) { toast('最小金额不能大于最大金额'); return; }
+  f.active = filterObjActive(f);
+  filterState = f;
+  closeFilterSheet();
+  renderHome();
+  toast(f.active ? '已应用筛选' : '未设置筛选条件');
+}
+function jumpToFlow(opts) {
+  opts = opts || {};
+  const f = FILTER_DEFAULT();
+  f.kw = opts.note || '';
+  f.type = opts.type || statsType;
+  if (opts.catId) f.catId = opts.catId;
+  if (opts.parentId && (!f.catId)) f.parentId = opts.parentId;
+  f.active = true;
+  filterState = f;
+  closeRankDetail(true);
+  if (tab !== 'home') setTab('home'); else renderHome();
+  window.scrollTo(0, 0);
+  haptic(8);
+  toast('已筛选并切回明细页');
+}
+
+/* ---------- 批量操作 ---------- */
+function batchItemKey(el) {
+  return el.dataset.rid ? 'r:' + el.dataset.rid : (el.dataset.tid ? 't:' + el.dataset.tid : '');
+}
+function syncBatchSelection() {
+  $$('#homeRecords .rec-item').forEach(el => {
+    const k = batchItemKey(el);
+    el.classList.toggle('sel', !!(k && batchSel.has(k)));
+  });
+  const bar = document.getElementById('batchBar');
+  if (!bar) return;
+  if (!batchMode) { bar.hidden = true; bar.innerHTML = ''; document.body.classList.remove('batch-on'); return; }
+  bar.hidden = false;
+  document.body.classList.add('batch-on');
+  bar.innerHTML = `<div class="batch-bar-inner">
+    <span class="bb-count">已选 ${batchSel.size}</span>
+    <button class="bb-btn" data-batch="all">全选</button>
+    <button class="bb-btn" data-batch="cat">改分类</button>
+    <button class="bb-btn" data-batch="book">移动账本</button>
+    <button class="bb-btn" data-batch="exclude">切换不计入</button>
+    <button class="bb-btn danger" data-batch="delete">删除</button>
+    <button class="bb-btn" data-batch="exit">退出</button>
+  </div>`;
+}
+function enterBatchMode(key) {
+  batchMode = true;
+  batchSel = new Set(key ? [key] : []);
+  haptic(16);
+  syncBatchSelection();
+}
+function exitBatchMode() {
+  batchMode = false;
+  batchSel = new Set();
+  syncBatchSelection();
+}
+function toggleBatchItem(el) {
+  const k = batchItemKey(el);
+  if (!k) return;
+  if (batchSel.has(k)) batchSel.delete(k); else batchSel.add(k);
+  haptic(8);
+  syncBatchSelection();
+}
+function getBatchTargets() {
+  const recs = [], trans = [];
+  batchSel.forEach(k => {
+    const id = k.slice(2);
+    if (k.startsWith('r:')) { const r = state.records.find(x => x.id === id); if (r) recs.push(r); }
+    else { const t = state.transfers.find(x => x.id === id); if (t) trans.push(t); }
+  });
+  return { recs, trans };
+}
+function batchSelectAll() {
+  const all = $$('#homeRecords .rec-item').map(batchItemKey).filter(Boolean);
+  if (batchSel.size >= all.length && all.length > 0) batchSel = new Set(); else batchSel = new Set(all);
+  syncBatchSelection();
+}
+function openBatchSheet(title, html, mode) {
+  $('#batchTitle').textContent = title;
+  $('#batchBody').innerHTML = html;
+  $('#batchBody').dataset.mode = mode || '';
+  $('#batchSheet').classList.add('show');
+  $('#mask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeBatchSheet() {
+  $('#batchSheet').classList.remove('show');
+  if (!$('#dataSheet').classList.contains('show') && !$('#addSheet').classList.contains('show') && !$('#bookSheet').classList.contains('show') && !$('#catSheet').classList.contains('show') && !$('#importSheet').classList.contains('show') && !$('#filterSheet').classList.contains('show') && !$('#recurringSheet').classList.contains('show')) {
+    $('#mask').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+function batchOpenCatPicker() {
+  const { recs } = getBatchTargets();
+  if (!recs.length) { toast('所选记录里没有收支记录，转账不支持改分类'); return; }
+  const types = Array.from(new Set(recs.map(r => r.type)));
+  if (types.length > 1) { toast('所选记录同时含支出和收入，请分开选择后再改分类'); return; }
+  const type = types[0];
+  const html = (state.categories[type] || []).map(p =>
+    `<div class="batch-cat-group"><div class="batch-cat-title">${esc(p.name)}</div><div class="batch-chip-row">
+      <button class="batch-chip green" data-bc-cat="${p.id}">${esc(p.name)}（父类）</button>
+      ${(p.children || []).map(c => `<button class="batch-chip" data-bc-cat="${c.id}">${esc(c.name)}</button>`).join('')}
+    </div></div>`).join('');
+  openBatchSheet('改分类（' + (type === 'expense' ? '支出' : '收入') + '）', html, 'cat');
+}
+function batchOpenBookPicker() {
+  const { trans } = getBatchTargets();
+  if (trans.length) { toast('转账不支持移动账本，请取消选中转账或仅删除'); return; }
+  const html = `<div class="batch-chip-row">${state.books.map(b => `<button class="batch-chip" data-bb-book="${b.id}">${esc(b.name)} · ${bookKindLabel(b)}</button>`).join('')}</div>`;
+  openBatchSheet('移动到账本', html, 'book');
+}
+function batchToggleExclude() {
+  const { recs } = getBatchTargets();
+  if (!recs.length) { toast('所选记录里没有收支记录'); return; }
+  const allExcluded = recs.every(r => r.exclude);
+  recs.forEach(r => { r.exclude = !allExcluded; });
+  saveState();
+  const msg = allExcluded ? '已恢复计入收支' : '已设为不计入收支';
+  exitBatchMode();
+  renderHome();
+  toast(msg);
+}
+function batchDelete() {
+  const { recs, trans } = getBatchTargets();
+  if (!recs.length && !trans.length) { toast('请先选择记录'); return; }
+  if (!confirm(`确定删除所选 ${recs.length} 条记录${trans.length ? '和 ' + trans.length + ' 笔转账' : ''}？\n删除内容会进入回收站。`)) return;
+  beginWrite();
+  pushTrash('bulk', `批量删除 ${recs.length + trans.length} 条`, {
+    records: recs.map(r => JSON.parse(JSON.stringify(r))),
+    transfers: trans.map(t => JSON.parse(JSON.stringify(t)))
+  });
+  const rids = new Set(recs.map(r => r.id)), tids = new Set(trans.map(t => t.id));
+  state.records = state.records.filter(r => !rids.has(r.id));
+  state.transfers = state.transfers.filter(t => !tids.has(t.id));
+  reconcileTransferFeeRecords();
+  saveState();
+  const n = recs.length + trans.length;
+  exitBatchMode();
+  renderWithEmptyNotice();
+  haptic(10);
+  toast(`已删除 ${n} 条，可在回收站恢复`);
+}
+function handleBatchAction(act) {
+  if (act === 'exit') { exitBatchMode(); return; }
+  if (act === 'all') { batchSelectAll(); return; }
+  if (act === 'cat') { batchOpenCatPicker(); return; }
+  if (act === 'book') { batchOpenBookPicker(); return; }
+  if (act === 'exclude') { batchToggleExclude(); return; }
+  if (act === 'delete') { batchDelete(); return; }
+}
+
+/* ---------- 周期记账 ---------- */
+const RECURRING_CYCLES = { daily: '每天', weekly: '每周', monthly: '每月', yearly: '每年', custom: '自定义天数' };
+function nextOccurrence(dateStr, cycle, customDays) {
+  const parts = String(dateStr || todayStr()).split('-').map(Number);
+  const d = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+  if (cycle === 'daily') d.setDate(d.getDate() + 1);
+  else if (cycle === 'weekly') d.setDate(d.getDate() + 7);
+  else if (cycle === 'monthly') {
+    const day = d.getDate();
+    d.setDate(1); d.setMonth(d.getMonth() + 1);
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+  } else if (cycle === 'yearly') {
+    const day = d.getDate();
+    d.setDate(1); d.setFullYear(d.getFullYear() + 1);
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+  } else {
+    d.setDate(d.getDate() + Math.max(1, Number(customDays) || 1));
+  }
+  return ymd(d);
+}
+function recurringLabel(it) {
+  if (!it) return '';
+  const cyc = it.cycle === 'custom' ? `每 ${Math.max(1, Number(it.customDays) || 1)} 天` : (RECURRING_CYCLES[it.cycle] || '每月');
+  return cyc + (it.mode === 'auto' ? ' · 自动入账' : ' · 手动确认');
+}
+function processRecurring() {
+  if (recurringBusy || !state) return false;
+  if (!Array.isArray(state.recurring)) { state.recurring = []; return false; }
+  recurringBusy = true;
+  let changed = false;
+  try {
+    const today = todayStr();
+    state.recurring.forEach(it => {
+      if (!it || it.paused || it.mode !== 'auto' || !it.nextDate) return;
+      let guard = 0;
+      while (it.nextDate <= today && guard < 60) {
+        const occDate = it.nextDate;
+        const dup = state.records.some(r => r.recurringId === it.id && r.recurringDate === occDate);
+        if (!dup && Number(it.amount) > 0 && it.catId && state.books.some(b => b.id === it.bookId)) {
+          state.records.push({
+            id: uid(), bookId: it.bookId, type: it.type === 'income' ? 'income' : 'expense',
+            amount: round2(it.amount), catId: it.catId, date: occDate, note: it.note || '',
+            exclude: false, ts: Date.now(), source: 'recurring', tags: [], reimburse: '',
+            recurringId: it.id, recurringDate: occDate
+          });
+          changed = true;
+        }
+        it.nextDate = nextOccurrence(occDate, it.cycle, it.customDays);
+        changed = true;
+        guard++;
+      }
+    });
+    if (changed) saveState({ skipAfter: true });
+  } finally { recurringBusy = false; }
+  return changed;
+}
+function afterStateSave() { try { processRecurring(); } catch (e) {} }
+function pendingRecurringList() {
+  const today = todayStr();
+  return (state.recurring || []).filter(it => it && !it.paused && it.mode === 'manual' && it.nextDate && it.nextDate <= today);
+}
+function upcomingRecurringList() {
+  const today = todayStr();
+  return (state.recurring || []).filter(it => {
+    if (!it || it.paused || !it.nextDate || it.nextDate <= today) return false;
+    const days = Math.round((new Date(it.nextDate + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+    return days <= Math.max(0, Number(it.remindDays) || 0);
+  });
+}
+function recurringInfoHtml(it) {
+  const info = findCatInfo(it.type, it.catId);
+  const catName = info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name;
+  return `${it.type === 'income' ? '收入' : '支出'} ¥${fmt(it.amount)} · ${esc(catName)}${it.note ? ' · ' + esc(it.note) : ''}`;
+}
+function pendingHtml() {
+  const pend = pendingRecurringList();
+  const up = upcomingRecurringList();
+  if (!pend.length && !up.length) return '';
+  let html = '';
+  if (pend.length) {
+    html += '<div class="pending-title">待确认的周期记账（' + pend.length + '）</div>';
+    html += pend.map(it => `<div class="pending-item">
+      <div class="pending-main"><div class="pending-name">${recurringInfoHtml(it)}</div><div class="pending-meta">${esc(recurringLabel(it))} · 到期 ${esc(it.nextDate)}</div></div>
+      <div class="pending-btns"><button class="mini-btn primary" data-pend-act="confirm" data-pid="${it.id}">确认</button><button class="mini-btn" data-pend-act="skip" data-pid="${it.id}">跳过</button></div>
+    </div>`).join('');
+  }
+  if (up.length) {
+    html += '<div class="pending-title">即将到期的周期记账</div>' + up.map(it => `<div class="pending-item">
+      <div class="pending-main"><div class="pending-name">${recurringInfoHtml(it)}</div><div class="pending-meta">${esc(recurringLabel(it))} · 下次 ${esc(it.nextDate)}</div></div>
+      <div class="pending-btns"><button class="mini-btn" data-pend-act="skip" data-pid="${it.id}">跳过本期</button></div>
+    </div>`).join('');
+  }
+  return `<div class="pending-box">${html}</div>`;
+}
+function handlePendingAction(act, id) {
+  const it = (state.recurring || []).find(x => x.id === id);
+  if (!it) { toast('周期记账不存在'); return; }
+  if (act === 'skip' && it.nextDate > todayStr()) {
+    // 提前跳过即将到期的一期同样只推进下次日期
+  }
+  const occDate = it.nextDate;
+  if (act === 'confirm') {
+    const dup = state.records.some(r => r.recurringId === it.id && r.recurringDate === occDate);
+    if (!dup) {
+      if (!it.amount || !it.catId) { toast('周期记账配置不完整'); return; }
+      state.records.push({
+        id: uid(), bookId: it.bookId, type: it.type, amount: round2(it.amount), catId: it.catId,
+        date: occDate, note: it.note || '', exclude: false, ts: Date.now(), source: 'recurring',
+        tags: [], reimburse: '', recurringId: it.id, recurringDate: occDate
+      });
+    }
+    it.nextDate = nextOccurrence(occDate, it.cycle, it.customDays);
+    saveState();
+    render();
+    toast('已确认入账');
+  } else if (act === 'skip') {
+    it.nextDate = nextOccurrence(occDate, it.cycle, it.customDays);
+    saveState();
+    render();
+    toast('已跳过本期');
+  }
+}
+function toggleRecurringPaused(id) {
+  const it = (state.recurring || []).find(x => x.id === id);
+  if (!it) return;
+  it.paused = !it.paused;
+  saveState();
+  renderMe();
+  toast(it.paused ? '已暂停周期记账' : '已继续周期记账');
+}
+function deleteRecurring(id) {
+  const it = (state.recurring || []).find(x => x.id === id);
+  if (!it) return;
+  if (!confirm('删除这条周期记账？已生成的记录不受影响。')) return;
+  state.recurring = (state.recurring || []).filter(x => x.id !== id);
+  saveState();
+  renderMe();
+  toast('已删除周期记账');
+}
+function skipRecurring(id) {
+  const it = (state.recurring || []).find(x => x.id === id);
+  if (!it) return;
+  it.nextDate = nextOccurrence(it.nextDate, it.cycle, it.customDays);
+  saveState();
+  if (tab === 'me') renderMe(); else render();
+  toast('已跳过本期');
+}
+function recurringManageHtml() {
+  const list = state.recurring || [];
+  if (!list.length) return '<div class="trash-empty">还没有周期记账。可按每天 / 每周 / 每月 / 每年 / 自定义天数自动或手动确认入账。</div>';
+  return list.map(it => {
+    const info = findCatInfo(it.type, it.catId);
+    const catName = info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name;
+    return `<div class="rec-manage-row">
+      <div class="rec-manage-main">
+        <div class="rec-manage-name">${it.type === 'income' ? '收' : '支'} ¥${fmt(it.amount)} · ${esc(catName)}${it.paused ? ' <span class="badge reimb-badge pending">已暂停</span>' : ''}</div>
+        <div class="rec-manage-meta">${esc(recurringLabel(it))} · 下次 ${esc(it.nextDate || '-')}</div>
+      </div>
+      <button class="mini-btn" data-rct-act="edit" data-rid="${it.id}">编辑</button>
+      <button class="mini-btn" data-rct-act="pause" data-rid="${it.id}">${it.paused ? '继续' : '暂停'}</button>
+      <button class="mini-btn" data-rct-act="skip" data-rid="${it.id}">跳过</button>
+      <button class="mini-btn danger" data-rct-act="del" data-rid="${it.id}">删除</button>
+    </div>`;
+  }).join('');
+}
+function templatesManageHtml() {
+  const list = state.templates || [];
+  if (!list.length) return '<div class="trash-empty">还没有模板。在记账弹层输入金额和分类后点“＋ 存为模板”。</div>';
+  return list.map(t => {
+    const info = findCatInfo(t.type, t.catId);
+    const catName = info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name;
+    return `<div class="rec-manage-row">
+      <div class="rec-manage-main">
+        <div class="rec-manage-name">${esc(t.name || catName)} · ${t.type === 'expense' ? '-' : '+'}¥${fmt(t.amount || 0)}</div>
+        <div class="rec-manage-meta">${esc(catName)}${t.note ? ' · ' + esc(t.note) : ''}</div>
+      </div>
+      <button class="mini-btn danger" data-tpl-del="${t.id}">删除</button>
+    </div>`;
+  }).join('');
+}
+function openRecurringSheet(editId) {
+  const it = editId ? (state.recurring || []).find(x => x.id === editId) : null;
+  recurringDraft = it ? JSON.parse(JSON.stringify(it)) : {
+    id: null, type: 'expense', amount: '', bookId: state.currentBookId, catId: '', note: '',
+    cycle: 'monthly', customDays: 30, startDate: todayStr(), mode: 'manual', remindDays: 1, paused: false
+  };
+  const d = recurringDraft;
+  const type = d.type === 'income' ? 'income' : 'expense';
+  if (!d.catId) d.catId = ((state.categories[type] || [])[0] || {}).id || '';
+  if (!state.books.some(b => b.id === d.bookId)) d.bookId = state.currentBookId;
+  $('#recurringTitle').textContent = editId ? '编辑周期记账' : '新增周期记账';
+  $('#recurringBody').innerHTML = `
+    <div class="row2">
+      <label>类型<select id="rcType"><option value="expense" ${type === 'expense' ? 'selected' : ''}>支出</option><option value="income" ${type === 'income' ? 'selected' : ''}>收入</option></select></label>
+      <label>金额<input id="rcAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${esc(d.amount)}"></label>
+    </div>
+    <label>分类<select id="rcCat">${catOptionsHtml(type, d.catId)}</select></label>
+    <label>账本<select id="rcBook">${state.books.map(b => `<option value="${b.id}" ${b.id === d.bookId ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
+    <label>备注<input id="rcNote" type="text" maxlength="30" placeholder="可选" value="${esc(d.note || '')}"></label>
+    <div class="row2">
+      <label>周期<select id="rcCycle">${Object.keys(RECURRING_CYCLES).map(k => `<option value="${k}" ${d.cycle === k ? 'selected' : ''}>${RECURRING_CYCLES[k]}</option>`).join('')}</select></label>
+      <label id="rcCustomWrap" ${d.cycle === 'custom' ? '' : 'hidden'}>自定义天数<input id="rcCustom" type="number" inputmode="numeric" min="1" step="1" value="${esc(d.customDays || 30)}"></label>
+    </div>
+    <div class="row2">
+      <label>起始日期<input id="rcStart" type="date" value="${esc(d.startDate || todayStr())}"></label>
+      <label>提前提醒（天）<input id="rcRemind" type="number" inputmode="numeric" min="0" max="30" step="1" value="${esc(d.remindDays == null ? 1 : d.remindDays)}"></label>
+    </div>
+    <label>入账方式<select id="rcMode"><option value="manual" ${d.mode === 'auto' ? '' : 'selected'}>手动确认（进待确认）</option><option value="auto" ${d.mode === 'auto' ? 'selected' : ''}>自动入账</option></select></label>
+    <button class="save-btn" type="button" id="rcSave">保存周期记账</button>
+    <div class="tip">自动模式在启动 / 保存时扫描到期项直接写入；手动模式进入“待确认”，确认后才入账；同一周期日期不会重复写入。提前提醒天数用于在明细页提示即将到期的项目。</div>`;
+  $('#recurringSheet').classList.add('show');
+  $('#mask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeRecurringSheet() {
+  $('#recurringSheet').classList.remove('show');
+  if (!$('#dataSheet').classList.contains('show') && !$('#addSheet').classList.contains('show') && !$('#bookSheet').classList.contains('show') && !$('#catSheet').classList.contains('show') && !$('#importSheet').classList.contains('show') && !$('#batchSheet').classList.contains('show') && !$('#filterSheet').classList.contains('show')) {
+    $('#mask').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  recurringDraft = null;
+}
+function saveRecurringFromSheet() {
+  if (!recurringDraft) return;
+  const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const type = val('rcType') === 'income' ? 'income' : 'expense';
+  const amount = round2(val('rcAmount'));
+  if (!(amount > 0)) { toast('请输入正确的金额'); return; }
+  const catId = val('rcCat');
+  if (!catId) { toast('请选择分类'); return; }
+  const bookId = val('rcBook') || state.currentBookId;
+  const cycle = RECURRING_CYCLES[val('rcCycle')] ? val('rcCycle') : 'monthly';
+  const customDays = Math.max(1, Math.round(Number(val('rcCustom')) || 1));
+  const startDate = val('rcStart') || todayStr();
+  const mode = val('rcMode') === 'auto' ? 'auto' : 'manual';
+  const remindDays = Math.max(0, Math.min(30, Math.round(Number(val('rcRemind')) || 0)));
+  const note = String(val('rcNote') || '').trim().slice(0, 30);
+  if (recurringDraft.id) {
+    const it = state.recurring.find(x => x.id === recurringDraft.id);
+    if (!it) return;
+    Object.assign(it, { type, amount, catId, bookId, cycle, customDays, startDate, mode, remindDays, note });
+    if (!it.nextDate || it.nextDate < startDate) it.nextDate = startDate;
+  } else {
+    state.recurring.push({ id: 'rc_' + uid(), type, amount, catId, bookId, cycle, customDays, startDate, nextDate: startDate, mode, remindDays, note, paused: false, createdAt: Date.now() });
+  }
+  closeRecurringSheet();
+  processRecurring();
+  saveState();
+  if (tab === 'me') renderMe(); else renderHome();
+  toast('周期记账已保存');
+}
+
+/* ---------- 记账模板 ---------- */
+function renderTemplatesBar() {
+  const bar = document.getElementById('tplBar');
+  if (!bar || !draft || draft.type === 'transfer') return;
+  const list = (state.templates || []).filter(t => t && t.type === draft.type);
+  bar.innerHTML = list.map(t => {
+    const info = findCatInfo(t.type, t.catId);
+    const nm = t.name || (info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name);
+    return `<button type="button" class="tpl-chip" data-tpl-apply="${t.id}">¥${fmt(t.amount || 0)}<span class="tpl-amt">${esc(nm)}</span></button>`;
+  }).join('') + '<button type="button" class="tpl-chip add" data-tpl-save="1">＋ 存为模板</button>';
+  bar.hidden = false;
+}
+function applyTemplate(id) {
+  if (!draft || draft.type === 'transfer') return;
+  const t = (state.templates || []).find(x => x.id === id);
+  if (!t || t.type !== draft.type) return;
+  const info = findCatInfo(t.type, t.catId);
+  if (info.parent || (state.categories[t.type] || []).some(p => p.id === t.catId)) {
+    draft.catId = t.catId;
+    draft.expandedId = info.parent ? info.parent.id : info.cat.id;
+  } else {
+    const first = (state.categories[t.type] || [])[0];
+    if (first) { draft.catId = first.id; draft.expandedId = first.id; }
+  }
+  draft.expr = t.amount > 0 ? String(round2(t.amount)) : '';
+  if (t.note) draft.note = t.note;
+  renderAddSheet();
+  updateAmountDisplay();
+  showNoteHistory();
+  toast('已套用模板');
+}
+function saveCurrentAsTemplate() {
+  if (!draft || draft.type === 'transfer') return;
+  const amount = round2(calcExpr(draft.expr));
+  if (!(amount > 0)) { toast('请先输入金额再存为模板'); return; }
+  if (!draft.catId) { toast('请先选择分类'); return; }
+  const info = findCatInfo(draft.type, draft.catId);
+  const name = (info.parent ? info.parent.name + '·' + info.cat.name : info.cat.name).slice(0, 12);
+  if (!Array.isArray(state.templates)) state.templates = [];
+  if (state.templates.some(t => t.type === draft.type && t.catId === draft.catId && round2(t.amount) === amount && (t.note || '') === (draft.note || '') && (t.name || '') === name)) {
+    toast('已有相同模板');
+    return;
+  }
+  state.templates.push({ id: 'tp_' + uid(), name, type: draft.type, amount, catId: draft.catId, bookId: state.currentBookId, note: draft.note || '' });
+  saveState();
+  renderTemplatesBar();
+  toast('已存为模板');
+}
+function deleteTemplate(id) {
+  state.templates = (state.templates || []).filter(t => t.id !== id);
+  saveState();
+  renderTemplatesBar();
+  if (tab === 'me') renderMe();
+  toast('已删除模板');
+}
+
+/* ---------- 日历视图 ---------- */
+function calendarBaseEntries() {
+  if (filterState.active) return filteredEntries();
+  return bookEntries(state.currentBookId, showAllBookRecords ? null : currentMonth);
+}
+function renderCalendarHtml() {
+  const [y, m] = currentMonth.split('-').map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const firstDow = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const entries = calendarBaseEntries().filter(e => (e.date || '').startsWith(currentMonth));
+  const byDay = {};
+  entries.forEach(e => {
+    const d = byDay[e.date] = byDay[e.date] || { exp: 0, inc: 0, cnt: 0 };
+    d.cnt++;
+    if (e.kind === 'transfer') return;
+    const r = e.record;
+    if (r.exclude) return;
+    if (r.type === 'expense') d.exp += Number(r.amount) || 0; else d.inc += Number(r.amount) || 0;
+  });
+  const today = todayStr();
+  let cells = '';
+  ['一', '二', '三', '四', '五', '六', '日'].forEach(w => { cells += `<div class="cal-wk">${w}</div>`; });
+  for (let i = 0; i < firstDow; i++) cells += '<div class="cal-cell empty-cell"></div>';
+  let maxExp = 1;
+  Object.keys(byDay).forEach(k => { if (byDay[k].exp > maxExp) maxExp = byDay[k].exp; });
+  for (let day = 1; day <= daysInMonth; day++) {
+    const ds = `${currentMonth}-${String(day).padStart(2, '0')}`;
+    const d = byDay[ds];
+    const cls = ['cal-cell'];
+    if (d && d.exp > 0) cls.push('has-exp');
+    else if (d && d.inc > 0) cls.push('has-inc');
+    if (ds === today) cls.push('today');
+    if (ds === calSelectedDate) cls.push('on');
+    const style = d && d.exp > 0 ? ` style="background:rgba(201,42,42,${(0.06 + 0.16 * (d.exp / maxExp)).toFixed(2)})"` : '';
+    const fmtShort = v => v >= 10000 ? (v / 10000).toFixed(1) + 'w' : String(Math.round(v));
+    cells += `<button type="button" class="${cls.join(' ')}" data-calday="${ds}"${style}>
+      <span class="cd">${day}</span>
+      ${d && d.exp > 0 ? `<span class="ce">-${fmtShort(d.exp)}</span>` : ''}
+      ${d && d.inc > 0 ? `<span class="ci">+${fmtShort(d.inc)}</span>` : ''}
+    </button>`;
+  }
+  return `<div class="cal-card">
+    <div class="cal-head"><span>${monthLabel(currentMonth)} 日历</span><span>${calSelectedDate ? '已选 ' + calSelectedDate : '点击日期查看当天流水'}</span></div>
+    <div class="cal-grid">${cells}</div>
+  </div>`;
+}
+function calendarDayEntries() {
+  if (!calSelectedDate) return [];
+  return calendarBaseEntries().filter(e => e.date === calSelectedDate);
+}
+function timeListHtmlFromEntries(entries) {
+  if (!entries.length) {
+    if (calSelectedDate) {
+      return `<div class="empty"><div>${esc(calSelectedDate)} 没有记录</div><div class="empty-sub">点击其他日期，或切回按时间 / 按父类查看</div></div>`;
+    }
+    return homeEmptyHtml();
+  }
+  const groups = {};
+  entries.forEach(e => { (groups[e.date] = groups[e.date] || []).push(e); });
+  const dates = Object.keys(groups).sort().reverse();
+  return dates.map(d => {
+    const items = groups[d].slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    let de = 0, di = 0, hasTransfer = false;
+    items.forEach(e => {
+      if (e.kind === 'transfer') { hasTransfer = true; return; }
+      const r = e.record;
+      if (r.exclude) return;
+      r.type === 'expense' ? de += r.amount : di += r.amount;
+    });
+    const dayParts = [de > 0 ? `支 ¥${fmt(de)}` : '', di > 0 ? `收 ¥${fmt(di)}` : '', hasTransfer ? '转账' : ''].filter(Boolean);
+    const daySum = dayParts.join(' · ');
+    return `<div class="day-group">
+      <div class="day-head"><span class="cat-head-left"><span>${dayLabel(d)}</span><span class="cat-head-count">${items.length}笔</span></span><span>${daySum || '不计入'}</span></div>
+      ${items.map((e, idx) => e.kind === 'transfer'
+        ? transferListHtml(e, true, idx)
+        : recordListHtml(e.record, { index: idx, showTime: true })
+      ).join('')}
+    </div>`;
+  }).join('');
+}
+
+/* ---------- v0.2.11 事件绑定 ---------- */
+(function setupV0211Events() {
+  const home = document.getElementById('page-home');
+  if (home) {
+    home.addEventListener('pointerdown', e => {
+      if (batchMode) return;
+      const item = e.target.closest && e.target.closest('#homeRecords .rec-item');
+      if (!item) return;
+      clearTimeout(batchLongTimer);
+      batchLongTarget = item;
+      batchLongX = e.clientX; batchLongY = e.clientY;
+      batchLongTimer = setTimeout(() => {
+        const el = batchLongTarget;
+        batchLongTarget = null;
+        if (!el || !document.body.contains(el)) return;
+        batchLongTriggered = true;
+        enterBatchMode(batchItemKey(el));
+        setTimeout(() => { batchLongTriggered = false; }, 450);
+      }, 520);
+    });
+    home.addEventListener('pointermove', e => {
+      if (!batchLongTarget) return;
+      if (Math.abs(e.clientX - batchLongX) > 8 || Math.abs(e.clientY - batchLongY) > 8) {
+        clearTimeout(batchLongTimer);
+        batchLongTarget = null;
+      }
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => home.addEventListener(t, () => {
+      clearTimeout(batchLongTimer);
+      batchLongTarget = null;
+    }));
+  }
+
+  const rankModalEl = document.getElementById('rankModal');
+  if (rankModalEl) {
+    rankModalEl.addEventListener('click', e => {
+      const flowBtn = e.target.closest('[data-flow-cat],[data-flow-note]');
+      if (!flowBtn) return;
+      e.stopPropagation();
+      jumpToFlow({
+        catId: flowBtn.dataset.flowCat || '',
+        note: flowBtn.dataset.flowNote !== undefined ? flowBtn.dataset.flowNote : '',
+        parentId: flowBtn.dataset.flowParent || '',
+        type: flowBtn.dataset.flowType || statsType
+      });
+    });
+  }
+  const filterBody = document.getElementById('filterBody');
+  if (filterBody) {
+    filterBody.addEventListener('click', e => {
+      if (e.target.closest('#fltApply')) { applyFilterFromSheet(); return; }
+      if (e.target.closest('#fltReset')) {
+        const ids = ['fltKw', 'fltMin', 'fltMax', 'fltFrom', 'fltTo', 'fltTag'];
+        ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        ['fltBook', 'fltType', 'fltExclude', 'fltSource', 'fltReimb'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        refreshFilterCatSelects('', '');
+        return;
+      }
+    });
+    filterBody.addEventListener('change', e => {
+      if (e.target.id === 'fltType') refreshFilterCatSelects('', '');
+      else if (e.target.id === 'fltParent') refreshFilterCatSelects(undefined, '');
+    });
+  }
+  const filterClose = document.getElementById('filterClose');
+  if (filterClose) filterClose.addEventListener('click', closeFilterSheet);
+  const batchBar = document.getElementById('batchBar');
+  if (batchBar) {
+    batchBar.addEventListener('click', e => {
+      const btn = e.target.closest('[data-batch]');
+      if (btn) handleBatchAction(btn.dataset.batch);
+    });
+  }
+  const batchSheet = document.getElementById('batchSheet');
+  if (batchSheet) {
+    batchSheet.addEventListener('click', e => {
+      if (e.target.closest('#batchClose')) { closeBatchSheet(); return; }
+      const c = e.target.closest('[data-bc-cat]');
+      if (c) {
+        const catId = c.dataset.bcCat;
+        const { recs } = getBatchTargets();
+        if (!recs.length) { closeBatchSheet(); return; }
+        const info = findCatInfo(recs[0].type, catId);
+        recs.forEach(r => { r.catId = catId; });
+        saveState();
+        closeBatchSheet();
+        exitBatchMode();
+        renderHome();
+        toast(`已改分类为「${info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name}」`);
+        return;
+      }
+      const bk = e.target.closest('[data-bb-book]');
+      if (bk) {
+        const bookId = bk.dataset.bbBook;
+        const { recs } = getBatchTargets();
+        if (!recs.length) { closeBatchSheet(); return; }
+        recs.forEach(r => { r.bookId = bookId; });
+        saveState();
+        closeBatchSheet();
+        exitBatchMode();
+        renderHome();
+        toast('已移动到「' + getBook(bookId).name + '」');
+      }
+    });
+  }
+  const recForm = document.getElementById('recurringBody');
+  if (recForm) {
+    recForm.addEventListener('click', e => {
+      if (e.target.closest('#rcSave')) { saveRecurringFromSheet(); return; }
+    });
+    recForm.addEventListener('change', e => {
+      if (e.target.id === 'rcType') {
+        const catSel = document.getElementById('rcCat');
+        const type = e.target.value === 'income' ? 'income' : 'expense';
+        if (catSel) catSel.innerHTML = catOptionsHtml(type, '');
+      }
+      if (e.target.id === 'rcCycle') {
+        const wrap = document.getElementById('rcCustomWrap');
+        if (wrap) wrap.hidden = e.target.value !== 'custom';
+      }
+    });
+  }
+  const recClose = document.getElementById('recurringClose');
+  if (recClose) recClose.addEventListener('click', closeRecurringSheet);
+  const tplBar = document.getElementById('tplBar');
+  if (tplBar) {
+    tplBar.addEventListener('click', e => {
+      const ap = e.target.closest('[data-tpl-apply]');
+      if (ap) { applyTemplate(ap.dataset.tplApply); return; }
+      if (e.target.closest('[data-tpl-save]')) saveCurrentAsTemplate();
+    });
+  }
+  const recTags = document.getElementById('recTags');
+  if (recTags) recTags.addEventListener('input', e => { if (draft) draft.tags = parseTagsInput(e.target.value); });
+  const recReimb = document.getElementById('recReimb');
+  if (recReimb) recReimb.addEventListener('change', e => { if (draft) draft.reimburse = e.target.value; });
+  const me = document.getElementById('page-me');
+  if (me) {
+    me.addEventListener('click', e => {
+      if (e.target.closest('#addRecurringBtn')) { openRecurringSheet(null); return; }
+      const ra = e.target.closest('[data-rct-act]');
+      if (ra) {
+        const a = ra.dataset.rctAct, id = ra.dataset.rid;
+        if (a === 'edit') openRecurringSheet(id);
+        else if (a === 'pause') toggleRecurringPaused(id);
+        else if (a === 'skip') skipRecurring(id);
+        else if (a === 'del') deleteRecurring(id);
+        return;
+      }
+      const td = e.target.closest('[data-tpl-del]');
+      if (td) { deleteTemplate(td.dataset.tplDel); return; }
+    });
+  }
+})();
+let batchLongTimer = 0, batchLongTarget = null, batchLongX = 0, batchLongY = 0;
+
 /* =============== 数据备份 =============== */
 function downloadBlob(name, blob) {
   const url = URL.createObjectURL(blob);
@@ -4547,6 +5629,22 @@ window.addEventListener('resize', () => {
 /* 首页 */
 $('#page-home').addEventListener('click', e => {
   const t = e.target;
+  if (batchLongTriggered) { batchLongTriggered = false; return; }
+  if (batchMode) {
+    const bitem = t.closest('.rec-item');
+    if (bitem) toggleBatchItem(bitem);
+    return;
+  }
+  if (t.closest('#openFilterBtn')) { openFilterSheet(); return; }
+  if (t.closest('#filterClearBtn')) { resetFilter(); return; }
+  const calDay = t.closest('[data-calday]');
+  if (calDay) {
+    calSelectedDate = calSelectedDate === calDay.dataset.calday ? '' : calDay.dataset.calday;
+    updateHomeView({ animate: false });
+    return;
+  }
+  const pendBtn = t.closest('[data-pend-act]');
+  if (pendBtn) { handlePendingAction(pendBtn.dataset.pendAct, pendBtn.dataset.pid); return; }
   if (t.closest('[data-act="toggleAll"]')) { showAllBookRecords = !showAllBookRecords; updateHomeView({ fade: true }); return; }
   if (t.closest('[data-act="prev"]')) { shiftMonth(-1); return; }
   if (t.closest('[data-act="next"]')) { shiftMonth(1); return; }
@@ -4593,6 +5691,16 @@ document.addEventListener('click', e => {
 
 /* 统计页 */
 $('#page-stats').addEventListener('click', e => {
+  const flowBtn = e.target.closest('[data-flow-cat],[data-flow-note]');
+  if (flowBtn) {
+    jumpToFlow({
+      catId: flowBtn.dataset.flowCat || '',
+      note: flowBtn.dataset.flowNote !== undefined ? flowBtn.dataset.flowNote : '',
+      parentId: flowBtn.dataset.flowParent || '',
+      type: flowBtn.dataset.flowType || statsType
+    });
+    return;
+  }
   if (e.target.closest('[data-act="toggleAllStats"]')) { showAllBookRecords = !showAllBookRecords; updateStatsView('period'); return; }
   if (e.target.closest('[data-act="prev"]')) { shiftMonth(-1); return; }
   if (e.target.closest('[data-act="next"]')) { shiftMonth(1); return; }
@@ -4688,6 +5796,9 @@ $('#page-me').addEventListener('click', e => {
 $('#dataClose').addEventListener('click', closeDataSheet);
 $('#mask').addEventListener('click', () => {
   if ($('#importSheet').classList.contains('show')) closeImportPreview();
+  if ($('#filterSheet').classList.contains('show')) closeFilterSheet();
+  if ($('#batchSheet').classList.contains('show')) closeBatchSheet();
+  if ($('#recurringSheet').classList.contains('show')) closeRecurringSheet();
   if ($('#addSheet').classList.contains('show')) closeAddSheet();
   if ($('#dataSheet').classList.contains('show')) closeDataSheet();
   if ($('#bookSheet').classList.contains('show')) closeBookSheet();
@@ -5498,6 +6609,7 @@ state = loadState();
 reconcileTransferFeeRecords();
 applyAnimationPreference();
 try { lastDailySnapDay = localStorage.getItem(STORE_KEY + '_snapday') || ''; } catch (e) { lastDailySnapDay = ''; }
+processRecurring();
 saveState();
 setTab('home');
 Store.loadExtras().then(extras => {
@@ -5508,6 +6620,7 @@ Store.loadExtras().then(extras => {
   cleanupTrash();
   pushSnapshot('启动');
   if (dataSheetOpen) renderDataSheet();
+  if (tab === 'home') renderHome();
 }).catch(() => { extrasReady = true; snapshotsReady = true; pushSnapshot('启动'); });
 
 </script>
