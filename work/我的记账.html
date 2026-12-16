@@ -470,10 +470,9 @@ html.kb-open #addSheet .keypad-wrap{display:none;max-height:0;opacity:0;pointer-
 .mask.show { transition: opacity var(--mask) var(--ease-out); }
 .sheet {
   transition: transform var(--sheet-out) var(--ease-in);
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, .12);
   pointer-events: none;
 }
-.sheet.show { transition: transform var(--sheet-in) var(--ease-out); pointer-events: auto; }
+.sheet.show { transition: transform var(--sheet-in) var(--ease-out); pointer-events: auto; box-shadow: 0 -12px 40px rgba(0, 0, 0, .12); }
 #iconMask {
   opacity: 0; pointer-events: none;
   transition: opacity var(--mask) var(--ease-in);
@@ -6846,11 +6845,11 @@ function homeSumRowHtml(book) {
       <div><div class="sum-label">本期消费</div><div class="sum-val" id="homeCreditMonth" data-val="${monthSpent}">${fmt(monthSpent)}</div></div>
     </div>`;
   }
-  const { exp, inc } = homeSums();
+  const { exp, inc, net } = homeSums();
   return `<div class="sum-row">
     <div><div class="sum-label">支出</div><div class="sum-val" id="homeSumExp" data-val="${exp}">${fmt(exp)}</div></div>
     <div><div class="sum-label">收入</div><div class="sum-val" id="homeSumInc" data-val="${inc}">${fmt(inc)}</div></div>
-    <div><div class="sum-label">结余</div><div class="sum-val" id="homeSumNet" data-val="${inc - exp}">${fmt(inc - exp)}</div></div>
+    <div><div class="sum-label" title="收入 − 支出 + 转入 − 转出">结余</div><div class="sum-val" id="homeSumNet" data-val="${net}">${fmt(net)}</div></div>
   </div>`;
 }
 
@@ -7458,10 +7457,10 @@ function homeSums() {
     const sumRecs = homeMonthEntries()
       .filter(e => e.kind === 'record' && !e.record.exclude)
       .map(e => e.record);
-    return {
-      exp: sumOf(sumRecs.filter(r => r.type === 'expense')),
-      inc: sumOf(sumRecs.filter(r => r.type === 'income'))
-    };
+    const exp = sumOf(sumRecs.filter(r => r.type === 'expense'));
+    const inc = sumOf(sumRecs.filter(r => r.type === 'income'));
+    const tt = bookTransferNet(state.currentBookId, showAllBookRecords ? null : currentMonth);
+    return { exp, inc, tin: tt.inc, tout: tt.out, net: round2(inc - exp + tt.inc - tt.out) };
   });
 }
 function statsData(opts) {
