@@ -291,15 +291,20 @@ input,select{font-family:inherit;font-size:inherit;color:inherit;}
 .fab.is-press .plus { transform: rotate(45deg) scale(0.88); }
 .fab.fab-open .plus { transform: rotate(135deg); }
 .fab.active-drag {
-  transform: scale(1.1) !important;
-  box-shadow: 0 8px 25px rgba(150, 230, 161, 0.8);
+  transform: scale(1.06) !important;
+  box-shadow: 0 10px 28px rgba(150, 230, 161, 0.78);
 }
 @media(min-width:480px){ .fab{right:calc(50% - 240px + 16px);} }
 
 /* ---------- 底部导航 ---------- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;
   border-top:1px solid var(--line);z-index:15;padding-bottom:env(safe-area-inset-bottom);}
-.tabbar-inner{max-width:480px;margin:0 auto;display:flex;height:56px;}
+.tabbar-inner{max-width:480px;margin:0 auto;display:flex;height:56px;position:relative;}
+.tab-indicator{
+  position:absolute;top:0;left:0;width:22px;height:3px;border-radius:0 0 3px 3px;
+  background:var(--primary-dark);pointer-events:none;z-index:2;
+  transform:translateX(0);transition:transform .18s var(--ease-out);will-change:transform;
+}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--sub);transition:color .2s;}
 .tab .ti{font-size:20px;line-height:1;transition:transform .2s;}
 .tab.active{color:var(--text);font-weight:600;}
@@ -482,10 +487,36 @@ html.kb-open #addSheet .keypad-wrap{display:none;max-height:0;opacity:0;pointer-
 }
 #toast { transition: opacity .18s var(--ease-out), transform .18s var(--ease-out); }
 .book-drop { animation: bookDropIn .18s var(--ease-out) both; }
+.book-drop.closing { animation: bookDropOut 90ms var(--ease-in) both; pointer-events: none; }
 @keyframes bookDropIn {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes bookDropOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
+/* 页面切换：旧页绝对定位覆盖在视口原位置，退场结束后再隐藏 */
+.page-leaving {
+  position: fixed; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+  z-index: 1; pointer-events: none; will-change: transform, opacity;
+}
+
+/* 记账弹层轻微分层：金额与分类区 120ms 淡入 + 6px 上移，延迟 35ms；标题和键盘不动 */
+@keyframes sheetContentIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#addSheet.show .amount-box,
+#addSheet.show .cat-area,
+#addSheet.show .transfer-area {
+  animation: sheetContentIn 120ms var(--ease-out) 35ms backwards;
+}
+/* 记账类型切换时由 JS 用 WAAPI 做高度过渡，期间裁切溢出内容 */
+#addSheet.height-anim { overflow: hidden; }
+/* 分类折叠时子分类列表裁切 */
+.subcat-rows.folding { overflow: hidden; will-change: height, opacity; }
 
 /* 遮罩和弹层之外的动画只在小元素上使用 */
 .book-btn .caret { transition: transform .16s var(--ease-out); }
@@ -602,9 +633,16 @@ html.kb-open #addSheet .keypad-wrap {
 .fab:active { transform: scale(.96); }
 .fab.is-press .plus { transform: rotate(45deg) scale(.88); }
 .fab.fab-open .plus { transform: rotate(135deg); }
+/* 拖动超过阈值后取消按下状态：加号恢复，只轻微放大并加深阴影 */
 .fab.active-drag { transition: none !important; }
-.fold-arrow { transition: transform .14s var(--ease-out); }
-.fab.snap-anim { transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .16s ease; }
+.fab.active-drag.is-press { transform: none; }
+.fab.active-drag .plus,
+.fab.active-drag.is-press .plus { transform: none; }
+.fab.active-drag {
+  box-shadow: 0 10px 28px rgba(150, 230, 161, 0.78);
+}
+.fold-arrow { transition: transform .19s var(--ease-out); }
+.fab.snap-anim { transition: transform .2s var(--ease-out), box-shadow .16s ease; }
 
 /* 页面切换由 JS 用 WAAPI 做方向性位移；内容刷新由 JS 做 140ms 淡入 */
 
@@ -719,6 +757,7 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
 
 <div class="tabbar">
   <div class="tabbar-inner">
+    <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
     <button class="tab active" data-tab="home"><span class="ti" id="tabIconHome"></span><span>明细</span></button>
     <button class="tab" data-tab="stats"><span class="ti" id="tabIconStats"></span><span>统计</span></button>
     <button class="tab" data-tab="me"><span class="ti" id="tabIconMe"></span><span>我的</span></button>
@@ -1081,6 +1120,18 @@ function stopAllAnimations() {
     if (el.dataset && el.dataset.val !== undefined) el.textContent = fmt(Number(el.dataset.val));
   });
   numberAnimEls.clear();
+  // 立即完成自定义转场：弹层高度、旧页退场、分类折叠
+  if (addSheetHAnim) { try { addSheetHAnim.cancel(); } catch (e) {} addSheetHAnim = null; }
+  const ash = document.getElementById('addSheet');
+  if (ash) { ash.classList.remove('height-anim'); ash.style.height = ''; }
+  finishAllPageLeaves();
+  $$('.subcat-rows.folding').forEach(rows => {
+    const block = rows.closest('.cat-block');
+    rows._foldToken = null;
+    if (rows._foldAnim) { try { rows._foldAnim.cancel(); } catch (e) {} rows._foldAnim = null; }
+    rows.classList.remove('folding');
+    if (block) rows.hidden = !block.classList.contains('open');
+  });
 }
 function toggleAnimations() {
   if (!state) return;
@@ -1121,6 +1172,40 @@ function playContentRefresh(el) {
     { opacity: .55, transform: 'translateY(3px)' },
     { opacity: 1, transform: 'translateY(0)' }
   ], { duration: MOTION.refresh, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+}
+/* 纯淡入：视图切换、统计图表刷新（150ms） */
+function playFadeIn(el, duration) {
+  if (!el || !el.animate || !animationsOn()) return null;
+  return playAnimation(el, [
+    { opacity: 0 },
+    { opacity: 1 }
+  ], { duration: duration || 150, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+}
+/* 方向性滑入：切换月份时整个列表容器从对应方向 8px 滑入（160ms） */
+function playSlideInX(el, dir, duration) {
+  if (!el || !el.animate || !animationsOn()) return null;
+  return playAnimation(el, [
+    { opacity: .4, transform: `translateX(${dir * 8}px)` },
+    { opacity: 1, transform: 'translateX(0)' }
+  ], { duration: duration || 160, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+}
+/* 空状态新出现：140ms 淡入并上移 4px */
+function playEmptyIn(el) {
+  if (!el || !el.animate || !animationsOn()) return null;
+  return playAnimation(el, [
+    { opacity: 0, transform: 'translateY(4px)' },
+    { opacity: 1, transform: 'translateY(0)' }
+  ], { duration: 140, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+}
+/* 统计排行柱状条：从 0 增长到目标比例（200ms） */
+function playRankBars(rankEl) {
+  if (!rankEl || !animationsOn()) return;
+  $$('.rank-bar i', rankEl).forEach(bar => {
+    playAnimation(bar, [
+      { transform: 'scaleX(0)' },
+      { transform: 'scaleX(1)' }
+    ], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+  });
 }
 function syncSegIndicator(container) {
   if (!container) return;
@@ -1648,7 +1733,7 @@ function shiftMonth(delta) {
   const [y, m] = currentMonth.split('-').map(Number);
   const dt = new Date(y, m - 1 + delta, 1);
   currentMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-  if (tab === 'home') updateHomeView();
+  if (tab === 'home') updateHomeView({ dir: delta });
   else if (tab === 'stats') updateStatsView('period');
   else render();
 }
@@ -1717,7 +1802,7 @@ function recordListHtml(r, opts) {
       ${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ''}
       ${time}
     </div>
-    <div class="rec-amt ${amtCls}">${r.type === 'expense' ? '-' : '+'}${fmt(r.amount)}</div>
+    <div class="rec-amt ${amtCls}">${r.type === 'expense' ? '-' : '+'}¥${fmt(r.amount)}</div>
   </div>`;
 }
 
@@ -1736,7 +1821,7 @@ function transferListHtml(e, showTime, index) {
       ${sub ? `<div class="rec-note">${esc(sub)}</div>` : ''}
       ${time}
     </div>
-    <div class="rec-amt trans">${isOut ? '-' : '+'}${fmt(e.amount)}</div>
+    <div class="rec-amt trans">${isOut ? '-' : '+'}¥${fmt(e.amount)}</div>
   </div>`;
 }
 
@@ -1754,13 +1839,13 @@ function homeTimeListHtml() {
       if (r.exclude) return;
       r.type === 'expense' ? de += r.amount : di += r.amount;
     });
-    const dayParts = [de > 0 ? `支 ${fmt(de)}` : '', di > 0 ? `收 ${fmt(di)}` : '', hasTransfer ? '转账' : ''].filter(Boolean);
+    const dayParts = [de > 0 ? `支 ¥${fmt(de)}` : '', di > 0 ? `收 ¥${fmt(di)}` : '', hasTransfer ? '转账' : ''].filter(Boolean);
     const daySum = dayParts.join(' · ');
     return `<div class="day-group">
-      <div class="day-head"><span>${dayLabel(d)}</span><span>${daySum || '不计入'}</span></div>
+      <div class="day-head"><span class="cat-head-left"><span>${dayLabel(d)}</span><span class="cat-head-count">${items.length}笔</span></span><span>${daySum || '不计入'}</span></div>
       ${items.map((e, idx) => e.kind === 'transfer'
-        ? transferListHtml(e, false, idx)
-        : recordListHtml(e.record, { index: idx })
+        ? transferListHtml(e, true, idx)
+        : recordListHtml(e.record, { index: idx, showTime: true })
       ).join('')}
     </div>`;
   }).join('');
@@ -1888,13 +1973,48 @@ function homeSumRowHtml(book) {
   </div>`;
 }
 
-function renderHome() {
-  const book = getBook(state.currentBookId);
-  const listHtml = homeListHtml();
-  const bookItems = state.books.map(b => `
+function bookDropHtml() {
+  const items = state.books.map(b => `
     <div class="book-drop-item ${b.id === state.currentBookId ? 'on' : ''}" data-selbook="${b.id}">
       ${getSvg(b.icon)}<span>${esc(b.name)}</span>${bookKindBadge(b)}
     </div>`).join('');
+  return `${items}<div class="book-drop-add" id="dropAdd">＋ 新建账本</div>`;
+}
+
+let bookDropTimer = 0;
+function openBookDrop() {
+  const drop = $('#bookDrop');
+  if (!drop) return;
+  clearTimeout(bookDropTimer);
+  drop.classList.remove('closing');
+  if (drop.hidden || !drop.children.length) drop.innerHTML = bookDropHtml();
+  drop.hidden = false;
+  const btn = $('#bookBtn');
+  if (btn) btn.classList.add('open');
+}
+function closeBookDrop(immediate) {
+  const drop = $('#bookDrop');
+  const btn = $('#bookBtn');
+  if (btn) btn.classList.remove('open');
+  if (!drop || drop.hidden) return;
+  clearTimeout(bookDropTimer);
+  if (immediate || !animationsOn()) {
+    drop.hidden = true;
+    drop.classList.remove('closing');
+    return;
+  }
+  if (drop.classList.contains('closing')) return;
+  drop.classList.add('closing');
+  bookDropTimer = setTimeout(() => {
+    drop.hidden = true;
+    drop.classList.remove('closing');
+    bookDropTimer = 0;
+  }, 90);
+}
+
+function renderHome() {
+  const book = getBook(state.currentBookId);
+  const listHtml = homeListHtml();
 
   $('#page-home').innerHTML = `
     <div class="hero">
@@ -1920,10 +2040,7 @@ function renderHome() {
         <button class="hero-act in" data-transfer="in">${getSvg('transfer')}转入</button>
         <button class="hero-act out" data-transfer="out">${getSvg('transfer')}转出</button>
       </div>
-      <div class="book-drop" id="bookDrop" hidden>
-        ${bookItems}
-        <div class="book-drop-add" id="dropAdd">＋ 新建账本</div>
-      </div>
+      <div class="book-drop" id="bookDrop" hidden></div>
     </div>
     <div class="records-toolbar">
       <div class="records-toolbar-title">流水</div>
@@ -1938,8 +2055,11 @@ function renderHome() {
   syncSegIndicator($('#page-home .view-switch'));
 }
 
-/* 仅刷新首页的月份相关区域，避免整页重绘 */
-function updateHomeView() {
+/* 仅刷新首页的月份相关区域，避免整页重绘
+   opts.dir: 1 下一月 / -1 上一月 → 列表容器从对应方向 8px 滑入；否则纯淡入
+   opts.animate: false 表示立即刷新 */
+function updateHomeView(opts) {
+  opts = opts || {};
   if (tab !== 'home' || !document.getElementById('homeMonthLabel')) { renderHome(); return; }
   const book = getBook(state.currentBookId);
   const labelEl = document.getElementById('homeMonthLabel');
@@ -1973,13 +2093,65 @@ function updateHomeView() {
   syncSegIndicator(document.querySelector('#page-home .view-switch'));
   const box = document.getElementById('homeRecords');
   if (box) {
+    const hadEmpty = !!box.querySelector('.empty');
     box.innerHTML = homeListHtml();
-    playContentRefresh(box);
+    const emptyEl = box.querySelector('.empty');
+    if (emptyEl && !hadEmpty) {
+      // 空状态新出现：只做 140ms 淡入上移，不叠加容器滑动
+      playEmptyIn(emptyEl);
+    } else if (opts.animate !== false) {
+      if (opts.dir === 1 || opts.dir === -1) playSlideInX(box, opts.dir, 160);
+      else playFadeIn(box, 150);
+    }
   }
-  const drop = document.getElementById('bookDrop');
-  if (drop) drop.hidden = true;
-  const bookBtn = document.getElementById('bookBtn');
-  if (bookBtn) bookBtn.classList.remove('open');
+  closeBookDrop();
+}
+
+/* 切换账本时只刷新首页与账本相关区域：合计、目标卡片、流水容器 150ms 淡入 */
+function updateHomeBookView() {
+  const page = $('#page-home');
+  const book = getBook(state.currentBookId);
+  const btn = $('#bookBtn');
+  if (!page || !btn) { renderHome(); return; }
+  if (btn._mainAnim) { try { btn._mainAnim.cancel(); } catch (e) {} btn._mainAnim = null; }
+  btn.innerHTML = `<span style="display:flex;align-items:center;gap:6px;min-width:0;">
+      ${getSvg(book.icon)}
+      <span class="nm">${esc(book.name)}</span>
+      ${bookKindBadge(book)}
+    </span>
+    <span class="caret">▼</span>`;
+  btn.classList.remove('open');
+  const labelEl = document.getElementById('homeMonthLabel');
+  const newLabel = showAllBookRecords ? '全部记录' : monthLabel(currentMonth);
+  if (labelEl) labelEl.textContent = newLabel;
+  const prevBtn = page.querySelector('.month-row [data-act="prev"]');
+  const nextBtn = page.querySelector('.month-row [data-act="next"]');
+  if (prevBtn) prevBtn.hidden = showAllBookRecords;
+  if (nextBtn) nextBtn.hidden = showAllBookRecords;
+  const toggleLabel = document.getElementById('homeToggleLabel');
+  if (toggleLabel) toggleLabel.textContent = showAllBookRecords ? '本月' : '全部';
+
+  const oldSum = page.querySelector('.sum-row');
+  if (oldSum) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = homeSumRowHtml(book);
+    const newSum = tmp.firstElementChild;
+    oldSum.replaceWith(newSum);
+    playFadeIn(newSum, 150);
+  }
+  const planEl = document.getElementById('homePlan');
+  if (planEl) {
+    planEl.innerHTML = homePlanHtml(book);
+    playFadeIn(planEl, 150);
+  }
+  const box = document.getElementById('homeRecords');
+  if (box) {
+    const hadEmpty = !!box.querySelector('.empty');
+    box.innerHTML = homeListHtml();
+    const emptyEl = box.querySelector('.empty');
+    if (emptyEl && !hadEmpty) playEmptyIn(emptyEl);
+    else playFadeIn(box, 150);
+  }
 }
 
 /* =============== 渲染：统计页 =============== */
@@ -2325,23 +2497,49 @@ function updateStatsView(mode) {
   const updateTrend = isInit || mode === 'all' || mode === 'type' || mode === 'period' || mode === 'range';
   const updateRank = isInit || mode === 'all' || mode === 'type' || mode === 'period';
   if (updateDonut) {
+    const hadEmpty = !!donutEl.querySelector('.empty-small');
     donutEl.classList.remove('chart-first');
     donutEl.innerHTML = donutHtml(d.items, d.total);
-    if (isInit) markChartFirst(donutEl, 'donut'); else playContentRefresh(donutEl);
+    if (isInit) markChartFirst(donutEl, 'donut');
+    else {
+      const emptyEl = donutEl.querySelector('.empty-small');
+      if (emptyEl && !hadEmpty) playEmptyIn(emptyEl);
+      else playFadeIn(donutEl, 150);
+    }
   }
   if (updateCompare) {
+    const hadEmpty = !!compareEl.querySelector('.empty-small');
     compareEl.innerHTML = renderCompare(d.recs);
-    if (!isInit) playContentRefresh(compareEl);
+    if (!isInit) {
+      const emptyEl = compareEl.querySelector('.empty-small');
+      if (emptyEl && !hadEmpty) playEmptyIn(emptyEl);
+      else playFadeIn(compareEl, 150);
+    }
   }
   if (updateTrend) {
+    const hadEmpty = !!trendEl.querySelector('.empty-small');
     trendEl.classList.remove('chart-first');
     trendEl.innerHTML = renderTrend(statsType);
-    if (isInit) markChartFirst(trendEl, 'trend'); else playContentRefresh(trendEl);
+    if (isInit) markChartFirst(trendEl, 'trend');
+    else {
+      const emptyEl = trendEl.querySelector('.empty-small');
+      if (emptyEl && !hadEmpty) playEmptyIn(emptyEl);
+      else playFadeIn(trendEl, 150);
+    }
   }
   if (updateRank) {
+    const hadEmpty = !!rankEl.querySelector('.empty-small');
     rankEl.classList.remove('chart-first');
     rankEl.innerHTML = d.rankHtml;
-    if (isInit) markChartFirst(rankEl, 'rank'); else playContentRefresh(rankEl);
+    if (isInit) markChartFirst(rankEl, 'rank');
+    else {
+      const emptyEl = rankEl.querySelector('.empty-small');
+      if (emptyEl && !hadEmpty) playEmptyIn(emptyEl);
+      else {
+        playFadeIn(rankEl, 150);
+        playRankBars(rankEl);
+      }
+    }
   }
 }
 
@@ -2492,6 +2690,59 @@ function refreshCatBlock(pid) {
   `;
 }
 
+/* 父子分类展开 / 收起：只对子分类列表做局部高度动画，内容同步淡入，箭头同步旋转 */
+function applyCatFold(block, open, animate) {
+  const arrow = block.querySelector('.fold-arrow');
+  const rows = block.querySelector('.subcat-rows');
+  block.classList.toggle('open', open);
+  if (arrow) arrow.style.transform = `rotate(${open ? '90deg' : '0deg'})`;
+  if (!rows) return;
+  rows._foldToken = null;
+  if (rows._foldAnim) { try { rows._foldAnim.cancel(); } catch (e) {} rows._foldAnim = null; }
+  if (!animate || !animationsOn() || !rows.animate) {
+    rows.classList.remove('folding');
+    rows.hidden = !open;
+    return;
+  }
+  const token = {};
+  rows._foldToken = token;
+  rows.classList.add('folding');
+  if (open) {
+    rows.hidden = false;
+    const target = rows.scrollHeight;
+    const anim = rows.animate([
+      { height: '0px', opacity: 0 },
+      { height: target + 'px', opacity: 1 }
+    ], { duration: 190, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    rows._foldAnim = anim;
+    activeAnimations.add(anim);
+    const finish = () => {
+      activeAnimations.delete(anim);
+      if (rows._foldToken !== token) return;
+      rows._foldAnim = null;
+      rows.classList.remove('folding');
+    };
+    anim.finished.then(finish, () => { activeAnimations.delete(anim); });
+  } else {
+    const start = rows.getBoundingClientRect().height;
+    const anim = rows.animate([
+      { height: start + 'px', opacity: 1 },
+      { height: '0px', opacity: 0 }
+    ], { duration: 180, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+    rows._foldAnim = anim;
+    activeAnimations.add(anim);
+    const finish = () => {
+      activeAnimations.delete(anim);
+      if (rows._foldToken !== token) return;
+      rows._foldAnim = null;
+      rows.hidden = true;
+      rows.classList.remove('folding');
+      try { anim.cancel(); } catch (e) {}
+    };
+    anim.finished.then(finish, () => { activeAnimations.delete(anim); });
+  }
+}
+
 // 局部更新整个分类列表
 function refreshCatList() {
   const container = document.getElementById('catListContainer');
@@ -2501,6 +2752,9 @@ function refreshCatList() {
 }
 
 /* =============== 主渲染 =============== */
+const PAGE_SELECTORS = { home: '#page-home', stats: '#page-stats', me: '#page-me' };
+let tabInited = false;
+
 function currentPageEl() {
   return tab === 'home' ? $('#page-home') : (tab === 'stats' ? $('#page-stats') : $('#page-me'));
 }
@@ -2511,30 +2765,129 @@ function render() {
   else renderMe();
 }
 
+/* 删除等整页刷新时：仅当空状态从无到有新出现时播放 140ms 淡入上移，刷新时不重复闪 */
+const STATS_CHART_IDS = ['statsDonut', 'statsCompare', 'statsTrend', 'statsRank'];
+function renderWithEmptyNotice() {
+  const homeBox = document.getElementById('homeRecords');
+  const hadHomeEmpty = !!(homeBox && homeBox.querySelector('.empty'));
+  const hadStatsEmpty = STATS_CHART_IDS.map(id => {
+    const el = document.getElementById(id);
+    return el ? !!el.querySelector('.empty-small') : true;
+  });
+  render();
+  if (tab === 'home') {
+    const box = document.getElementById('homeRecords');
+    const emptyEl = box && box.querySelector('.empty');
+    if (emptyEl && !hadHomeEmpty) playEmptyIn(emptyEl);
+  } else if (tab === 'stats') {
+    STATS_CHART_IDS.forEach((id, i) => {
+      const el = document.getElementById(id);
+      const emptyEl = el && el.querySelector('.empty-small');
+      if (emptyEl && !hadStatsEmpty[i]) playEmptyIn(emptyEl);
+    });
+  }
+}
+
+/* 旧页退场结束：取消动画并隐藏 */
+function finishPageLeave(el) {
+  if (!el) return;
+  if (el._leaveAnim) { try { el._leaveAnim.cancel(); } catch (e) {} el._leaveAnim = null; }
+  if (el.classList.contains('page-leaving')) {
+    el.classList.remove('page-leaving');
+    el.style.top = '';
+    el.hidden = true;
+  }
+}
+function finishAllPageLeaves() {
+  Object.keys(PAGE_SELECTORS).forEach(k => {
+    const el = $(PAGE_SELECTORS[k]);
+    if (el && el.classList.contains('page-leaving')) finishPageLeave(el);
+  });
+}
+
+/* 底部导航共享指示条：随选中 Tab 滑动 180ms */
+function syncTabIndicator(instant) {
+  const ind = document.getElementById('tabIndicator');
+  const active = document.querySelector('.tab.active');
+  if (!ind || !active) return;
+  const x = active.offsetLeft + (active.offsetWidth - ind.offsetWidth) / 2;
+  if (instant) {
+    ind.style.transition = 'none';
+    ind.style.transform = `translateX(${x}px)`;
+    requestAnimationFrame(() => { ind.style.transition = ''; });
+  } else {
+    ind.style.transform = `translateX(${x}px)`;
+  }
+}
+
 function setTab(t) {
   if (!Object.prototype.hasOwnProperty.call(TAB_ORDER, t)) return;
   const prevTab = tab;
-  if (prevTab !== t) tabScroll[prevTab] = window.scrollY;
+  const first = !tabInited;
+  // 点击当前 Tab：保持当前位置，不重渲染、不跳回旧滚动位置
+  if (!first && prevTab === t) return;
+  tabInited = true;
+  const oldScroll = window.scrollY;
+  if (!first && prevTab && TAB_ORDER[prevTab] !== undefined) tabScroll[prevTab] = oldScroll;
+  const prevEl = (!first && prevTab && PAGE_SELECTORS[prevTab]) ? $(PAGE_SELECTORS[prevTab]) : null;
+  const nextEl = $(PAGE_SELECTORS[t]);
+  const canAnimate = !first && !!prevEl && !!nextEl && prevEl !== nextEl && animationsOn() && !!nextEl.animate;
+
+  // 结束更早遗留的退场页
+  finishAllPageLeaves();
+
   tab = t;
   $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-  $('#page-home').hidden = t !== 'home';
-  $('#page-stats').hidden = t !== 'stats';
-  $('#page-me').hidden = t !== 'me';
+  Object.keys(PAGE_SELECTORS).forEach(k => {
+    const el = $(PAGE_SELECTORS[k]);
+    if (el) el.hidden = k !== t;
+  });
   $('#fab').style.display = t === 'home' ? 'flex' : 'none';
+  syncTabIndicator(first);
+
+  if (!canAnimate) {
+    render();
+    window.scrollTo(0, tabScroll[t] || 0);
+    return;
+  }
+
+  // 旧页：保留在原来的视口位置与滚动偏移上播放退场，不立刻隐藏
+  if (prevEl._mainAnim) { try { prevEl._mainAnim.cancel(); } catch (e) {} prevEl._mainAnim = null; }
+  prevEl.classList.add('page-leaving');
+  prevEl.style.top = `${-oldScroll}px`;
+  prevEl.hidden = false;
+
   render();
   window.scrollTo(0, tabScroll[t] || 0);
-  if (prevTab !== t) {
-    if (tabAnim) { try { tabAnim.cancel(); } catch (e) {} tabAnim = null; }
-    const page = currentPageEl();
-    if (page) {
-      const dir = TAB_ORDER[t] > TAB_ORDER[prevTab] ? 1 : -1;
-      tabAnim = playAnimation(page, [
-        { opacity: 0, transform: `translateX(${dir * 18}px)` },
-        { opacity: 1, transform: 'translateX(0)' }
-      ], { duration: MOTION.enter, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
-      if (tabAnim) tabAnim.finished.then(() => { tabAnim = null; }, () => { tabAnim = null; });
-    }
-  }
+
+  const dir = TAB_ORDER[t] > TAB_ORDER[prevTab] ? 1 : -1;
+
+  // 旧页：向相反方向移动并淡出 120ms
+  if (prevEl._leaveAnim) { try { prevEl._leaveAnim.cancel(); } catch (e) {} prevEl._leaveAnim = null; }
+  const out = prevEl.animate([
+    { opacity: 1, transform: 'translateX(0)' },
+    { opacity: 0, transform: `translateX(${-dir * 24}px)` }
+  ], { duration: 120, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+  prevEl._leaveAnim = out;
+  activeAnimations.add(out);
+  const done = () => {
+    activeAnimations.delete(out);
+    if (prevEl._leaveAnim !== out) return;
+    prevEl._leaveAnim = null;
+    prevEl.classList.remove('page-leaving');
+    prevEl.style.top = '';
+    prevEl.hidden = true;
+    try { out.cancel(); } catch (e) {}
+  };
+  out.finished.then(done, () => { activeAnimations.delete(out); });
+
+  // 新页：从导航方向 18px 滑入并淡入 220ms
+  if (nextEl._mainAnim) { try { nextEl._mainAnim.cancel(); } catch (e) {} nextEl._mainAnim = null; }
+  tabAnim = playAnimation(nextEl, [
+    { opacity: 0, transform: `translateX(${dir * 18}px)` },
+    { opacity: 1, transform: 'translateX(0)' }
+  ], { duration: MOTION.enter, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+  if (tabAnim) tabAnim.finished.then(() => { tabAnim = null; }, () => { tabAnim = null; });
 }
 
 /* =============== 记账弹层 =============== */
@@ -2621,11 +2974,56 @@ function openTransferEditSheet(transferId) {
 
 function closeAddSheet() {
   hideNoteHistory();
+  cancelAddSheetHeightAnim();
   $('#fab').classList.remove('fab-open');
   $('#addSheet').classList.remove('show');
   $('#mask').classList.remove('show');
   document.body.style.overflow = '';
   draft = null;
+}
+
+/* 记账类型切换：中间内容区淡入 160ms，弹层高度 170ms 从旧高度过渡到新高度；
+   标题、金额栏、键盘不参与内容动画；系统键盘打开期间直接切换 */
+let addSheetHAnim = null;
+function captureAddSheetHeight() {
+  const sheet = $('#addSheet');
+  return sheet ? sheet.getBoundingClientRect().height : 0;
+}
+function cancelAddSheetHeightAnim() {
+  if (addSheetHAnim) { try { addSheetHAnim.cancel(); } catch (e) {} addSheetHAnim = null; }
+  const sheet = $('#addSheet');
+  if (sheet) { sheet.classList.remove('height-anim'); sheet.style.height = ''; }
+}
+function animateAddSheetHeight(oldH) {
+  const sheet = $('#addSheet');
+  if (!sheet) return;
+  cancelAddSheetHeightAnim();
+  const newH = sheet.getBoundingClientRect().height;
+  if (!animationsOn() || document.documentElement.classList.contains('kb-open') || !(oldH > 0) || Math.abs(newH - oldH) < 0.5) return;
+  sheet.classList.add('height-anim');
+  sheet.style.height = oldH + 'px';
+  void sheet.offsetHeight;
+  const anim = sheet.animate([
+    { height: oldH + 'px' },
+    { height: newH + 'px' }
+  ], { duration: 170, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  addSheetHAnim = anim;
+  const finish = () => {
+    if (addSheetHAnim !== anim) return;
+    addSheetHAnim = null;
+    sheet.classList.remove('height-anim');
+    sheet.style.height = '';
+  };
+  anim.finished.then(finish, () => {});
+}
+function playAddMiddleFade() {
+  if (!draft || !animationsOn() || document.documentElement.classList.contains('kb-open')) return;
+  const el = draft.type === 'transfer' ? $('#transferArea') : $('#catArea');
+  if (!el || el.hidden) return;
+  playAnimation(el, [
+    { opacity: 0, transform: 'translateY(4px)' },
+    { opacity: 1, transform: 'translateY(0)' }
+  ], { duration: 160, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
 }
 
 function updateTransferFeeUI() {
@@ -3222,7 +3620,7 @@ function clearBookRecords(bookId) {
   state.transfers = state.transfers.filter(t => t.fromBookId !== bookId && t.toBookId !== bookId);
   reconcileTransferFeeRecords();
   saveState();
-  render();
+  renderWithEmptyNotice();
   if (dataSheetOpen) renderDataSheet();
   toast('已清空');
 }
@@ -3242,7 +3640,7 @@ function deleteMonthRecords() {
   );
   reconcileTransferFeeRecords();
   saveState();
-  render();
+  renderWithEmptyNotice();
   if (dataSheetOpen) renderDataSheet();
   toast('已删除');
 }
@@ -3253,7 +3651,13 @@ function switchBook(id) {
   showAllBookRecords = false;
   state.currentBookId = id;
   saveState();
-  render();
+  // 下拉菜单用 90ms 退出动画；首页只淡入合计、目标卡片和流水容器
+  closeBookDrop();
+  if (tab === 'home' && document.getElementById('homeMonthLabel') && document.getElementById('bookBtn')) {
+    updateHomeBookView();
+  } else {
+    render();
+  }
 }
 
 function deleteBook(id) {
@@ -3269,7 +3673,7 @@ function deleteBook(id) {
   reconcileTransferFeeRecords();
   if (state.currentBookId === id) state.currentBookId = state.books[0].id;
   saveState();
-  render();
+  renderWithEmptyNotice();
   if (dataSheetOpen) renderDataSheet();
   toast('已删除');
 }
@@ -3325,7 +3729,7 @@ function deleteRecord(id) {
   if (!confirm(`删除这条记录？\n${info.cat.name}  ${r.type === 'expense' ? '-' : '+'}${fmt(r.amount)}`)) return;
   state.records = state.records.filter(x => x.id !== id);
   saveState();
-  render();
+  renderWithEmptyNotice();
   toast('已删除');
 }
 
@@ -3423,7 +3827,7 @@ function clearAll() {
   applyAnimationPreference();
   saveState();
   currentMonth = todayStr().slice(0, 7);
-  render();
+  renderWithEmptyNotice();
   if (dataSheetOpen) renderDataSheet();
   toast('已清空');
 }
@@ -3442,13 +3846,14 @@ window.addEventListener('resize', () => {
     $$('.seg-indicator').forEach(ind => {
       if (ind.parentElement) syncSegIndicator(ind.parentElement);
     });
+    syncTabIndicator(true);
   });
 });
 
 /* 首页 */
 $('#page-home').addEventListener('click', e => {
   const t = e.target;
-  if (t.closest('[data-act="toggleAll"]')) { showAllBookRecords = !showAllBookRecords; updateHomeView(); return; }
+  if (t.closest('[data-act="toggleAll"]')) { showAllBookRecords = !showAllBookRecords; updateHomeView({ fade: true }); return; }
   if (t.closest('[data-act="prev"]')) { shiftMonth(-1); return; }
   if (t.closest('[data-act="next"]')) { shiftMonth(1); return; }
   const viewBtn = t.closest('[data-home-view]');
@@ -3465,16 +3870,14 @@ $('#page-home').addEventListener('click', e => {
   if (t.closest('#bookBtn')) {
     const drop = $('#bookDrop');
     if (drop) {
-      const open = drop.hidden;
-      drop.hidden = !open;
-      const btn = $('#bookBtn');
-      if (btn) btn.classList.toggle('open', open);
+      if (drop.hidden) openBookDrop();
+      else closeBookDrop();
     }
     return;
   }
   const sel = t.closest('[data-selbook]');
   if (sel) { switchBook(sel.dataset.selbook); return; }
-  if (t.closest('#dropAdd')) { openBookSheet(null); return; }
+  if (t.closest('#dropAdd')) { closeBookDrop(); openBookSheet(null); return; }
   const transfer = t.closest('[data-tid]');
   if (transfer) { openTransferEditSheet(transfer.dataset.tid); return; }
   const rec = t.closest('[data-rid]');
@@ -3486,9 +3889,7 @@ document.addEventListener('click', e => {
   const drop = document.getElementById('bookDrop');
   if (drop && !drop.hidden) {
     if (!e.target.closest('#bookBtn') && !e.target.closest('#bookDrop')) {
-      drop.hidden = true;
-      const btn = document.getElementById('bookBtn');
-      if (btn) btn.classList.remove('open');
+      closeBookDrop();
     }
   }
   if (!e.target.closest('#noteWrap') && !e.target.closest('#noteHistory') && !e.target.closest('#catArea')) {
@@ -3533,13 +3934,7 @@ $('#page-me').addEventListener('click', e => {
       const open = !expandedCats.has(pid);
       if (open) expandedCats.add(pid); else expandedCats.delete(pid);
       const block = document.getElementById('catblock-' + pid);
-      if (block) {
-        block.classList.toggle('open', open);
-        const arrow = block.querySelector('.fold-arrow');
-        if (arrow) arrow.style.transform = `rotate(${open ? '90deg' : '0deg'})`;
-        const rows = block.querySelector('.subcat-rows');
-        if (rows) rows.hidden = !open;
-      }
+      if (block) applyCatFold(block, open, true);
       return;
     }
     if (a === 'editcat') { openCatSheet(catTab, null, act.dataset.pid); return; }
@@ -3687,8 +4082,11 @@ $('#cancelBtn').addEventListener('click', closeAddSheet);
 $$('.type-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     if (!draft || btn.disabled) return;
-    if (btn.dataset.type === 'transfer') {
+    const nextType = btn.dataset.type;
+    if (draft.type === nextType) return;
+    if (nextType === 'transfer') {
       if (state.books.length < 2) { toast('至少需要两个账本才能转账'); return; }
+      const oldH = captureAddSheetHeight();
       if (!draft.fromBookId || !draft.toBookId) {
         const dir = defaultTransferDirection();
         draft.fromBookId = dir.fromBookId;
@@ -3698,15 +4096,20 @@ $$('.type-tab').forEach(btn => {
       draft.type = 'transfer';
       renderAddSheet();
       hideNoteHistory();
+      playAddMiddleFade();
+      animateAddSheetHeight(oldH);
       return;
     }
-    draft.type = btn.dataset.type;
+    const oldH = captureAddSheetHeight();
+    draft.type = nextType;
     const parents = state.categories[draft.type] || [];
     const first = parents[0];
     if (!parents.some(p => p.id === draft.catId)) draft.catId = first ? first.id : null;
     draft.expandedId = first ? first.id : null;
     renderAddSheet();
     hideNoteHistory();
+    playAddMiddleFade();
+    animateAddSheetHeight(oldH);
   });
 });
 
@@ -3758,7 +4161,7 @@ $('#delRecordBtn').addEventListener('click', () => {
   reconcileTransferFeeRecords();
   saveState();
   closeAddSheet();
-  render();
+  renderWithEmptyNotice();
   toast('已删除');
 });
 
@@ -4058,26 +4461,26 @@ let ignoreFabClick = false;
 let startX, startY, initialLeft, initialTop;
 
 fab.addEventListener('pointerdown', (e) => {
-  if (fab._snapAnim) { try { fab._snapAnim.cancel(); } catch (err) {} fab._snapAnim = null; }
-  fab.style.transform = '';
   ignoreFabClick = false;
   isDragging = true;
   hasMoved = false;
-  
+
+  // 先读取当前视觉位置，再取消吸附动画，避免抓取中途回跳
   const rect = fab.getBoundingClientRect();
+  if (fab._snapAnim) { try { fab._snapAnim.cancel(); } catch (err) {} fab._snapAnim = null; }
+  fab.style.transform = '';
   initialLeft = rect.left;
   initialTop = rect.top;
   startX = e.clientX;
   startY = e.clientY;
-  
+
   fab.style.bottom = 'auto';
   fab.style.right = 'auto';
   fab.style.left = `${initialLeft}px`;
   fab.style.top = `${initialTop}px`;
-  fab.style.transition = 'none';
-  fab.classList.add('active-drag');
+  fab.classList.remove('active-drag');
   fab.classList.add('is-press');
-  
+
   fab.setPointerCapture(e.pointerId);
 });
 
@@ -4085,21 +4488,24 @@ fab.addEventListener('pointermove', (e) => {
   if (!isDragging) return;
   const dx = e.clientX - startX;
   const dy = e.clientY - startY;
-  
-  if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+
+  if (!hasMoved && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
     hasMoved = true;
+    // 拖动超过阈值：取消按下状态（加号恢复），切换为轻微放大 + 加深阴影
+    fab.classList.remove('is-press');
+    fab.classList.add('active-drag');
   }
-  
+
   if (hasMoved) {
     let newLeft = initialLeft + dx;
     let newTop = initialTop + dy;
-    
+
     const maxLeft = window.innerWidth - fab.offsetWidth - 10;
     const maxTop = window.innerHeight - fab.offsetHeight - 10;
-    
+
     newLeft = Math.max(10, Math.min(newLeft, maxLeft));
     newTop = Math.max(10, Math.min(newTop, maxTop));
-    
+
     fab.style.left = `${newLeft}px`;
     fab.style.top = `${newTop}px`;
   }
@@ -4115,9 +4521,10 @@ function snapFabToEdge() {
   if (Math.abs(dx) < 0.5) return;
   if (animationsOn() && fab.animate) {
     if (fab._snapAnim) { try { fab._snapAnim.cancel(); } catch (e) {} }
+    // 松手后 200ms 吸附到左右边缘，不回弹
     const anim = fab.animate(
       [{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }],
-      { duration: 200, easing: 'cubic-bezier(.34, 1.56, .64, 1)', fill: 'forwards' }
+      { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' }
     );
     fab._snapAnim = anim;
     const finish = commit => {
@@ -4141,7 +4548,6 @@ fab.addEventListener('pointerup', (e) => {
   isDragging = false;
   fab.classList.remove('active-drag');
   fab.classList.remove('is-press');
-  fab.style.transition = '';
   fab.releasePointerCapture(e.pointerId);
   if (hasMoved) {
     ignoreFabClick = true;
@@ -4160,7 +4566,6 @@ fab.addEventListener('pointercancel', () => {
   isDragging = false;
   fab.classList.remove('active-drag');
   fab.classList.remove('is-press');
-  fab.style.transition = '';
   fab.style.transform = '';
 });
 
