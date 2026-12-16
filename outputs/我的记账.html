@@ -60,7 +60,7 @@ input,select{font-family:inherit;font-size:inherit;color:inherit;}
 .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom));position:relative;z-index:2;}
 #page-home.overscroll-snap,#page-stats.overscroll-snap,#page-me.overscroll-snap{transition:transform .34s cubic-bezier(0.22,1,0.36,1);}
 /* 页面允许原生纵向滚动（合成器线程），横向手势交给 JS 做页面切换 */
-#page-home,#page-stats,#page-me{touch-action:pan-y;}
+#page-home,#page-stats,#page-me{touch-action:pan-y;will-change:transform;backface-visibility:hidden;}
 .overscroll-pull,.swipe-dragging{will-change:transform;}
 body.os-dragging .overscroll-hint{transition:none !important;}
 
@@ -223,6 +223,7 @@ body.os-dragging .overscroll-hint{transition:none !important;}
 .compare-bar .exp-bar{background:var(--chart-exp);}
 .compare-net{font-size:13px;color:#555;text-align:right;font-weight:500;}
 .compare-net b{font-variant-numeric:tabular-nums;color:var(--text);font-size:15px;}
+.compare-transfer{margin-left:6px;font-size:11px;color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums;}
 
 /* 我的页 */
 .book-row{display:flex;align-items:center;gap:8px;padding:12px 4px;border-bottom:1px solid #F4F4F4;font-size:14px;}
@@ -744,6 +745,43 @@ html.no-motion *, html.no-motion *::before, html.no-motion *::after {
 }
 html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { transition: none !important; }
 
+/* ================= v0.2.10 数据安全版 ================= */
+.storage-box{background:#F8F8F8;border-radius:12px;padding:12px;margin-top:12px;}
+.storage-top{display:flex;justify-content:space-between;font-size:12px;color:#555;margin-bottom:6px;gap:8px;}
+.storage-bar{height:6px;border-radius:3px;background:#EAEAEA;overflow:hidden;}
+.storage-bar i{display:block;height:100%;background:var(--primary-dark);border-radius:3px;}
+.storage-bar.warn i{background:var(--expense);}
+.storage-hint{font-size:11px;color:var(--sub);margin-top:6px;line-height:1.6;}
+.trash-row,.snap-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F4F4F4;}
+.trash-row:last-child,.snap-row:last-child{border-bottom:none;}
+.trash-main,.snap-main{flex:1;min-width:0;}
+.trash-lb,.snap-lb{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.trash-meta,.snap-meta{font-size:11px;color:var(--sub);margin-top:2px;}
+.snap-reason{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;background:#EEF7F0;color:#2D8A46;margin-right:4px;font-weight:500;}
+.trash-empty{font-size:12px;color:var(--sub);padding:6px 0;}
+.trash-tools{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:var(--sub);flex-wrap:wrap;}
+.trash-tools select{flex:none;background:#F5F5F5;border:none;border-radius:8px;padding:5px 6px;font-size:12px;}
+#issueModal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:24px;}
+#issueModal.show{display:flex;}
+.issue-card{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:320px;box-shadow:0 12px 32px rgba(0,0,0,.18);}
+.issue-title{font-size:15px;font-weight:600;margin-bottom:8px;color:var(--text);}
+.issue-msg{font-size:13px;color:#555;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
+.issue-card .btn-primary{width:100%;margin-top:14px;padding:11px;border-radius:12px;background:var(--text);color:#fff;font-size:14px;font-weight:600;text-align:center;}
+.btn-primary{background:var(--text);color:#fff;}
+.sheet .btn-primary{padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;text-align:center;}
+.import-head{font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;}
+.import-body{padding:14px;overflow-y:auto;flex:1;font-size:13px;color:#444;line-height:1.75;}
+.import-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;}
+.import-cell{background:#F8F8F8;border-radius:10px;padding:10px;}
+.import-cell b{display:block;font-size:16px;color:var(--text);}
+.import-cell span{font-size:11px;color:var(--sub);}
+.import-sample{background:#F8F8F8;border-radius:10px;padding:10px;font-size:12px;color:#555;line-height:1.7;}
+.import-actions{display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #F4F4F4;}
+.import-actions button{flex:1;padding:11px 8px;border-radius:12px;font-size:14px;font-weight:600;}
+.import-actions .ia-merge{background:#EEF7F0;color:#2D8A46;}
+.import-actions .ia-over{background:var(--text);color:#fff;}
+.import-actions .ia-cancel{background:#F5F5F5;color:#555;flex:.7;}
+
 </style>
 </head>
 <body>
@@ -923,6 +961,21 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
 <div id="iconSheet" hidden>
   <div class="icon-head"><span>选择图标</span><button id="iconClose">关闭</button></div>
   <div class="icon-grid" id="iconGrid"></div>
+</div>
+
+<!-- 导入预览弹层 -->
+<div class="sheet" id="importSheet">
+  <div class="sheet-head">
+    <button class="txt" data-iact="cancel">取消</button>
+    <div style="font-size:15px;font-weight:600;">导入预览</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div class="import-body" id="importBody"></div>
+  <div class="import-actions">
+    <button class="ia-cancel" data-iact="cancel">取消</button>
+    <button class="ia-merge" data-iact="merge">合并导入</button>
+    <button class="ia-over" data-iact="over">覆盖导入</button>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -1307,6 +1360,7 @@ function calcExpr(expr) {
 
 /* =============== 默认数据 =============== */
 const STORE_KEY = 'mini_ledger_v1';
+const APP_VERSION = '0.2.10';
 const TRANSFER_FEE_CAT = { id: '__transfer_fee', name: '手续费', icon: 'percent' };
 
 const DEFAULT_CATEGORIES = {
@@ -1383,7 +1437,7 @@ const DEFAULT_CATEGORIES = {
 
 function defaultState() {
   return {
-    version: 7,
+    version: 8,
     books: [
       { id: 'b_main', name: '日常账本', icon: 'book', kind: 'daily', budget: 0 },
       { id: 'b_savings', name: '储蓄卡', icon: 'wallet', kind: 'savings', savingGoal: 0, goalName: '储蓄目标', openingBalance: 0 }
@@ -1393,7 +1447,9 @@ function defaultState() {
     records: [],
     transfers: [],
     animationsEnabled: true,
-    hiddenNoteHistory: []
+    hiddenNoteHistory: [],
+    trash: [],
+    trashDays: 7
   };
 }
 
@@ -1528,7 +1584,16 @@ function migrate(s) {
   });
   s.transfers = s.transfers.filter(t => t.amount > 0);
   if (typeof s.animationsEnabled !== 'boolean') s.animationsEnabled = true;
-  s.version = 7;
+  // v0.2.10: 数据来源标记、回收站与保留天数
+  s.records.forEach(r => {
+    if (!r.source) r.source = 'manual';
+    if (r.exclude === undefined) r.exclude = false;
+  });
+  s.transfers.forEach(t => { if (!t.source) t.source = 'manual'; });
+  if (!Array.isArray(s.trash)) s.trash = [];
+  s.trash = s.trash.filter(t => t && t.id && t.type && t.ts);
+  s.trashDays = Math.min(30, Math.max(7, Number(s.trashDays) || 7));
+  s.version = 8;
   return s;
 }
 
@@ -1550,23 +1615,343 @@ function makeUniqueAutoIcon(seed) {
   return key;
 }
 
+function fmtBytes(n) {
+  n = Math.max(0, Number(n) || 0);
+  if (n < 1024) return Math.round(n) + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(2) + ' MB';
+}
+let issueEl = null;
+function showIssue(title, msg) {
+  if (!issueEl) {
+    issueEl = document.createElement('div');
+    issueEl.id = 'issueModal';
+    issueEl.innerHTML = '<div class="issue-card"><div class="issue-title"></div><div class="issue-msg"></div><button class="btn-primary" type="button">知道了</button></div>';
+    document.body.appendChild(issueEl);
+    issueEl.addEventListener('click', e => {
+      if (e.target === issueEl || (e.target.closest && e.target.closest('button'))) issueEl.classList.remove('show');
+    });
+  }
+  issueEl.querySelector('.issue-title').textContent = title || '提示';
+  issueEl.querySelector('.issue-msg').textContent = msg || '';
+  issueEl.classList.add('show');
+}
+function stripTrashState(st) {
+  const out = {};
+  Object.keys(st || {}).forEach(k => { if (k !== 'trash') out[k] = st[k]; });
+  return out;
+}
+function stateForStorage() { return stripTrashState(state); }
+
+/* 单一存取层：主数据走 localStorage，快照与回收站走 IndexedDB（不可用时回退 localStorage） */
+const Store = (function () {
+  const LS_SNAP = STORE_KEY + '_snapshots';
+  const LS_TRASH = STORE_KEY + '_trash';
+  const DB_NAME = 'mymoney_extras';
+  const DB_VER = 1;
+  let dbp = null;
+  let idbOk = (typeof indexedDB !== 'undefined');
+  function openDB() {
+    if (!idbOk) return Promise.reject(new Error('IndexedDB 不可用'));
+    if (dbp) return dbp;
+    dbp = new Promise((resolve, reject) => {
+      let req;
+      try { req = indexedDB.open(DB_NAME, DB_VER); } catch (e) { reject(e); return; }
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('trash')) db.createObjectStore('trash', { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IndexedDB 打开失败'));
+      req.onblocked = () => reject(new Error('IndexedDB 被占用'));
+      setTimeout(() => reject(new Error('IndexedDB 超时')), 1500);
+    }).catch(e => { idbOk = false; throw e; });
+    return dbp;
+  }
+  function txAll(name, mode, fn) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      let out;
+      const tx = db.transaction(name, mode);
+      const req = fn(tx.objectStore(name));
+      if (req && req.onsuccess !== undefined) req.onsuccess = () => { out = req.result; };
+      tx.oncomplete = () => resolve(out);
+      tx.onerror = () => reject(tx.error || new Error('IndexedDB 事务失败'));
+      tx.onabort = () => reject(tx.error || new Error('IndexedDB 事务中止'));
+    }));
+  }
+  function lsGet(key) {
+    try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function lsSet(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {} }
+  function mergeById(a, b) {
+    const m = new Map();
+    [...b, ...a].forEach(x => {
+      if (x && x.id) {
+        const old = m.get(x.id);
+        if (!old || (Number(x.ts) || 0) >= (Number(old.ts) || 0)) m.set(x.id, x);
+      }
+    });
+    return Array.from(m.values()).sort((x, y) => (Number(y.ts) || 0) - (Number(x.ts) || 0));
+  }
+  return {
+    readMain() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } },
+    writeMain(str) { localStorage.setItem(STORE_KEY, str); },
+    usage() {
+      let bytes = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          bytes += ((k || '').length + (localStorage.getItem(k) || '').length) * 2;
+        }
+      } catch (e) {}
+      snapshots.forEach(x => { bytes += Number(x.size) || 0; });
+      bytes += JSON.stringify((state && state.trash) || []).length * 2;
+      return bytes;
+    },
+    quota() { return 5 * 1024 * 1024; },
+    async loadExtras() {
+      let snap = [], trash = [];
+      try {
+        if (idbOk) {
+          snap = await txAll('snapshots', 'readonly', os => os.getAll());
+          trash = await txAll('trash', 'readonly', os => os.getAll());
+        }
+      } catch (e) {}
+      if (!Array.isArray(snap)) snap = [];
+      if (!Array.isArray(trash)) trash = [];
+      snap = mergeById(snap, lsGet(LS_SNAP));
+      trash = mergeById(trash, lsGet(LS_TRASH));
+      return { snapshots: snap, trash: trash };
+    },
+    saveSnapshots() {
+      lsSet(LS_SNAP, snapshots);
+      if (idbOk) txAll('snapshots', 'readwrite', os => { os.clear(); snapshots.forEach(x => os.put(x)); return null; }).catch(() => {});
+    },
+    saveTrash() {
+      const arr = (state && state.trash) || [];
+      lsSet(LS_TRASH, arr);
+      if (idbOk) txAll('trash', 'readwrite', os => { os.clear(); arr.forEach(x => os.put(x)); return null; }).catch(() => {});
+    }
+  };
+})();
+
+let snapshots = [];
+let snapshotsReady = false;
+let extrasReady = false;
+let lastDailySnapDay = '';
+let lastSaveFailAt = 0;
+const SNAP_KEEP = 6;
+const SNAP_MAX_BYTES = 2 * 1024 * 1024;
+
+function isQuotaError(e) {
+  if (!e) return false;
+  const name = String(e.name || '');
+  return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014 || /quota/i.test(name + ' ' + String(e.message || ''));
+}
+function handleSaveFailure(e) {
+  const now = Date.now();
+  if (now - lastSaveFailAt < 1200) return;
+  lastSaveFailAt = now;
+  const quota = isQuotaError(e);
+  if (quota) {
+    showIssue('存储空间不足', '保存失败：本地存储已满。\n当前占用约 ' + fmtBytes(Store.usage()) + '。\n建议先到「数据管理」导出备份，再清理回收站或旧快照后重试。');
+  } else {
+    showIssue('写入失败', '保存到本机存储时出错：' + ((e && e.message) || '未知错误') + '\n建议先到「数据管理」导出备份。');
+  }
+  toast(quota ? '存储空间不足，保存失败' : '保存失败');
+}
+
+/* ---------- 自动快照 ---------- */
+function pushSnapshot(reason) {
+  if (!snapshotsReady || !state) return false;
+  try {
+    const data = JSON.stringify(stateForStorage());
+    if (!data) return false;
+    if (snapshots[0] && snapshots[0].data === data) return false;
+    const item = { id: 's' + uid(), ts: Date.now(), reason: reason || '手动快照', size: data.length, data: data };
+    snapshots.unshift(item);
+    let total = 0;
+    snapshots = snapshots.filter((sn, i) => {
+      const sz = Number(sn.size) || (sn.data ? sn.data.length : 0);
+      total += sz;
+      return i === 0 || total <= SNAP_MAX_BYTES;
+    });
+    while (snapshots.length > SNAP_KEEP) snapshots.pop();
+    Store.saveSnapshots();
+    return true;
+  } catch (e) { return false; }
+}
+function deleteSnapshot(id) {
+  snapshots = snapshots.filter(x => x.id !== id);
+  Store.saveSnapshots();
+  if (dataSheetOpen) renderDataSheet();
+  toast('已删除快照');
+}
+function restoreSnapshot(id) {
+  const sn = snapshots.find(x => x.id === id);
+  if (!sn) { toast('快照不存在'); return; }
+  if (!confirm('恢复到 ' + fmtTime(sn.ts) + ' 的快照（' + sn.reason + '）？\n当前数据会先移入回收站，可再恢复。')) return;
+  let candidate = null;
+  try {
+    const obj = JSON.parse(sn.data);
+    candidate = migrate(obj);
+    if (!candidate.books.length) throw new Error('快照中没有账本');
+  } catch (e) { showIssue('恢复失败', '快照数据已损坏：' + (e.message || '')); return; }
+  beginWrite();
+  pushTrash('all', '恢复快照前的数据', { snapshot: JSON.stringify(stateForStorage()) });
+  try {
+    candidate.trash = state.trash || [];
+    if (!candidate.books.some(b => b.id === candidate.currentBookId)) candidate.currentBookId = candidate.books[0].id;
+    Store.writeMain(JSON.stringify(stripTrashState(candidate)));
+    state = candidate;
+    applyAnimationPreference();
+    reconcileTransferFeeRecords();
+    saveState();
+    render();
+    if (dataSheetOpen) renderDataSheet();
+    toast('已恢复快照');
+  } catch (e) { handleSaveFailure(e); }
+}
+
+/* ---------- 回收站 ---------- */
+const TRASH_TYPE_LABEL = { record: '记录', transfer: '转账', book: '账本', category: '分类', bulk: '批量记录', all: '全部数据' };
+function fmtTime(ts) {
+  const d = new Date(Number(ts) || Date.now());
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function persistTrash() { if (extrasReady && state) Store.saveTrash(); }
+function trashRetentionDays() { return Math.min(30, Math.max(7, Number(state && state.trashDays) || 7)); }
+function cleanupTrash() {
+  if (!state) return;
+  const lim = Date.now() - trashRetentionDays() * 86400000;
+  const before = (state.trash || []).length;
+  state.trash = (state.trash || []).filter(t => t && t.ts >= lim && t.id && t.type);
+  if (state.trash.length !== before) persistTrash();
+}
+function pushTrash(type, label, data) {
+  if (!state) return null;
+  if (!Array.isArray(state.trash)) state.trash = [];
+  const item = { id: 't' + uid(), ts: Date.now(), type: type, label: label || '', data: data || {} };
+  state.trash.unshift(item);
+  if (state.trash.length > 60) state.trash.length = 60;
+  persistTrash();
+  return item;
+}
+function beginWrite() { pushSnapshot('写入前'); }
+function restoreTrash(id) {
+  const t = (state.trash || []).find(x => x.id === id);
+  if (!t) { toast('回收站条目不存在'); return; }
+  try {
+    const keepTrash = (state.trash || []).filter(x => x.id !== id);
+    if (t.type === 'record') {
+      const r = t.data.record;
+      if (!r) throw new Error('缺少记录内容');
+      if (!state.books.some(b => b.id === r.bookId)) throw new Error('原账本已不存在，请先恢复账本');
+      if (!state.records.some(x => x.id === r.id)) state.records.push(JSON.parse(JSON.stringify(r)));
+    } else if (t.type === 'transfer') {
+      const tr = t.data.transfer;
+      if (!tr) throw new Error('缺少转账内容');
+      if (!state.books.some(b => b.id === tr.fromBookId) || !state.books.some(b => b.id === tr.toBookId)) throw new Error('关联账本已不存在');
+      if (!state.transfers.some(x => x.id === tr.id)) state.transfers.push(JSON.parse(JSON.stringify(tr)));
+      reconcileTransferFeeRecords();
+    } else if (t.type === 'book') {
+      const bk = t.data.book;
+      if (!bk) throw new Error('缺少账本内容');
+      if (!state.books.some(x => x.id === bk.id)) state.books.push(JSON.parse(JSON.stringify(bk)));
+      (t.data.records || []).forEach(r => { if (!state.records.some(x => x.id === r.id)) state.records.push(JSON.parse(JSON.stringify(r))); });
+      (t.data.transfers || []).forEach(tr => { if (!state.transfers.some(x => x.id === tr.id)) state.transfers.push(JSON.parse(JSON.stringify(tr))); });
+      reconcileTransferFeeRecords();
+    } else if (t.type === 'category') {
+      const ct = state.categories[t.data.catType];
+      const cat = t.data.cat;
+      if (!ct || !cat) throw new Error('分类数据缺失');
+      if (t.data.parentId) {
+        const p = ct.find(x => x.id === t.data.parentId);
+        if (!p) throw new Error('父分类已不存在');
+        if (!p.children) p.children = [];
+        if (!p.children.some(c => c.id === cat.id)) p.children.push(JSON.parse(JSON.stringify(cat)));
+      } else {
+        const ep = ct.find(x => x.id === cat.id);
+        if (ep) {
+          (cat.children || []).forEach(c => { if (!(ep.children || []).some(x => x.id === c.id)) (ep.children = ep.children || []).push(JSON.parse(JSON.stringify(c))); });
+        } else ct.push(JSON.parse(JSON.stringify(cat)));
+      }
+    } else if (t.type === 'bulk') {
+      (t.data.records || []).forEach(r => { if (state.books.some(b => b.id === r.bookId) && !state.records.some(x => x.id === r.id)) state.records.push(JSON.parse(JSON.stringify(r))); });
+      (t.data.transfers || []).forEach(tr => {
+        if (state.books.some(b => b.id === tr.fromBookId) && state.books.some(b => b.id === tr.toBookId) && !state.transfers.some(x => x.id === tr.id)) state.transfers.push(JSON.parse(JSON.stringify(tr)));
+      });
+      reconcileTransferFeeRecords();
+    } else if (t.type === 'all') {
+      const obj = JSON.parse(t.data.snapshot || 'null');
+      if (!obj) throw new Error('缺少备份数据');
+      const cand = migrate(obj);
+      if (!cand.books.length) throw new Error('备份中没有账本');
+      cand.trash = keepTrash;
+      state = cand;
+      applyAnimationPreference();
+      reconcileTransferFeeRecords();
+    } else throw new Error('未知的回收站类型');
+    state.trash = keepTrash;
+    if (!state.books.some(b => b.id === state.currentBookId)) state.currentBookId = state.books[0].id;
+    saveState();
+    render();
+    if (dataSheetOpen) renderDataSheet();
+    toast('已恢复');
+  } catch (e) { showIssue('恢复失败', e.message || '无法恢复该条目'); }
+}
+function purgeTrash(id) {
+  state.trash = (state.trash || []).filter(x => x.id !== id);
+  saveState();
+  if (dataSheetOpen) renderDataSheet();
+  toast('已彻底删除');
+}
+function clearTrash() {
+  if (!(state.trash || []).length) { toast('回收站已是空的'); return; }
+  if (!confirm('彻底清空回收站？清空后无法恢复。')) return;
+  state.trash = [];
+  saveState();
+  if (dataSheetOpen) renderDataSheet();
+  toast('回收站已清空');
+}
+
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
+    const raw = Store.readMain();
     if (raw) {
-      const s = JSON.parse(raw);
-      if (s && Array.isArray(s.books) && Array.isArray(s.records)) {
-        if (!s.books.some(b => b.id === s.currentBookId)) s.currentBookId = s.books[0].id;
-        return migrate(s);
+      const st = JSON.parse(raw);
+      if (st && Array.isArray(st.books) && Array.isArray(st.records)) {
+        if (!st.books.some(b => b.id === st.currentBookId)) st.currentBookId = st.books[0].id;
+        return migrate(st);
       }
     }
   } catch (e) { console.warn('读取数据失败', e); }
   return defaultState();
 }
 
-function saveState() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-  catch (e) { toast('保存失败，存储空间可能已满'); }
+function saveState(opts) {
+  opts = opts || {};
+  let json;
+  try { json = JSON.stringify(stateForStorage()); } catch (e) { handleSaveFailure(e); return false; }
+  try { Store.writeMain(json); }
+  catch (e) {
+    handleSaveFailure(e);
+    if (opts.strict) throw e;
+    return false;
+  }
+  try {
+    const d = todayStr();
+    if (snapshotsReady && lastDailySnapDay !== d) {
+      lastDailySnapDay = d;
+      try { localStorage.setItem(STORE_KEY + '_snapday', d); } catch (e) {}
+      pushSnapshot('每日首次');
+    }
+  } catch (e) {}
+  persistTrash();
+  if (typeof afterStateSave === 'function') afterStateSave();
+  return true;
 }
 
 function getBook(id) { return state.books.find(b => b.id === id) || state.books[0]; }
@@ -1640,6 +2025,18 @@ function bookBalance(bookId) {
 function bookTransferTotals(bookId) {
   let inc = 0, out = 0;
   state.transfers.forEach(t => {
+    if (t.toBookId === bookId) inc += Number(t.amount) || 0;
+    if (t.fromBookId === bookId) out += Number(t.amount) || 0;
+  });
+  return { inc: round2(inc), out: round2(out) };
+}
+
+/* 指定期间内账本的转入/转出本金（month 传 null 表示全部记录）；
+   手续费本身已作为独立支出记录，不在这里重复计算 */
+function bookTransferNet(bookId, month) {
+  let inc = 0, out = 0;
+  state.transfers.forEach(t => {
+    if (month && !String(t.date || '').startsWith(month)) return;
     if (t.toBookId === bookId) inc += Number(t.amount) || 0;
     if (t.fromBookId === bookId) out += Number(t.amount) || 0;
   });
@@ -1763,10 +2160,11 @@ function homeSums() {
   const sumRecs = homeMonthEntries()
     .filter(e => e.kind === 'record' && !e.record.exclude)
     .map(e => e.record);
-  return {
-    exp: sumOf(sumRecs.filter(r => r.type === 'expense')),
-    inc: sumOf(sumRecs.filter(r => r.type === 'income'))
-  };
+  const exp = sumOf(sumRecs.filter(r => r.type === 'expense'));
+  const inc = sumOf(sumRecs.filter(r => r.type === 'income'));
+  // 结余 = 收入 − 支出 + 转入本金 − 转出本金（转账手续费已作为支出记录计入 exp）
+  const tt = bookTransferNet(state.currentBookId, showAllBookRecords ? null : currentMonth);
+  return { exp, inc, tin: tt.inc, tout: tt.out, net: round2(inc - exp + tt.inc - tt.out) };
 }
 
 function formatEntryTime(e) {
@@ -1969,11 +2367,11 @@ function homeSumRowHtml(book) {
       <div><div class="sum-label">累计转出</div><div class="sum-val" id="homeSumOut" data-val="${tt.out}">${fmt(tt.out)}</div></div>
     </div>`;
   }
-  const { exp, inc } = homeSums();
+  const { exp, inc, net } = homeSums();
   return `<div class="sum-row">
     <div><div class="sum-label">支出</div><div class="sum-val" id="homeSumExp" data-val="${exp}">${fmt(exp)}</div></div>
     <div><div class="sum-label">收入</div><div class="sum-val" id="homeSumInc" data-val="${inc}">${fmt(inc)}</div></div>
-    <div><div class="sum-label">结余</div><div class="sum-val" id="homeSumNet" data-val="${inc - exp}">${fmt(inc - exp)}</div></div>
+    <div><div class="sum-label" title="收入 − 支出 + 转入 − 转出">结余</div><div class="sum-val" id="homeSumNet" data-val="${net}">${fmt(net)}</div></div>
   </div>`;
 }
 
@@ -2077,10 +2475,10 @@ function updateHomeView(opts) {
     updateHomeSum(document.getElementById('homeSumIn'), tt.inc);
     updateHomeSum(document.getElementById('homeSumOut'), tt.out);
   } else {
-    const { exp, inc } = homeSums();
+    const { exp, inc, net } = homeSums();
     updateHomeSum(document.getElementById('homeSumExp'), exp);
     updateHomeSum(document.getElementById('homeSumInc'), inc);
-    updateHomeSum(document.getElementById('homeSumNet'), inc - exp);
+    updateHomeSum(document.getElementById('homeSumNet'), net);
   }
   const planEl = document.getElementById('homePlan');
   if (planEl) planEl.innerHTML = homePlanHtml(book);
@@ -2201,6 +2599,8 @@ function renderCompare(monthRecs) {
   const sumRecs = monthRecs.filter(r => !r.exclude);
   const inc = sumOf(sumRecs.filter(r => r.type === 'income'));
   const exp = sumOf(sumRecs.filter(r => r.type === 'expense'));
+  const tt = bookTransferNet(state.currentBookId, showAllBookRecords ? null : currentMonth);
+  const net = round2(inc - exp + tt.inc - tt.out);
   const total = inc + exp;
   const incPct = total > 0 ? (inc / total * 100) : 0;
   const expPct = total > 0 ? (exp / total * 100) : 0;
@@ -2219,7 +2619,7 @@ function renderCompare(monthRecs) {
       <i class="inc-bar" style="width:${incPct.toFixed(1)}%"></i>
       <i class="exp-bar" style="width:${expPct.toFixed(1)}%"></i>
     </div>
-    <div class="compare-net">结余 <b>¥${fmt(inc - exp)}</b></div>
+    <div class="compare-net">结余 <b>¥${fmt(net)}</b>${(tt.inc || tt.out) ? `<span class="compare-transfer">含转入 ¥${fmt(tt.inc)} · 转出 ¥${fmt(tt.out)}</span>` : ''}</div>
   `;
 }
 
@@ -2880,15 +3280,19 @@ function setTab(t, opts) {
 
   const dir = (opts.dir === 1 || opts.dir === -1) ? opts.dir : (TAB_ORDER[t] > TAB_ORDER[prevTab] ? 1 : -1);
   const fromX = typeof opts.fromX === 'number' ? opts.fromX : 0;
-  const leaveDur = opts.fromX !== undefined ? 170 : 120;
-  const enterX = opts.fromX !== undefined ? 26 : 18;
+  // 切页转场保持短促：旧页 100ms 内小幅滑出并淡出，新页 130ms 从 12px 滑入，
+  // 避免两层页面长时间半透明叠加形成拖影
+  const leaveDur = 100;
+  const enterDur = 130;
+  const enterX = 12;
+  const leaveX = 10;
 
   // 旧页：从当前（可能处于横滑拖拽中的）位置向相反方向移动并淡出
   if (prevEl._leaveAnim) { try { prevEl._leaveAnim.cancel(); } catch (e) {} prevEl._leaveAnim = null; }
   const out = prevEl.animate([
     { opacity: 1, transform: `translateX(${fromX}px)` },
-    { opacity: 0, transform: `translateX(${-dir * 24}px)` }
-  ], { duration: leaveDur, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+    { opacity: 0, transform: `translateX(${-dir * leaveX}px)` }
+  ], { duration: leaveDur, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
   prevEl._leaveAnim = out;
   activeAnimations.add(out);
   const done = () => {
@@ -2908,7 +3312,7 @@ function setTab(t, opts) {
   tabAnim = playAnimation(nextEl, [
     { opacity: 0, transform: `translateX(${dir * enterX}px)` },
     { opacity: 1, transform: 'translateX(0)' }
-  ], { duration: MOTION.enter, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+  ], { duration: enterDur, easing: 'cubic-bezier(.25, .8, .25, 1)', fill: 'both' });
   if (tabAnim) tabAnim.finished.then(() => { tabAnim = null; }, () => { tabAnim = null; });
 }
 
@@ -3544,6 +3948,55 @@ function closeDataSheet() {
   document.body.style.overflow = '';
 }
 
+function dmStorageHtml() {
+  const used = Store.usage();
+  const quota = Store.quota();
+  const pct = Math.min(100, used / quota * 100);
+  return '<div class="storage-box">' +
+    '<div class="storage-top"><span>本地存储占用</span><span>' + fmtBytes(used) + ' / 约 ' + fmtBytes(quota) + '</span></div>' +
+    '<div class="storage-bar ' + (pct >= 70 ? 'warn' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+    '<div class="storage-hint">' + (pct >= 70 ? '占用较高，建议尽快导出备份，并清理回收站或旧快照。' : '数据仅保存在本机，建议定期导出 JSON / CSV 备份。') + '</div>' +
+  '</div>';
+}
+function dmSnapshotsHtml() {
+  const rows = snapshots.length ? snapshots.map(sn => {
+    const label = esc(sn.reason || '快照');
+    return '<div class="snap-row">' +
+      '<div class="snap-main"><div class="snap-lb"><span class="snap-reason">' + label + '</span>' + fmtTime(sn.ts) + '</div>' +
+      '<div class="snap-meta">' + fmtBytes(sn.size) + ' · 最多保留 ' + SNAP_KEEP + ' 份</div></div>' +
+      '<button class="mini-btn" data-dact="restoresnap" data-sid="' + sn.id + '">恢复</button>' +
+      '<button class="mini-btn danger" data-dact="delsnap" data-sid="' + sn.id + '">删除</button>' +
+    '</div>';
+  }).join('') : '<div class="trash-empty">暂无快照，启动 / 每日首次 / 写入前会自动生成。</div>';
+  return '<div class="dsec">' +
+    '<div class="dsec-title">自动快照</div>' + rows +
+    '<div class="dm-btns" style="margin-top:10px"><button class="btn-outline" data-dact="snapshotnow">立即生成快照</button></div>' +
+    '<div class="tip">快照保存在 IndexedDB（不可用时回退本地存储），最多保留 ' + SNAP_KEEP + ' 份，按份数和体积淘汰旧快照。</div>' +
+  '</div>';
+}
+function dmTrashHtml() {
+  const days = trashRetentionDays();
+  const items = state.trash || [];
+  const rows = items.length ? items.slice(0, 30).map(t => {
+    return '<div class="trash-row">' +
+      '<div class="trash-main"><div class="trash-lb">' + esc(t.label || TRASH_TYPE_LABEL[t.type] || '已删除') + '</div>' +
+      '<div class="trash-meta">' + (TRASH_TYPE_LABEL[t.type] || t.type) + ' · ' + fmtTime(t.ts) + '</div></div>' +
+      '<button class="mini-btn" data-dact="restoretrash" data-tid="' + t.id + '">恢复</button>' +
+      '<button class="mini-btn danger" data-dact="purgetrash" data-tid="' + t.id + '">彻底删除</button>' +
+    '</div>';
+  }).join('') : '<div class="trash-empty">回收站是空的。删除的记录、账本、分类、转账会先进入这里。</div>';
+  return '<div class="dsec">' +
+    '<div class="dsec-title">回收站' + (items.length ? '（' + items.length + '）' : '') + '</div>' +
+    '<div class="trash-tools"><span>保留时间</span><select id="trashDaysSel">' +
+      '<option value="7"' + (days === 7 ? ' selected' : '') + '>7 天</option>' +
+      '<option value="15"' + (days === 15 ? ' selected' : '') + '>15 天</option>' +
+      '<option value="30"' + (days === 30 ? ' selected' : '') + '>30 天</option>' +
+    '</select><span>过期自动清理</span>' +
+    (items.length ? '<button class="mini-btn danger" data-dact="cleartrash" style="margin-left:auto">清空回收站</button>' : '') +
+    '</div>' + rows +
+  '</div>';
+}
+
 function renderDataSheet() {
   if (!dataSheetOpen) return;
   const total = state.records.length + state.transfers.length;
@@ -3571,6 +4024,7 @@ function renderDataSheet() {
       </div>
       <div class="dbook-acts">
         <button class="mini-btn" data-dact="exportbook" data-bid="${b.id}">导出</button>
+        <button class="mini-btn" data-dact="csvbook" data-bid="${b.id}">CSV</button>
         <button class="mini-btn" data-dact="clearbook" data-bid="${b.id}">清空记录</button>
         ${state.books.length > 1 ? `<button class="mini-btn danger" data-dact="delbook" data-bid="${b.id}">删除账本</button>` : ''}
       </div>
@@ -3595,7 +4049,10 @@ function renderDataSheet() {
         <div class="ov-item"><div class="ov-num">${bookCount}</div><div class="ov-lb">账本</div></div>
         <div class="ov-item"><div class="ov-num">${catCount}</div><div class="ov-lb">分类</div></div>
       </div>
+      ${dmStorageHtml()}
     </div>
+    ${dmSnapshotsHtml()}
+    ${dmTrashHtml()}
 
     <div class="dsec">
       <div class="dsec-title">按账本管理</div>
@@ -3615,6 +4072,7 @@ function renderDataSheet() {
       </div>
       <div class="dm-btns">
         <button class="btn-outline" data-dact="exportmonth">导出该月</button>
+        <button class="btn-outline" data-dact="csvmonth">导出该月 CSV</button>
         <button class="btn-outline danger" data-dact="delmonth">删除该月记录</button>
       </div>
     </div>
@@ -3622,11 +4080,12 @@ function renderDataSheet() {
     <div class="dsec">
       <div class="dsec-title">全量备份</div>
       <div class="dm-btns">
-        <button class="btn-outline" data-dact="exportall">导出全部数据</button>
+        <button class="btn-outline" data-dact="exportall">导出全部 JSON</button>
+        <button class="btn-outline" data-dact="csvall">导出全部 CSV</button>
         <button class="btn-outline" data-dact="import">导入备份</button>
       </div>
       <button class="btn-outline danger" data-dact="clearall" style="margin-top:8px">清空全部数据</button>
-      <div class="tip">导出为 JSON 文件，导入会覆盖当前全部数据。建议定期备份。</div>
+      <div class="tip">JSON 备份文件名带日期和版本，导入前先校验并显示差异预览，可选择覆盖或合并；确认前会自动快照并把当前数据移入回收站。CSV 为 UTF-8 BOM + CRLF，可用 Excel / WPS 直接打开。</div>
     </div>
   `;
 }
@@ -3637,7 +4096,12 @@ function clearBookRecords(bookId) {
   const tcnt = state.transfers.filter(t => t.fromBookId === bookId || t.toBookId === bookId).length;
   const cnt = rcnt + tcnt;
   if (!cnt) { toast('该账本没有记录'); return; }
-  if (!confirm(`确定清空账本「${b.name}」的 ${cnt} 笔记录？\n包含 ${rcnt} 笔收支、${tcnt} 笔关联转账。\n账本本身会保留。`)) return;
+  if (!confirm(`确定清空账本「${b.name}」的 ${cnt} 笔记录？\n包含 ${rcnt} 笔收支、${tcnt} 笔关联转账。\n账本本身会保留，删除内容会进入回收站。`)) return;
+  beginWrite();
+  pushTrash('bulk', `清空账本「${b.name}」`, {
+    records: state.records.filter(r => r.bookId === bookId).map(r => JSON.parse(JSON.stringify(r))),
+    transfers: state.transfers.filter(t => t.fromBookId === bookId || t.toBookId === bookId).map(t => JSON.parse(JSON.stringify(t)))
+  });
   state.records = state.records.filter(r => r.bookId !== bookId);
   state.transfers = state.transfers.filter(t => t.fromBookId !== bookId && t.toBookId !== bookId);
   reconcileTransferFeeRecords();
@@ -3655,7 +4119,12 @@ function deleteMonthRecords() {
   ).length;
   const cnt = rcnt + tcnt;
   if (!cnt) { toast('该月没有记录'); return; }
-  if (!confirm(`确定删除账本「${b.name}」在 ${monthLabel(dmMonth)} 的 ${cnt} 笔记录？\n包含 ${rcnt} 笔收支、${tcnt} 笔关联转账；关联转账会同时从对方账本移除。`)) return;
+  if (!confirm(`确定删除账本「${b.name}」在 ${monthLabel(dmMonth)} 的 ${cnt} 笔记录？\n包含 ${rcnt} 笔收支、${tcnt} 笔关联转账；关联转账会同时从对方账本移除，删除内容会进入回收站。`)) return;
+  beginWrite();
+  pushTrash('bulk', `删除「${b.name}」${monthLabel(dmMonth)} 记录`, {
+    records: state.records.filter(r => r.bookId === dmBookId && r.date.startsWith(dmMonth)).map(r => JSON.parse(JSON.stringify(r))),
+    transfers: state.transfers.filter(t => (t.fromBookId === dmBookId || t.toBookId === dmBookId) && t.date.startsWith(dmMonth)).map(t => JSON.parse(JSON.stringify(t)))
+  });
   state.records = state.records.filter(r => !(r.bookId === dmBookId && r.date.startsWith(dmMonth)));
   state.transfers = state.transfers.filter(t =>
     !((t.fromBookId === dmBookId || t.toBookId === dmBookId) && t.date.startsWith(dmMonth))
@@ -3688,7 +4157,13 @@ function deleteBook(id) {
   const rcnt = bookRecords(id).length;
   const tcnt = state.transfers.filter(t => t.fromBookId === id || t.toBookId === id).length;
   const cnt = rcnt + tcnt;
-  if (!confirm(`确定删除账本「${b.name}」${cnt ? `及其 ${cnt} 笔记录（含 ${tcnt} 笔关联转账）` : ''}？`)) return;
+  if (!confirm(`确定删除账本「${b.name}」${cnt ? `及其 ${cnt} 笔记录（含 ${tcnt} 笔关联转账）` : ''}？\n删除内容会进入回收站。`)) return;
+  beginWrite();
+  pushTrash('book', `账本「${b.name}」`, {
+    book: JSON.parse(JSON.stringify(b)),
+    records: state.records.filter(r => r.bookId === id).map(r => JSON.parse(JSON.stringify(r))),
+    transfers: state.transfers.filter(t => t.fromBookId === id || t.toBookId === id).map(t => JSON.parse(JSON.stringify(t)))
+  });
   state.books = state.books.filter(x => x.id !== id);
   state.records = state.records.filter(r => r.bookId !== id);
   state.transfers = state.transfers.filter(t => t.fromBookId !== id && t.toBookId !== id);
@@ -3724,7 +4199,9 @@ function deleteCategory(type, cid) {
   const used = state.records.filter(r => r.type === type && (r.catId === cid || childIds.includes(r.catId))).length;
   if (used > 0) { toast(`该分类及子分类下有 ${used} 条记录，无法删除`); return; }
   if (state.categories[type].length <= 1) { toast('至少保留一个分类'); return; }
-  if (!confirm('确定删除该分类及其子分类？')) return;
+  if (!confirm('确定删除该分类及其子分类？\n删除内容会进入回收站。')) return;
+  beginWrite();
+  pushTrash('category', `分类「${p.name}」`, { catType: type, parentId: null, cat: JSON.parse(JSON.stringify(p)) });
   state.categories[type] = state.categories[type].filter(c => c.id !== cid);
   saveState();
   refreshCatList(); // 局部刷新
@@ -3734,9 +4211,13 @@ function deleteCategory(type, cid) {
 function deleteSubCategory(type, pid, cid) {
   const used = state.records.filter(r => r.type === type && r.catId === cid).length;
   if (used > 0) { toast(`该子分类下有 ${used} 条记录，无法删除`); return; }
-  if (!confirm('确定删除该子分类？')) return;
+  if (!confirm('确定删除该子分类？\n删除内容会进入回收站。')) return;
   const p = (state.categories[type] || []).find(c => c.id === pid);
   if (!p) return;
+  const sub = (p.children || []).find(c => c.id === cid);
+  if (!sub) return;
+  beginWrite();
+  pushTrash('category', `子分类「${sub.name}」`, { catType: type, parentId: pid, cat: JSON.parse(JSON.stringify(sub)) });
   p.children = (p.children || []).filter(c => c.id !== cid);
   saveState();
   refreshCatBlock(pid); // 局部刷新
@@ -3748,7 +4229,9 @@ function deleteRecord(id) {
   const r = state.records.find(x => x.id === id);
   if (!r) return;
   const info = findCatInfo(r.type, r.catId);
-  if (!confirm(`删除这条记录？\n${info.cat.name}  ${r.type === 'expense' ? '-' : '+'}${fmt(r.amount)}`)) return;
+  if (!confirm(`删除这条记录？\n${info.cat.name}  ${r.type === 'expense' ? '-' : '+'}${fmt(r.amount)}\n删除内容会进入回收站。`)) return;
+  beginWrite();
+  pushTrash('record', `${info.cat.name} ${r.type === 'expense' ? '-' : '+'}¥${fmt(r.amount)}`, { record: JSON.parse(JSON.stringify(r)) });
   state.records = state.records.filter(x => x.id !== id);
   saveState();
   renderWithEmptyNotice();
@@ -3790,24 +4273,7 @@ function closeIconPicker(immediate) {
 }
 
 /* =============== 数据备份 =============== */
-function exportData(opts) {
-  opts = opts || {};
-  const exportState = JSON.parse(JSON.stringify(state));
-  let name = '我的记账备份';
-  if (opts.bookId) {
-    const b = getBook(opts.bookId);
-    exportState.records = exportState.records.filter(r => r.bookId === opts.bookId);
-    exportState.transfers = (exportState.transfers || []).filter(t => t.fromBookId === opts.bookId || t.toBookId === opts.bookId);
-    name += `_${b.name}`;
-  }
-  if (opts.month) {
-    exportState.records = exportState.records.filter(r => r.date.startsWith(opts.month));
-    exportState.transfers = (exportState.transfers || []).filter(t => t.date.startsWith(opts.month));
-    name += `_${opts.month}`;
-  }
-  if (!exportState.records.length && !(exportState.transfers || []).length) { toast('没有可导出的记录'); return; }
-  name += `_${todayStr()}.json`;
-  const blob = new Blob([JSON.stringify(exportState, null, 2)], { type: 'application/json' });
+function downloadBlob(name, blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -3816,42 +4282,248 @@ function exportData(opts) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
-  toast('已导出');
+}
+function csvCell(v) {
+  const str = String(v == null ? '' : v);
+  return /[",\r\n]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+}
+function timeHM(ts) {
+  const n = Number(ts) || 0;
+  if (!n) return '';
+  const d = new Date(n);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function exportData(opts) {
+  opts = opts || {};
+  const exportState = JSON.parse(JSON.stringify(stateForStorage()));
+  exportState.appVersion = APP_VERSION;
+  exportState.exportedAt = new Date().toISOString();
+  let name = '我的记账备份';
+  if (opts.bookId) {
+    const b = getBook(opts.bookId);
+    exportState.records = exportState.records.filter(r => r.bookId === opts.bookId);
+    exportState.transfers = (exportState.transfers || []).filter(t => t.fromBookId === opts.bookId || t.toBookId === opts.bookId);
+    name += '_' + b.name.replace(/[\\/:*?"<>|\s]+/g, '_');
+  }
+  if (opts.month) {
+    exportState.records = exportState.records.filter(r => r.date.startsWith(opts.month));
+    exportState.transfers = (exportState.transfers || []).filter(t => t.date.startsWith(opts.month));
+    name += '_' + opts.month;
+  }
+  if (!exportState.records.length && !(exportState.transfers || []).length) { toast('没有可导出的记录'); return; }
+  name += '_v' + APP_VERSION + '_' + todayStr() + '.json';
+  downloadBlob(name, new Blob([JSON.stringify(exportState, null, 2)], { type: 'application/json' }));
+  toast('已导出 JSON 备份');
+}
+function exportCSV(opts) {
+  opts = opts || {};
+  const scopeBook = opts.bookId || '';
+  const scopeMonth = opts.month || '';
+  const rows = [];
+  state.records.forEach(r => {
+    if (scopeBook && r.bookId !== scopeBook) return;
+    if (scopeMonth && !(r.date || '').startsWith(scopeMonth)) return;
+    const info = findCatInfo(r.type, r.catId);
+    rows.push({
+      date: r.date || '', ts: Number(r.ts) || 0, order: 0,
+      cells: [r.date || '', timeHM(r.ts), r.type === 'expense' ? '支出' : '收入', round2(r.amount).toFixed(2),
+        getBook(r.bookId).name, info.parent ? info.parent.name : info.cat.name, info.parent ? info.cat.name : '',
+        r.note || '', r.exclude ? '否' : '是', r.source || 'manual']
+    });
+  });
+  state.transfers.forEach(t => {
+    if (scopeMonth && !(t.date || '').startsWith(scopeMonth)) return;
+    if (scopeBook && t.fromBookId !== scopeBook && t.toBookId !== scopeBook) return;
+    const bookName = scopeBook ? getBook(scopeBook).name : getBook(t.fromBookId).name;
+    const side = t.fromBookId === scopeBook
+      ? '转出至 ' + getBook(t.toBookId).name
+      : (t.toBookId === scopeBook ? '来自 ' + getBook(t.fromBookId).name + ' 的转入' : '转出至 ' + getBook(t.toBookId).name);
+    rows.push({
+      date: t.date || '', ts: Number(t.ts) || 0, order: 1,
+      cells: [t.date || '', timeHM(t.ts), '转账', round2(t.amount).toFixed(2), bookName, '转账', side,
+        [Number(t.fee) > 0 ? '手续费 ' + fmt(t.fee) : '', t.note || ''].filter(Boolean).join(' · '), '否', 'transfer']
+    });
+  });
+  if (!rows.length) { toast('没有可导出的记录'); return; }
+  rows.sort((a, b) => a.date === b.date ? (a.ts - b.ts || a.order - b.order) : (a.date < b.date ? -1 : 1));
+  const header = ['日期', '时间', '类型', '金额', '账本', '父分类', '子分类', '备注', '计入收支', '来源'];
+  const lines = [header.map(csvCell).join(',')].concat(rows.map(r => r.cells.map(csvCell).join(',')));
+  const csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+  const scope = scopeBook ? getBook(scopeBook).name.replace(/[\\/:*?"<>|\s]+/g, '_') : (scopeMonth || '全部');
+  const fname = '我的记账_' + scope + '_v' + APP_VERSION + '_' + todayStr() + '.csv';
+  downloadBlob(fname, new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  toast('已导出 CSV');
 }
 
+/* ---------- 导入：校验 → 差异预览 → 覆盖 / 合并 ---------- */
+let importCtx = null;
+function validateBackup(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('不是有效的备份对象');
+  if (!Array.isArray(data.books) || !Array.isArray(data.records)) throw new Error('缺少账本或记录列表');
+  if (data.categories !== undefined && (typeof data.categories !== 'object' || data.categories === null)) throw new Error('分类结构损坏');
+  if (data.version !== undefined && (typeof data.version !== 'number' || !isFinite(data.version) || data.version < 1 || data.version > 99)) throw new Error('版本号无法识别');
+  if (!data.books.every(b => b && typeof b.id === 'string' && b.id && typeof b.name === 'string')) throw new Error('账本数据损坏');
+  const ids = new Set();
+  for (const r of data.records) {
+    if (!r || typeof r.id !== 'string' || !r.id) throw new Error('记录缺少 ID');
+    if (typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(r.date)) throw new Error('记录日期无效');
+    if (r.type !== 'expense' && r.type !== 'income') throw new Error('记录类型无法识别');
+    if (!(Number(r.amount) > 0)) throw new Error('记录金额无效');
+    if (ids.has(r.id)) throw new Error('存在重复记录 ID');
+    ids.add(r.id);
+  }
+  if (data.transfers !== undefined && !Array.isArray(data.transfers)) throw new Error('转账数据损坏');
+  const bookIds = new Set(data.books.map(b => b.id));
+  (data.transfers || []).forEach(t => {
+    if (!t || typeof t.id !== 'string' || !bookIds.has(t.fromBookId) || !bookIds.has(t.toBookId)) throw new Error('转账数据损坏');
+  });
+  return true;
+}
+function buildImportPreview(raw) {
+  const st = migrate(JSON.parse(JSON.stringify(raw)));
+  const curR = new Set(state.records.map(r => r.id));
+  const curT = new Set(state.transfers.map(t => t.id));
+  const curB = new Set(state.books.map(b => b.id));
+  const dates = st.records.map(r => r.date).concat(st.transfers.map(t => t.date)).filter(Boolean).sort();
+  let catCount = 0, newCats = 0, newBooks = 0;
+  st.books.forEach(b => { if (!curB.has(b.id)) newBooks++; });
+  ['expense', 'income'].forEach(tp => {
+    (st.categories[tp] || []).forEach(p => {
+      catCount++;
+      const ep = state.categories[tp].find(x => x.id === p.id);
+      if (!ep) newCats++;
+      (p.children || []).forEach(c => { catCount++; if (!(ep && (ep.children || []).some(x => x.id === c.id))) newCats++; });
+    });
+  });
+  const sample = st.records.slice(0, 4).map(r => {
+    const info = findCatInfo(r.type, r.catId);
+    return r.date + ' ' + (r.type === 'expense' ? '支出' : '收入') + ' ¥' + fmt(r.amount) + ' · ' +
+      (info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name) + (r.note ? ' · ' + r.note : '');
+  });
+  return {
+    appVersion: raw.appVersion || st.appVersion || '', version: raw.version,
+    records: st.records.length, transfers: st.transfers.length, books: st.books.length, newBooks: newBooks,
+    categories: catCount, newCats: newCats,
+    dupRecords: st.records.filter(r => curR.has(r.id)).length,
+    dupTransfers: st.transfers.filter(t => curT.has(t.id)).length,
+    dateFrom: dates[0] || '', dateTo: dates[dates.length - 1] || '', sample: sample
+  };
+}
+function openImportPreview(pv) {
+  $('#importBody').innerHTML =
+    '<div class="import-head">备份文件校验通过' + (pv.appVersion ? ' · 导出版本 v' + esc(pv.appVersion) : '') + '</div>' +
+    '<div class="import-grid">' +
+      '<div class="import-cell"><b>' + pv.records + '</b><span>收支记录</span></div>' +
+      '<div class="import-cell"><b>' + pv.transfers + '</b><span>转账记录</span></div>' +
+      '<div class="import-cell"><b>' + pv.books + ' / ' + pv.newBooks + '</b><span>账本（新增）</span></div>' +
+      '<div class="import-cell"><b>' + pv.categories + ' / ' + pv.newCats + '</b><span>分类（新增）</span></div>' +
+    '</div>' +
+    '<div>日期范围：' + (pv.dateFrom ? esc(pv.dateFrom) + ' ~ ' + esc(pv.dateTo) : '无记录') + '</div>' +
+    '<div>与现有数据重复：记录 ' + pv.dupRecords + ' 条 · 转账 ' + pv.dupTransfers + ' 笔（合并模式按 ID 去重追加）</div>' +
+    '<div class="import-sample" style="margin-top:10px">' + (pv.sample.length ? pv.sample.map(x => esc(x)).join('<br>') : '没有可导入的收支记录') + '</div>' +
+    '<div class="tip">覆盖导入：用备份替换当前全部数据；合并导入：按 ID 合并账本和分类，记录按 ID 去重追加。确认前自动生成快照，并把当前数据先移入回收站。</div>';
+  $('#importSheet').classList.add('show');
+  $('#mask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeImportPreview() {
+  importCtx = null;
+  $('#importSheet').classList.remove('show');
+  if (!$('#dataSheet').classList.contains('show') && !$('#addSheet').classList.contains('show') && !$('#bookSheet').classList.contains('show') && !$('#catSheet').classList.contains('show')) {
+    $('#mask').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+function mergeImportedState(cur, imp) {
+  const out = JSON.parse(JSON.stringify(stripTrashState(cur)));
+  imp.books.forEach(b => { if (!out.books.some(x => x.id === b.id)) out.books.push(JSON.parse(JSON.stringify(b))); });
+  ['expense', 'income'].forEach(tp => {
+    if (!Array.isArray(out.categories[tp])) out.categories[tp] = [];
+    (imp.categories[tp] || []).forEach(p => {
+      let ep = out.categories[tp].find(x => x.id === p.id);
+      if (!ep) {
+        ep = JSON.parse(JSON.stringify(p));
+        ep.children = ep.children || [];
+        out.categories[tp].push(ep);
+        return;
+      }
+      if (!Array.isArray(ep.children)) ep.children = [];
+      (p.children || []).forEach(c => { if (!ep.children.some(x => x.id === c.id)) ep.children.push(JSON.parse(JSON.stringify(c))); });
+    });
+  });
+  const rid = new Set(out.records.map(r => r.id));
+  imp.records.forEach(r => { if (!rid.has(r.id)) { out.records.push(JSON.parse(JSON.stringify(r))); rid.add(r.id); } });
+  const tid = new Set((out.transfers || []).map(t => t.id));
+  (imp.transfers || []).forEach(t => { if (!tid.has(t.id)) { (out.transfers = out.transfers || []).push(JSON.parse(JSON.stringify(t))); tid.add(t.id); } });
+  out.hiddenNoteHistory = Array.from(new Set([].concat(out.hiddenNoteHistory || [], imp.hiddenNoteHistory || [])));
+  if (!out.books.some(b => b.id === out.currentBookId)) out.currentBookId = out.books[0].id;
+  return out;
+}
+function applyImport(mode) {
+  if (!importCtx) return;
+  const raw = importCtx.raw;
+  closeImportPreview();
+  beginWrite();
+  pushTrash('all', '导入' + (mode === 'merge' ? '合并' : '覆盖') + '前数据', { snapshot: JSON.stringify(stateForStorage()) });
+  let cand = null;
+  try {
+    const imp = migrate(JSON.parse(JSON.stringify(raw)));
+    cand = mode === 'merge' ? mergeImportedState(stateForStorage(), imp) : imp;
+    if (!cand.books.length) throw new Error('备份中没有可用账本');
+    if (!cand.books.some(b => b.id === cand.currentBookId)) cand.currentBookId = cand.books[0].id;
+    cand.trash = state.trash || [];
+    // 先试写，写入成功才替换内存中的 state，异常时保持原数据
+    Store.writeMain(JSON.stringify(stripTrashState(cand)));
+  } catch (e) {
+    if (isQuotaError(e)) handleSaveFailure(e);
+    else showIssue('导入失败', '已保留原有数据：' + (e.message || '写入异常'));
+    render();
+    if (dataSheetOpen) renderDataSheet();
+    return;
+  }
+  state = cand;
+  applyAnimationPreference();
+  reconcileTransferFeeRecords();
+  cleanupTrash();
+  saveState();
+  render();
+  if (dataSheetOpen) renderDataSheet();
+  haptic(10);
+  toast(mode === 'merge' ? '已合并导入' : '已覆盖导入');
+}
 function importData(file) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const s = JSON.parse(reader.result);
-      if (!s || !Array.isArray(s.books) || !Array.isArray(s.records)) throw new Error('文件格式不正确');
-      const transferCount = Array.isArray(s.transfers) ? s.transfers.length : 0;
-      if (!confirm(`将导入 ${s.records.length} 条收支、${transferCount} 笔转账，会覆盖当前所有数据，确定吗？`)) return;
-      state = migrate(s);
-      if (!state.books.some(b => b.id === state.currentBookId)) state.currentBookId = state.books[0].id;
-      reconcileTransferFeeRecords();
-      applyAnimationPreference();
-      saveState();
-      render();
-      if (dataSheetOpen) renderDataSheet();
-      toast('导入成功');
+      let raw;
+      try { raw = JSON.parse(String(reader.result || '').replace(/^\uFEFF/, '')); }
+      catch (e) { throw new Error('不是有效的 JSON 文件'); }
+      validateBackup(raw);
+      const pv = buildImportPreview(raw);
+      importCtx = { raw: raw, preview: pv };
+      openImportPreview(pv);
     } catch (e) {
-      alert('导入失败：' + e.message);
+      showIssue('备份文件损坏', '导入失败：' + (e.message || '无法解析文件'));
     }
   };
+  reader.onerror = () => showIssue('读取失败', '无法读取所选备份文件');
   reader.readAsText(file);
 }
 
 function clearAll() {
   if (!confirm('确定清空全部数据？此操作不可恢复！')) return;
-  if (!confirm('再次确认：所有账本和记录都会被删除')) return;
+  if (!confirm('再次确认：所有账本和记录都会被删除（会先进入回收站，可再恢复）')) return;
+  beginWrite();
+  pushTrash('all', '清空全部数据前备份', { snapshot: JSON.stringify(stateForStorage()) });
+  const keepTrash = state.trash || [];
   state = defaultState();
+  state.trash = keepTrash;
   applyAnimationPreference();
   saveState();
   currentMonth = todayStr().slice(0, 7);
   renderWithEmptyNotice();
   if (dataSheetOpen) renderDataSheet();
-  toast('已清空');
+  toast('已清空，可在回收站恢复');
 }
 
 /* =============== 事件绑定 =============== */
@@ -4015,6 +4687,7 @@ $('#page-me').addEventListener('click', e => {
 /* 数据管理弹层 */
 $('#dataClose').addEventListener('click', closeDataSheet);
 $('#mask').addEventListener('click', () => {
+  if ($('#importSheet').classList.contains('show')) closeImportPreview();
   if ($('#addSheet').classList.contains('show')) closeAddSheet();
   if ($('#dataSheet').classList.contains('show')) closeDataSheet();
   if ($('#bookSheet').classList.contains('show')) closeBookSheet();
@@ -4029,13 +4702,22 @@ $('#dmBody').addEventListener('click', e => {
   if (!btn) return;
   const act = btn.dataset.dact;
   if (act === 'exportbook') { exportData({ bookId: btn.dataset.bid }); }
+  else if (act === 'csvbook') { exportCSV({ bookId: btn.dataset.bid }); }
   else if (act === 'clearbook') { clearBookRecords(btn.dataset.bid); }
   else if (act === 'delbook') { deleteBook(btn.dataset.bid); }
   else if (act === 'exportmonth') { exportData({ bookId: dmBookId, month: dmMonth }); }
+  else if (act === 'csvmonth') { exportCSV({ bookId: dmBookId, month: dmMonth }); }
   else if (act === 'delmonth') { deleteMonthRecords(); }
   else if (act === 'exportall') { exportData(); }
+  else if (act === 'csvall') { exportCSV(); }
   else if (act === 'import') { $('#importFile').click(); }
   else if (act === 'clearall') { clearAll(); }
+  else if (act === 'snapshotnow') { toast(pushSnapshot('手动快照') ? '已生成快照' : '数据未变化，无需重复快照'); if (dataSheetOpen) renderDataSheet(); }
+  else if (act === 'restoresnap') { restoreSnapshot(btn.dataset.sid); }
+  else if (act === 'delsnap') { deleteSnapshot(btn.dataset.sid); }
+  else if (act === 'restoretrash') { restoreTrash(btn.dataset.tid); }
+  else if (act === 'purgetrash') { purgeTrash(btn.dataset.tid); }
+  else if (act === 'cleartrash') { clearTrash(); }
 });
 
 $('#dmBody').addEventListener('change', e => {
@@ -4052,6 +4734,22 @@ $('#dmBody').addEventListener('change', e => {
     dmMonth = e.target.value;
     renderDataSheet();
   }
+  if (e.target.id === 'trashDaysSel') {
+    state.trashDays = Math.min(30, Math.max(7, Number(e.target.value) || 7));
+    cleanupTrash();
+    saveState();
+    renderDataSheet();
+    toast('回收站保留 ' + state.trashDays + ' 天');
+  }
+});
+
+$('#importSheet').addEventListener('click', e => {
+  const btn = e.target.closest('[data-iact]');
+  if (!btn) return;
+  const act = btn.dataset.iact;
+  if (act === 'cancel') closeImportPreview();
+  else if (act === 'merge') applyImport('merge');
+  else if (act === 'over') applyImport('overwrite');
 });
 
 $('#importFile').addEventListener('change', e => {
@@ -4172,11 +4870,19 @@ $('#delRecordBtn').addEventListener('click', () => {
   if (!draft || !draft.editId) return;
   if (draft.editKind === 'transfer') {
     const t = state.transfers.find(x => x.id === draft.editId);
-    const msg = t ? `删除这笔转账？\n${getBook(t.fromBookId).name} → ${getBook(t.toBookId).name}  ¥${fmt(t.amount)}` : '确定删除这笔转账？';
+    const msg = (t ? `删除这笔转账？\n${getBook(t.fromBookId).name} → ${getBook(t.toBookId).name}  ¥${fmt(t.amount)}` : '确定删除这笔转账？') + '\n删除内容会进入回收站。';
     if (!confirm(msg)) return;
+    beginWrite();
+    if (t) pushTrash('transfer', `转账 ¥${fmt(t.amount)}`, { transfer: JSON.parse(JSON.stringify(t)) });
     state.transfers = state.transfers.filter(x => x.id !== draft.editId);
   } else {
-    if (!confirm('确定删除这条记录？')) return;
+    if (!confirm('确定删除这条记录？\n删除内容会进入回收站。')) return;
+    const old = state.records.find(x => x.id === draft.editId);
+    beginWrite();
+    if (old) {
+      const info = findCatInfo(old.type, old.catId);
+      pushTrash('record', `${info.cat.name} ${old.type === 'expense' ? '-' : '+'}¥${fmt(old.amount)}`, { record: JSON.parse(JSON.stringify(old)) });
+    }
     state.records = state.records.filter(x => x.id !== draft.editId);
   }
   haptic(12);
@@ -4370,8 +5076,9 @@ $('#trFee').addEventListener('input', e => {
   }
   function applyDrag() {
     if (!pageEl) return;
-    const y = dir > 0 ? pull : -pull;
-    pageEl.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    // 位移量化到 0.5px，减少亚像素变化带来的重复栅格化
+    const y = Math.round((dir > 0 ? pull : -pull) * 2) / 2;
+    pageEl.style.transform = `translate3d(0, ${y}px, 0)`;
     // 提示的透明度/位移按 2% 量化，避免每帧无意义的重绘
     const p = Math.round(Math.min(1, pull / MAX_PULL) * 50) / 50;
     if (p === lastProgress) return;
@@ -4469,15 +5176,26 @@ $('#trFee').addEventListener('input', e => {
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     applyDrag();
     const snapDuration = animationsOn()
-      ? Math.round(Math.max(180, Math.min(340, 340 - Math.abs(releaseVelocity) * 160)))
+      ? Math.round(Math.max(150, Math.min(250, 250 - Math.abs(releaseVelocity) * 120)))
       : 0;
     const el = pageEl;
     if (animationsOn()) {
       el.classList.add('overscroll-snap');
-      // 强制一次样式刷新，让过渡从当前拖拽位置开始
-      void el.offsetHeight;
-      el.style.transition = `transform ${snapDuration}ms cubic-bezier(.2, .8, .2, 1)`;
+      // 用 WAAPI 从当前位移回弹，不强制同步回流；页面层已常驻合成层
+      const cur = el.style.transform || 'translate3d(0, 0, 0)';
+      if (el._snapAnim) { try { el._snapAnim.cancel(); } catch (e) {} }
+      el.style.transition = '';
+      const anim = el.animate([
+        { transform: cur },
+        { transform: 'translate3d(0, 0, 0)' }
+      ], { duration: snapDuration, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       el.style.transform = 'translate3d(0, 0, 0)';
+      el._snapAnim = anim;
+      activeAnimations.add(anim);
+      anim.finished.then(() => {
+        activeAnimations.delete(anim);
+        if (el._snapAnim === anim) el._snapAnim = null;
+      }, () => { activeAnimations.delete(anim); });
     } else {
       el.style.transform = '';
     }
@@ -4487,6 +5205,7 @@ $('#trFee').addEventListener('input', e => {
     hideHints();
     clearTimeout(snapTimer);
     snapTimer = setTimeout(() => {
+      if (el._snapAnim) { try { el._snapAnim.cancel(); } catch (e) {} el._snapAnim = null; }
       if (pageEl === el) {
         el.classList.remove('overscroll-snap');
         el.classList.remove('overscroll-pull');
@@ -4517,6 +5236,14 @@ $('#trFee').addEventListener('input', e => {
   let axis = 0;
   let rafId = 0;
 
+  // 跟手位移超过屏宽 28% 后明显减速，避免整页拖出长距离产生拖影
+  function softenSwipe(val) {
+    const width = window.innerWidth || 360;
+    const limit = Math.max(48, width * 0.28);
+    const abs = Math.abs(val);
+    if (abs <= limit) return val;
+    return Math.sign(val) * (limit + (abs - limit) * 0.22);
+  }
   function edgeResistance(val) {
     const atStart = tab === 'home' && val > 0;
     const atEnd = tab === 'me' && val < 0;
@@ -4541,13 +5268,13 @@ $('#trFee').addEventListener('input', e => {
       if (animationsOn()) {
         el.classList.add('overscroll-snap');
         void el.offsetHeight;
-        el.style.transition = 'transform 170ms cubic-bezier(.2, .8, .2, 1)';
+        el.style.transition = 'transform 120ms cubic-bezier(.2, .8, .2, 1)';
         el.style.transform = 'translate3d(0, 0, 0)';
         setTimeout(() => {
           el.classList.remove('overscroll-snap', 'swipe-dragging');
           el.style.transform = '';
           el.style.transition = '';
-        }, 210);
+        }, 160);
       } else {
         el.classList.remove('swipe-dragging');
         el.style.transform = '';
@@ -4599,7 +5326,7 @@ $('#trFee').addEventListener('input', e => {
       }
     }
     if (axis !== 1) return;
-    dx = edgeResistance(mx);
+    dx = edgeResistance(softenSwipe(mx));
     scheduleDrag();
   });
   function endSwipe(e) {
@@ -4770,8 +5497,19 @@ fab.addEventListener('pointercancel', () => {
 state = loadState();
 reconcileTransferFeeRecords();
 applyAnimationPreference();
+try { lastDailySnapDay = localStorage.getItem(STORE_KEY + '_snapday') || ''; } catch (e) { lastDailySnapDay = ''; }
 saveState();
 setTab('home');
+Store.loadExtras().then(extras => {
+  snapshots = extras.snapshots || [];
+  state.trash = extras.trash || [];
+  extrasReady = true;
+  snapshotsReady = true;
+  cleanupTrash();
+  pushSnapshot('启动');
+  if (dataSheetOpen) renderDataSheet();
+}).catch(() => { extrasReady = true; snapshotsReady = true; pushSnapshot('启动'); });
+
 </script>
 
 
