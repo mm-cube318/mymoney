@@ -247,7 +247,6 @@ body.os-dragging .overscroll-hint{transition:none !important;}
 .cat-fold .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .sub-cnt{font-size:11px;color:var(--sub);background:#F5F5F5;padding:1px 6px;border-radius:8px;flex:none;}
 .subcat-row{display:flex;align-items:center;gap:8px;padding:8px 2px 8px 28px;font-size:13px;color:#555;border-top:1px dashed #EAEAEA;}
-.subcat-row .subcat-nm{flex:1;min-width:0;}
 .add-sub-row{display:flex;gap:6px;padding:8px 2px 10px 28px;align-items:center;flex-wrap:wrap;}
 .add-sub-row input{background:#F5F5F5;border:none;border-radius:10px;padding:8px 10px;outline:none;min-width:0;}
 .add-sub-row .ic{width:52px;text-align:center;flex:none;}
@@ -293,8 +292,6 @@ body.os-dragging .overscroll-hint{transition:none !important;}
   transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
   will-change: transform;
 }
-.fab.is-press .plus { transform: rotate(45deg) scale(0.88); }
-.fab.fab-open .plus { transform: rotate(135deg); }
 .fab.active-drag {
   transform: scale(1.06) !important;
   box-shadow: 0 10px 28px rgba(150, 230, 161, 0.78);
@@ -313,7 +310,6 @@ body.os-dragging .overscroll-hint{transition:none !important;}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--sub);transition:color .2s;}
 .tab .ti{font-size:20px;line-height:1;transition:transform .2s;}
 .tab.active{color:var(--text);font-weight:600;}
-.tab.active .ti { transform: translateY(-2px); }
 
 /* ---------- 弹层通用 ---------- */
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;}
@@ -373,8 +369,6 @@ body.os-dragging .overscroll-hint{transition:none !important;}
 .extra input[type=date]::-webkit-date-and-time-value{min-height:1em;white-space:nowrap;text-align:left;}
 .note-wrap{width:100%;flex:none;position:relative;min-width:0;}
 .note-wrap .note-inp{width:100%;}
-.note-history{display:flex;align-items:center;gap:6px;width:100%;flex:none;overflow-x:auto;overflow-y:hidden;background:transparent;scrollbar-width:none;}
-.note-history::-webkit-scrollbar{display:none;}
 .note-history-title{flex:none;font-size:11px;color:var(--sub);padding-right:2px;}
 .note-history-item{flex:none;max-width:150px;padding:6px 10px;font-size:12px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#F5F5F5;color:#555;border:1px solid #ECECEC;user-select:none;-webkit-touch-callout:none;touch-action:pan-x;}
 .note-history-item:active{background:#F5F5F5;color:var(--text);}
@@ -398,14 +392,12 @@ body.os-dragging .overscroll-hint{transition:none !important;}
 .toggle{width:40px;height:24px;border-radius:12px;background:#EAEAEA;position:relative;transition:background .3s;flex:none;}
 .toggle[data-on="1"]{background:var(--primary);}
 .toggle i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;display:block;box-shadow:0 2px 4px rgba(0,0,0,.1);}
-.toggle[data-on="1"] i { left: 18px; }
 
 .edit-actions{padding:0 12px 8px;flex:none;}
 .del-record-btn{width:100%;padding:10px;border-radius:10px;background:rgba(255, 8, 68, 0.05);color:var(--expense);font-size:13px;font-weight:500;}
 
 .keypad-wrap{flex:none;min-height:0;max-height:200px;overflow:hidden;opacity:1;}
 /* 系统键盘弹出时让自定义数字键盘立即让位，避免与系统动画争抢时间 */
-html.kb-open #addSheet .keypad-wrap{display:none;max-height:0;opacity:0;pointer-events:none;}
 .keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#EAEAEA;}
 .keypad button{background:#fff;height:44px;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;user-select:none;transition:background .12s, transform .12s;}
 .keypad button:active{background:#F1F1F1; color:var(--text);transform:scale(0.94);}
@@ -517,8 +509,6 @@ html.kb-open #addSheet .keypad-wrap{display:none;max-height:0;opacity:0;pointer-
 #addSheet.show .transfer-area {
   animation: sheetContentIn 120ms var(--ease-out) 35ms backwards;
 }
-/* 记账类型切换时由 JS 用 WAAPI 做高度过渡，期间裁切溢出内容 */
-#addSheet.height-anim { overflow: hidden; }
 /* 分类折叠时子分类列表裁切 */
 .subcat-rows.folding { overflow: hidden; will-change: height, opacity; }
 
@@ -534,28 +524,6 @@ html.kb-open #addSheet .keypad-wrap {
   opacity: 0;
   pointer-events: none;
   transition: none !important;
-}
-
-/* 备注建议区：稳定高度容器，只做透明度/轻微位移 */
-.note-history {
-  max-height: none !important;
-  height: 40px;
-  padding: 2px 12px 3px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-3px);
-  transition: opacity .14s var(--ease-out), transform .14s var(--ease-out), visibility 0s linear .14s;
-}
-.note-history.open {
-  max-height: none !important;
-  height: 40px;
-  padding: 2px 12px 3px;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0);
-  transition: opacity .14s var(--ease-out), transform .14s var(--ease-out), visibility 0s;
 }
 .note-history-item {
   transition: opacity .14s var(--ease-out), transform .14s var(--ease-out), background-color .14s ease;
@@ -642,9 +610,6 @@ html.kb-open #addSheet .keypad-wrap {
 .fab.active-drag.is-press { transform: none; }
 .fab.active-drag .plus,
 .fab.active-drag.is-press .plus { transform: none; }
-.fab.active-drag {
-  box-shadow: 0 10px 28px rgba(150, 230, 161, 0.78);
-}
 .fold-arrow { transition: transform .19s var(--ease-out); }
 .fab.snap-anim { transition: transform .2s var(--ease-out), box-shadow .16s ease; }
 
@@ -803,9 +768,8 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
 .cal-cell{min-height:46px;border-radius:9px;background:#FAFAFA;padding:3px 1px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;font-size:11px;color:var(--text);}
 .cal-cell.empty-cell{background:transparent;pointer-events:none;}
 .cal-cell .cd{font-size:11px;line-height:1.2;color:#555;}
-.cal-cell .ce{font-size:9px;color:var(--expense);line-height:1.1;}
-.cal-cell .ci{font-size:9px;color:var(--income);line-height:1.1;}
-.cal-cell.has-inc{background:#EEF9F3;}
+.cal-cell .ce{font-size:9px;color:#E0362F !important;line-height:1.1;}
+.cal-cell .ci{font-size:9px;color:#17915F !important;line-height:1.1;}
 .cal-cell.on{outline:2px solid var(--primary-dark);outline-offset:-2px;}
 .cal-cell.today .cd{font-weight:700;color:var(--text);}
 .cal-tip{font-size:11.5px;color:var(--sub);text-align:center;padding:4px 0 14px;}
@@ -933,8 +897,6 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
 .sg-amt{flex:none;color:var(--sub);}
 .cur-row{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid #F4F4F4;flex:none;}
 .cur-row select{flex:none;background:#F5F5F5;border:none;border-radius:9px;padding:6px 8px;font-size:12px;color:var(--text);outline:none;}
-.cur-row label{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--sub);flex:none;}
-.cur-row input{width:74px;background:#F5F5F5;border:none;border-radius:9px;padding:6px 8px;font-size:12px;color:var(--text);outline:none;text-align:right;}
 .cur-fx{margin-left:auto;font-size:11.5px;color:var(--sub);white-space:nowrap;}
 .opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:12.5px;color:#555;}
 .opt-btns{display:flex;gap:4px;background:#F5F5F5;border-radius:10px;padding:2px;}
@@ -1056,8 +1018,6 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
 .note-history .note-search{flex:1;min-width:80px;}
 .note-history .note-history-item{padding:5px 10px;}
 /* 日历配色：支出红、收入绿、两者都有时上红下绿；文字颜色用显式色值，避免个别 WebView 变量继承异常 */
-.cal-cell .ce{color:#E0362F !important;}
-.cal-cell .ci{color:#17915F !important;}
 .cal-cell.has-exp{background:#FFF1F0;}
 .cal-cell.has-inc{background:#EEF9F3;}
 .cal-legend{display:flex;gap:12px;align-items:center;padding:0 4px 8px;font-size:10.5px;color:var(--sub);flex-wrap:wrap;}
@@ -1631,7 +1591,6 @@ function darkenColor(hex, amt) {
 const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 const MOTION = { press: 90, state: 140, enter: 220, refresh: 140, sheetIn: 280, sheetOut: 210, mask: 190, close: 220, highlight: 1200 };
 const activeAnimations = new Set();
-const numberAnimEls = new Set();
 function animationsOn() {
   return !(state && state.animationsEnabled === false) && !(reducedMotionQuery && reducedMotionQuery.matches);
 }
@@ -1641,16 +1600,7 @@ function applyAnimationPreference() {
 function stopAllAnimations() {
   activeAnimations.forEach(a => { try { a.cancel(); } catch (e) {} });
   activeAnimations.clear();
-  numberAnimEls.forEach(el => {
-    if (el._numRaf) cancelAnimationFrame(el._numRaf);
-    el._numRaf = 0;
-    if (el.dataset && el.dataset.val !== undefined) el.textContent = fmt(Number(el.dataset.val));
-  });
-  numberAnimEls.clear();
-  // 立即完成自定义转场：弹层高度、旧页退场、分类折叠
-  if (addSheetHAnim) { try { addSheetHAnim.cancel(); } catch (e) {} addSheetHAnim = null; }
-  const ash = document.getElementById('addSheet');
-  if (ash) { ash.classList.remove('height-anim'); ash.style.height = ''; }
+  // 立即完成自定义转场：旧页退场、分类折叠
   finishAllPageLeaves();
   $$('.subcat-rows.folding').forEach(rows => {
     const block = rows.closest('.cat-block');
@@ -1693,13 +1643,6 @@ function playAnimation(el, keyframes, options) {
   return anim;
 }
 /* 数据刷新只让变化容器做一次轻微淡入，不重播列表条目 */
-function playContentRefresh(el) {
-  if (!el) return;
-  playAnimation(el, [
-    { opacity: .55, transform: 'translateY(3px)' },
-    { opacity: 1, transform: 'translateY(0)' }
-  ], { duration: MOTION.refresh, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
-}
 /* 纯淡入：视图切换、统计图表刷新（150ms） */
 function playFadeIn(el, duration) {
   if (!el || !el.animate || !animationsOn()) return null;
@@ -1763,36 +1706,6 @@ function highlightEntry(selector) {
   if (animationsOn()) setTimeout(() => el.classList.remove('entry-flash'), MOTION.highlight + 60);
 }
 
-/* 数字切换使用轻量缓动，快速操作可打断 */
-function animateNumber(el, from, to, duration) {
-  if (!el) return;
-  if (el._numRaf) { cancelAnimationFrame(el._numRaf); el._numRaf = 0; }
-  const diff = to - from;
-  if (!animationsOn() || Math.abs(diff) < 0.005) {
-    el.textContent = fmt(to);
-    numberAnimEls.delete(el);
-    return;
-  }
-  numberAnimEls.add(el);
-  const dur = duration || 200;
-  const start = performance.now();
-  const tick = now => {
-    const p = Math.min(1, (now - start) / dur);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = fmt(from + diff * eased);
-    if (p < 1) el._numRaf = requestAnimationFrame(tick);
-    else { el._numRaf = 0; el.textContent = fmt(to); numberAnimEls.delete(el); }
-  };
-  el._numRaf = requestAnimationFrame(tick);
-}
-function updateHomeSum(el, to) {
-  if (!el) return;
-  const shown = Number(String(el.textContent || '').replace(/,/g, ''));
-  const stored = Number(el.dataset.val);
-  const from = Number.isFinite(shown) ? shown : (Number.isFinite(stored) ? stored : 0);
-  el.dataset.val = String(to);
-  animateNumber(el, from, to);
-}
 
 function calcExpr(expr) {
   if (!expr) return 0;
@@ -2543,8 +2456,6 @@ function bookRecords(bookId) { return state.records.filter(r => r.bookId === boo
 
 /* =============== 账本类型、转账与余额 =============== */
 function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
-function bookKind(b) { return b && b.kind === 'savings' ? 'savings' : 'daily'; }
-function bookKindLabel(b) { return bookKind(b) === 'savings' ? '储蓄' : '常规'; }
 function bookKindBadge(b) {
   return `<span class="book-kind-badge ${bookKind(b)}">${bookKindLabel(b)}</span>`;
 }
@@ -2730,17 +2641,6 @@ function homeMonthEntries() {
   return bookEntries(state.currentBookId, showAllBookRecords ? null : currentMonth);
 }
 
-function homeSums() {
-  const sumRecs = homeMonthEntries()
-    .filter(e => e.kind === 'record' && !e.record.exclude)
-    .map(e => e.record);
-  const exp = sumOf(sumRecs.filter(r => r.type === 'expense'));
-  const inc = sumOf(sumRecs.filter(r => r.type === 'income'));
-  // 结余 = 收入 − 支出 + 转入本金 − 转出本金（转账手续费已作为支出记录计入 exp）
-  const tt = bookTransferNet(state.currentBookId, showAllBookRecords ? null : currentMonth);
-  return { exp, inc, tin: tt.inc, tout: tt.out, net: round2(inc - exp + tt.inc - tt.out) };
-}
-
 function formatEntryTime(e) {
   const date = e.date || todayStr();
   let hh = '00', mm = '00';
@@ -2759,28 +2659,6 @@ function homeEmptyHtml() {
     <div class="empty-ic">${getSvg('book')}</div>
     <div>${period}还没有记录</div>
     <div class="empty-sub">点击右下角「＋」记一笔，或用「转入 / 转出」在账本间转移</div>
-  </div>`;
-}
-
-function recordListHtml(r, opts) {
-  opts = opts || {};
-  const info = findCatInfo(r.type, r.catId);
-  let displayName = opts.name || info.cat.name;
-  if (!opts.name && info.parent) displayName = `${info.parent.name} - ${info.cat.name}`;
-  let amtCls = 'exp';
-  if (r.exclude) amtCls = 'gray';
-  else if (r.type === 'income') amtCls = 'inc';
-  const time = opts.showTime ? `<div class="rec-time">${esc(formatEntryTime({ date: r.date, ts: r.ts }))}</div>` : '';
-  const tagBadges = (Array.isArray(r.tags) ? r.tags : []).map(t => `<span class="badge tag-badge">#${esc(t)}</span>`).join('');
-  const reimbBadge = r.reimburse === 'pending' ? '<span class="badge reimb-badge pending">待报销</span>' : (r.reimburse === 'done' ? '<span class="badge reimb-badge done">已报销</span>' : '');
-  return `<div class="rec-item" data-rid="${r.id}">
-    <div class="icon-box" style="color:${r.exclude ? 'var(--sub)' : (r.type === 'expense' ? 'var(--expense)' : 'var(--income)')}">${getSvg(info.cat.icon)}</div>
-    <div class="rec-main">
-      <div class="rec-name">${esc(displayName)}${r.feeRecord ? '<span class="transfer-tag">转账</span>' : ''}${r.exclude ? '<span class="exclude-tag">不计</span>' : ''}${reimbBadge}${tagBadges}</div>
-      ${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ''}
-      ${time}
-    </div>
-    <div class="rec-amt ${amtCls}">${r.type === 'expense' ? '-' : '+'}¥${fmt(r.amount)}</div>
   </div>`;
 }
 
@@ -2872,74 +2750,6 @@ function homeListHtml() {
     return cal + timeListHtmlFromEntries(calendarDayEntries());
   }
   return homeViewMode === 'category' ? homeCategoryListHtml() : homeTimeListHtml();
-}
-
-function homePlanHtml(book) {
-  if (bookKind(book) === 'savings') {
-    const bal = bookBalance(book.id);
-    const goal = Math.max(0, Number(book.savingGoal) || 0);
-    const goalName = book.goalName || '储蓄目标';
-    if (!goal) {
-      const savedName = book.goalName && book.goalName !== '储蓄目标' ? book.goalName : '';
-      return `<div class="plan-box savings">
-        <div class="plan-top"><span class="plan-title">储蓄目标</span><button class="plan-link" data-open-book="1">去设置</button></div>
-        <div class="plan-sub"><span>当前余额 ¥${fmt(bal)}</span><span>目标金额未设置</span></div>
-        <div class="plan-note">${savedName ? `目标名称：${esc(savedName)}` : '还没有填写目标名称'}</div>
-      </div>`;
-    }
-    const pct = Math.max(0, Math.min(100, bal / goal * 100));
-    const reached = bal >= goal;
-    return `<div class="plan-box savings">
-      <div class="plan-top">
-        <span class="plan-title">${esc(goalName)}</span>
-        <span class="plan-top-right"><span class="plan-value">${reached ? '已达成' : pct.toFixed(0) + '%'}</span><button class="plan-link" data-open-book="1">修改</button></span>
-      </div>
-      <div class="plan-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <div class="plan-sub"><span>当前余额 ¥${fmt(Math.max(0, bal))}</span><span>目标 ¥${fmt(goal)}</span></div>
-    </div>`;
-  }
-  const budget = Math.max(0, Number(book.budget) || 0);
-  const catBudgetTotal = totalParentBudget(book.id);
-  const effective = budget > 0 ? budget : catBudgetTotal;
-  if (!effective) {
-    return `<div class="plan-box">
-      <div class="plan-top"><span class="plan-title">月度预算</span><span class="plan-top-right"><button class="plan-link" data-open-budget="1">预算设置</button></span></div>
-      <div class="plan-sub"><span>设置总预算或分类预算后掌握消费节奏</span><span>未设置</span></div>
-    </div>`;
-  }
-  const carryIn = budgetCarryIn(book.id, currentMonth);
-  const spent = monthlyBudgetSpent(book.id, currentMonth);
-  const remain = round2(carryIn + effective - spent);
-  const pct = Math.max(0, Math.min(100, spent / effective * 100));
-  const over = remain < 0;
-  const left = Math.abs(remain);
-  const rate = effective > 0 ? (spent / effective * 100).toFixed(0) : '0';
-  return `<div class="plan-box ${over ? 'over' : ''}">
-    <div class="plan-top">
-      <span class="plan-title">月度预算</span>
-      <span class="plan-top-right"><span class="plan-value">${over ? `超支 ¥${fmt(left)}` : `剩余 ¥${fmt(left)}`}</span><button class="plan-link" data-open-budget="1">预算设置</button></span>
-    </div>
-    <div class="plan-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-    <div class="plan-sub"><span>已用 ¥${fmt(spent)} · 执行率 ${rate}%</span><span>预算 ¥${fmt(effective)}${carryIn ? ' · 结转 ' + (carryIn >= 0 ? '+' : '-') + '¥' + fmt(Math.abs(carryIn)) : ''}</span></div>
-  </div>`;
-}
-
-function homeSumRowHtml(book) {
-  if (bookKind(book) === 'savings') {
-    const net = bookNet(book.id);
-    const tt = bookTransferTotals(book.id);
-    return `<div class="sum-row">
-      <div><div class="sum-label">总结余</div><div class="sum-val" id="homeSumSavingsNet" data-val="${net}">${fmt(net)}</div></div>
-      <div><div class="sum-label">累计转入</div><div class="sum-val" id="homeSumIn" data-val="${tt.inc}">${fmt(tt.inc)}</div></div>
-      <div><div class="sum-label">累计转出</div><div class="sum-val" id="homeSumOut" data-val="${tt.out}">${fmt(tt.out)}</div></div>
-    </div>`;
-  }
-  const { exp, inc, net } = homeSums();
-  return `<div class="sum-row">
-    <div><div class="sum-label">支出</div><div class="sum-val" id="homeSumExp" data-val="${exp}">${fmt(exp)}</div></div>
-    <div><div class="sum-label">收入</div><div class="sum-val" id="homeSumInc" data-val="${inc}">${fmt(inc)}</div></div>
-    <div><div class="sum-label" title="收入 − 支出 + 转入 − 转出">结余</div><div class="sum-val" id="homeSumNet" data-val="${net}">${fmt(net)}</div></div>
-  </div>`;
 }
 
 function bookDropHtml() {
@@ -3502,43 +3312,6 @@ function updateStatsView(mode) {
 }
 
 /* =============== 渲染：我的页 =============== */
-function renderCatManager(type) {
-  const cats = state.categories[type] || [];
-  if (!cats.length) return '<div class="empty-small">还没有分类</div>';
-  return cats.map(p => {
-    const subs = p.children || [];
-    const isOpen = expandedCats.has(p.id);
-    const adding = subAddParentId === p.id;
-    const subRows = subs.length ? subs.map(c => `
-      <div class="subcat-row">
-        <span class="cat-ic-sm" style="color:#555">${getSvg(c.icon)}</span>
-        <span class="subcat-nm">${esc(c.name)}</span>
-        <button class="mini-btn" data-act="editsub" data-pid="${p.id}" data-cid="${c.id}">编辑</button>
-        <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
-      </div>`).join('') : '';
-    return `<div class="cat-block ${isOpen ? 'open' : ''}" id="catblock-${p.id}">
-      <div class="cat-row">
-        <button class="cat-fold" data-act="togglecat" data-pid="${p.id}">
-          <span class="fold-arrow" style="transform:rotate(${isOpen?'90deg':'0deg'})">▶</span>
-          <span class="cat-ic-sm" style="color:#111">${getSvg(p.icon)}</span>
-          <span class="nm">${esc(p.name)}</span>
-          ${subs.length ? `<span class="sub-cnt">${subs.length}</span>` : ''}
-        </button>
-        <button class="mini-btn" data-act="editcat" data-pid="${p.id}">编辑</button>
-        <button class="mini-btn" data-act="addsub" data-pid="${p.id}">＋子类</button>
-        <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
-      </div>
-      <div class="subcat-rows" ${isOpen ? '' : 'hidden'}>${subRows}</div>
-      ${adding ? `
-        <div class="add-sub-row">
-          <button class="ic icon-inp" id="subIconInput" data-icon="" style="background:#fff;border:1px solid #EAEAEA;display:flex;justify-content:center;align-items:center;color:#111;">${getSvg('other')}</button>
-          <input id="subNameInput" placeholder="子分类名称" maxlength="6">
-          <button class="mini-btn primary" data-act="savesub" data-pid="${p.id}">确定</button>
-          <button class="mini-btn" data-act="cancelsub">取消</button>
-        </div>` : ''}
-    </div>`;
-  }).join('');
-}
 
 function renderMe() {
   const booksHtml = state.books.map(b => {
@@ -3634,47 +3407,6 @@ function renderMe() {
 
 /* =============== 局部渲染优化 =============== */
 // 局部更新单个父分类区块
-function refreshCatBlock(pid) {
-  const el = document.getElementById(`catblock-${pid}`);
-  if (!el) return;
-  const p = (state.categories[catTab] || []).find(c => c.id === pid);
-  if (!p) return;
-  
-  const subs = p.children || [];
-  const isOpen = expandedCats.has(p.id);
-  const adding = subAddParentId === p.id;
-  
-  const subRows = subs.length ? subs.map(c => `
-    <div class="subcat-row">
-      <span class="cat-ic-sm" style="color:#555">${getSvg(c.icon)}</span>
-      <span class="subcat-nm">${esc(c.name)}</span>
-      <button class="mini-btn" data-act="editsub" data-pid="${p.id}" data-cid="${c.id}">编辑</button>
-      <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
-    </div>`).join('') : '';
-    
-  el.classList.toggle('open', isOpen);
-  el.innerHTML = `
-    <div class="cat-row">
-      <button class="cat-fold" data-act="togglecat" data-pid="${p.id}">
-        <span class="fold-arrow" style="transform:rotate(${isOpen?'90deg':'0deg'})">▶</span>
-        <span class="cat-ic-sm" style="color:#111">${getSvg(p.icon)}</span>
-        <span class="nm">${esc(p.name)}</span>
-        ${subs.length ? `<span class="sub-cnt">${subs.length}</span>` : ''}
-      </button>
-      <button class="mini-btn" data-act="editcat" data-pid="${p.id}">编辑</button>
-      <button class="mini-btn" data-act="addsub" data-pid="${p.id}">＋子类</button>
-      <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
-    </div>
-    <div class="subcat-rows" ${isOpen ? '' : 'hidden'}>${subRows}</div>
-    ${adding ? `
-      <div class="add-sub-row">
-        <button class="ic icon-inp" id="subIconInput" data-icon="" style="background:#fff;border:1px solid #EAEAEA;display:flex;justify-content:center;align-items:center;color:#111;">${getSvg('other')}</button>
-        <input id="subNameInput" placeholder="子分类名称" maxlength="6">
-        <button class="mini-btn primary" data-act="savesub" data-pid="${p.id}">确定</button>
-        <button class="mini-btn" data-act="cancelsub">取消</button>
-      </div>` : ''}
-  `;
-}
 
 /* 父子分类展开 / 收起：只对子分类列表做局部高度动画，内容同步淡入，箭头同步旋转 */
 function applyCatFold(block, open, animate) {
@@ -3907,43 +3639,6 @@ function defaultTransferDirection(direction) {
   return { fromBookId: cur, toBookId: other };
 }
 
-function openAddSheet(type, opts) {
-  const t = type || 'expense';
-  opts = opts || {};
-  if (t === 'transfer') {
-    if (state.books.length < 2) { toast('至少需要两个账本才能转账'); return; }
-    const dir = defaultTransferDirection(opts.direction);
-    draft = {
-      type: 'transfer', expr: '', fromBookId: dir.fromBookId, toBookId: dir.toBookId, fee: 0,
-      date: todayStr(), note: '', exclude: false, editId: null, editKind: null
-    };
-  } else {
-    const first = (state.categories[t] || [])[0];
-    draft = {
-      type: t,
-      expr: '',
-      catId: first ? first.id : null,
-      expandedId: first ? first.id : null,
-      date: todayStr(),
-      note: '',
-      exclude: false,
-      tags: [],
-      reimburse: '',
-      editId: null,
-      editKind: null
-    };
-  }
-  renderAddSheet();
-  $('#fab').classList.add('fab-open');
-  $('#mask').classList.add('show');
-  $('#addSheet').classList.add('show');
-  document.body.style.overflow = 'hidden';
-  requestAnimationFrame(() => {
-    syncSegIndicator(document.querySelector('#addSheet .type-tabs'));
-    if (draft && draft.type !== 'transfer') showNoteHistory();
-  });
-}
-
 function openEditSheet(recordId) {
   const r = state.records.find(x => x.id === recordId);
   if (!r) return;
@@ -3990,7 +3685,6 @@ function openTransferEditSheet(transferId) {
 function closeAddSheet() {
   hideNoteHistory();
   try { if (typeof closeRateModal === 'function') closeRateModal(false); } catch (e) {}
-  cancelAddSheetHeightAnim();
   $('#fab').classList.remove('fab-open');
   $('#addSheet').classList.remove('show');
   $('#mask').classList.remove('show');
@@ -3998,53 +3692,6 @@ function closeAddSheet() {
   draft = null;
 }
 
-/* 记账类型切换：中间内容区淡入 160ms，弹层高度 170ms 从旧高度过渡到新高度；
-   标题、金额栏、键盘不参与内容动画；系统键盘打开期间直接切换 */
-let addSheetHAnim = null;
-function captureAddSheetHeight() {
-  const sheet = $('#addSheet');
-  return sheet ? sheet.getBoundingClientRect().height : 0;
-}
-function cancelAddSheetHeightAnim() {
-  if (addSheetHAnim) { try { addSheetHAnim.cancel(); } catch (e) {} addSheetHAnim = null; }
-  const sheet = $('#addSheet');
-  if (sheet) { sheet.classList.remove('height-anim'); sheet.style.height = ''; }
-}
-function animateAddSheetHeight(oldH) {
-  // v0.3.3: 高度动画会触发布局抖动导致切换卡顿，已停用
-  return;
-  const sheet = $('#addSheet');
-  if (!sheet) return;
-  cancelAddSheetHeightAnim();
-  const newH = sheet.getBoundingClientRect().height;
-  if (!animationsOn() || document.documentElement.classList.contains('kb-open') || !(oldH > 0) || Math.abs(newH - oldH) < 0.5) return;
-  sheet.classList.add('height-anim');
-  sheet.style.height = oldH + 'px';
-  void sheet.offsetHeight;
-  const anim = sheet.animate([
-    { height: oldH + 'px' },
-    { height: newH + 'px' }
-  ], { duration: 170, easing: 'cubic-bezier(.2, .8, .2, 1)' });
-  addSheetHAnim = anim;
-  const finish = () => {
-    if (addSheetHAnim !== anim) return;
-    addSheetHAnim = null;
-    sheet.classList.remove('height-anim');
-    sheet.style.height = '';
-  };
-  anim.finished.then(finish, () => {});
-}
-function playAddMiddleFade() {
-  // v0.3.3: 大区域淡入在 WebView 中开销高，已停用
-  return;
-  if (!draft || !animationsOn() || document.documentElement.classList.contains('kb-open')) return;
-  const el = draft.type === 'transfer' ? $('#transferArea') : $('#catArea');
-  if (!el || el.hidden) return;
-  playAnimation(el, [
-    { opacity: 0, transform: 'translateY(4px)' },
-    { opacity: 1, transform: 'translateY(0)' }
-  ], { duration: 160, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
-}
 
 function updateTransferFeeUI() {
   if (!draft || draft.type !== 'transfer') return;
@@ -4066,40 +3713,6 @@ function updateTransferFeeUI() {
     preview.textContent = `转出 ¥${fmt(gross)} − 手续费 ¥${fmt(fee)} = 实际到账 ¥${fmt(net)}`;
     preview.style.color = '';
   }
-}
-
-function renderTransferArea() {
-  if (!draft || draft.type !== 'transfer') return;
-  if (!state.books.some(b => b.id === draft.fromBookId)) draft.fromBookId = state.currentBookId;
-  if (!state.books.some(b => b.id === draft.toBookId)) draft.toBookId = nextTransferBookId(draft.fromBookId);
-  if (draft.fromBookId === draft.toBookId) draft.toBookId = nextTransferBookId(draft.fromBookId);
-  const options = state.books.map(b =>
-    `<option value="${b.id}">${esc(b.name)} · ${bookKindLabel(b)}</option>`).join('');
-  const fromSel = $('#trFrom');
-  const toSel = $('#trTo');
-  fromSel.innerHTML = options;
-  toSel.innerHTML = options;
-  fromSel.value = draft.fromBookId;
-  toSel.value = draft.toBookId;
-  fromSel.onchange = () => {
-    draft.fromBookId = fromSel.value;
-    if (draft.toBookId === draft.fromBookId) {
-      draft.toBookId = nextTransferBookId(draft.fromBookId);
-      toSel.value = draft.toBookId;
-    }
-    updateTransferFeeUI();
-  };
-  toSel.onchange = () => {
-    draft.toBookId = toSel.value;
-    if (draft.fromBookId === draft.toBookId) {
-      draft.fromBookId = nextTransferBookId(draft.toBookId);
-      fromSel.value = draft.fromBookId;
-    }
-    updateTransferFeeUI();
-  };
-  $('#trMid').innerHTML = getSvg('transfer');
-  $('#trFee').value = Number(draft.fee) > 0 ? draft.fee : '';
-  updateTransferFeeUI();
 }
 
 function renderAddSheet() {
@@ -4144,31 +3757,6 @@ function renderAddSheet() {
 function currentParentId() {
   const info = findCatInfo(draft.type, draft.catId);
   return info.parent ? info.parent.id : info.cat.id;
-}
-
-function renderCatGrid() {
-  const parents = state.categories[draft.type] || [];
-  const curParentId = currentParentId();
-  $('#catGrid').innerHTML = parents.map((p, i) => `
-    <button class="cat-item ${p.id === curParentId ? 'active' : ''}" data-pcat="${p.id}">
-      <span class="cat-ic" style="color:${draft.type === 'expense' ? 'var(--text)' : 'var(--income)'}">${getSvg(p.icon)}</span>
-      <span class="cat-nm">${esc(p.name)}</span>
-    </button>`).join('');
-}
-
-function renderSubChips() {
-  const parents = state.categories[draft.type] || [];
-  const expanded = parents.find(p => p.id === draft.expandedId);
-  let subHtml = '';
-  if (expanded && expanded.children && expanded.children.length) {
-    subHtml = `<div class="sub-cat-bar">
-      ${expanded.children.map((c, i) => `
-        <button class="sub-chip ${draft.catId === c.id ? 'active' : ''}" data-schip="${c.id}">
-          <span style="color:var(--text)">${getSvg(c.icon)}</span><span>${esc(c.name)}</span>
-        </button>`).join('')}
-    </div>`;
-  }
-  $('#subCatBar').innerHTML = subHtml;
 }
 
 function markActiveCat() {
@@ -4387,128 +3975,14 @@ function saveTransferRecord(amount) {
 }
 
 /* ---------- 详情历史下拉 ---------- */
-function showNoteHistory() {
-  if (!draft || !draft.catId) { hideNoteHistory(); return; }
-  const list = getNoteHistory(draft.type, draft.catId);
-  const box = $('#noteHistory');
-  if (!box) return;
-  if (!list.length) { hideNoteHistory(); return; }
-  const collator = new Intl.Collator('zh-CN-u-co-pinyin', { numeric: true, sensitivity: 'base' });
-  list.sort((a, b) => collator.compare(a, b));
-  box.innerHTML = `<span class="note-history-title">常用 · 长按删除</span>` + list.map((n, i) =>
-    `<button type="button" class="note-history-item" data-note="${esc(n)}">${esc(n)}</button>`).join('');
-  box.classList.add('open');
-}
-
-function hideNoteHistory() {
-  const box = $('#noteHistory');
-  if (box) box.classList.remove('open');
-}
 
 /* =============== 账本弹层 =============== */
-function renderBookKindFields() {
-  if (!bookDraft) return;
-  $$('#bookKindPick .kind-opt').forEach(el => el.classList.toggle('on', el.dataset.kind === bookDraft.kind));
-  $('#bookDailyFields').hidden = bookDraft.kind !== 'daily';
-  $('#bookSavingsFields').hidden = bookDraft.kind !== 'savings';
-}
-
-function setBookKind(kind) {
-  if (!bookDraft || bookDraft.kind === kind) return;
-  bookDraft.kind = kind;
-  if (!bookDraft.id) {
-    if (kind === 'savings' && bookDraft.icon === 'book') bookDraft.icon = 'wallet';
-    if (kind === 'daily' && bookDraft.icon === 'wallet') bookDraft.icon = 'book';
-    $('#bookIconBtn').innerHTML = getSvg(bookDraft.icon);
-  }
-  renderBookKindFields();
-}
-
-function openBookSheet(editId) {
-  if (editId) {
-    const b = state.books.find(x => x.id === editId);
-    if (!b) return;
-    bookDraft = {
-      id: b.id, name: b.name, icon: b.icon, kind: bookKind(b),
-      budget: Math.max(0, Number(b.budget) || 0),
-      savingGoal: Math.max(0, Number(b.savingGoal) || 0),
-      goalName: b.goalName || '',
-      openingBalance: Math.max(0, Number(b.openingBalance) || 0)
-    };
-    $('#bookTitle').textContent = '编辑账本';
-  } else {
-    bookDraft = {
-      id: null, name: '', icon: 'book', kind: 'daily',
-      budget: 0, savingGoal: 0, goalName: '', openingBalance: 0
-    };
-    $('#bookTitle').textContent = '新建账本';
-  }
-  $('#kindIconDaily').innerHTML = getSvg('book');
-  $('#kindIconSavings').innerHTML = getSvg('wallet');
-  $('#bookIconBtn').innerHTML = getSvg(bookDraft.icon);
-  $('#bookNameInput').value = bookDraft.name;
-  $('#bookBudgetInput').value = bookDraft.budget > 0 ? bookDraft.budget : '';
-  $('#bookGoalNameInput').value = bookDraft.goalName;
-  $('#bookGoalInput').value = bookDraft.savingGoal > 0 ? bookDraft.savingGoal : '';
-  $('#bookOpeningInput').value = bookDraft.openingBalance > 0 ? bookDraft.openingBalance : '';
-  renderBookKindFields();
-  $('#mask').classList.add('show');
-  $('#bookSheet').classList.add('show');
-  document.body.style.overflow = 'hidden';
-}
 
 function closeBookSheet() {
   $('#bookSheet').classList.remove('show');
   $('#mask').classList.remove('show');
   document.body.style.overflow = '';
   bookDraft = null;
-}
-
-function saveBook() {
-  if (!bookDraft) return;
-  const name = $('#bookNameInput').value.trim();
-  if (!name) { toast('请输入账本名称'); return; }
-  const kind = bookDraft.kind === 'savings' ? 'savings' : 'daily';
-  const budget = Math.max(0, round2($('#bookBudgetInput').value));
-  const savingGoal = Math.max(0, round2($('#bookGoalInput').value));
-  const goalName = $('#bookGoalNameInput').value.trim().slice(0, 12) || '储蓄目标';
-  const openingBalance = Math.max(0, round2($('#bookOpeningInput').value));
-  if (bookDraft.id) {
-    const b = state.books.find(x => x.id === bookDraft.id);
-    if (b) {
-      b.name = name.slice(0, 12);
-      b.icon = bookDraft.icon;
-      b.kind = kind;
-      if (kind === 'daily') {
-        b.budget = budget;
-      } else {
-        b.savingGoal = savingGoal;
-        b.goalName = goalName;
-        b.openingBalance = openingBalance;
-      }
-    }
-    saveState();
-    closeBookSheet();
-    render();
-    if (dataSheetOpen) renderDataSheet();
-    toast('已保存');
-  } else {
-    const b = { id: uid(), name: name.slice(0, 12), icon: bookDraft.icon, kind };
-    if (kind === 'daily') {
-      b.budget = budget;
-    } else {
-      b.savingGoal = savingGoal;
-      b.goalName = goalName;
-      b.openingBalance = openingBalance;
-    }
-    state.books.push(b);
-    state.currentBookId = b.id;
-    saveState();
-    closeBookSheet();
-    render();
-    if (dataSheetOpen) renderDataSheet();
-    toast('已创建');
-  }
 }
 
 /* =============== 分类编辑弹层 =============== */
@@ -4860,18 +4334,6 @@ function deleteSubCategory(type, pid, cid) {
 }
 
 /* =============== 记录操作 =============== */
-function deleteRecord(id) {
-  const r = state.records.find(x => x.id === id);
-  if (!r) return;
-  const info = findCatInfo(r.type, r.catId);
-  if (!confirm(`删除这条记录？\n${info.cat.name}  ${r.type === 'expense' ? '-' : '+'}${fmt(r.amount)}\n删除内容会进入回收站。`)) return;
-  beginWrite();
-  pushTrash('record', `${info.cat.name} ${r.type === 'expense' ? '-' : '+'}¥${fmt(r.amount)}`, { record: JSON.parse(JSON.stringify(r)) });
-  state.records = state.records.filter(x => x.id !== id);
-  saveState();
-  renderWithEmptyNotice();
-  toast('已删除');
-}
 
 /* =============== 图标选择器 =============== */
 function openIconPicker(target, mode, pool) {
@@ -4924,20 +4386,6 @@ let recurringDraft = null;
 
 function parseTagsInput(v) {
   return String(v || '').split(/[,，;；\s]+/).map(x => x.trim()).filter(Boolean).slice(0, 6);
-}
-function recordReimbLabel(v) { return v === 'pending' ? '待报销' : (v === 'done' ? '已报销' : ''); }
-function sourceLabel(src) {
-  return ({ manual: '手动', recurring: '周期', 'wechat-csv': '微信账单', 'alipay-csv': '支付宝账单', transfer: '转账' })[src] || src || '手动';
-}
-function catOptionsHtml(type, selectedId) {
-  let html = '';
-  (state.categories[type] || []).forEach(p => {
-    html += `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${esc(p.name)}</option>`;
-    (p.children || []).forEach(c => {
-      html += `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>　${esc(p.name)} / ${esc(c.name)}</option>`;
-    });
-  });
-  return html;
 }
 
 /* ---------- 搜索与筛选 ---------- */
@@ -5290,42 +4738,6 @@ function nextOccurrence(dateStr, cycle, customDays) {
   }
   return ymd(d);
 }
-function recurringLabel(it) {
-  if (!it) return '';
-  const cyc = it.cycle === 'custom' ? `每 ${Math.max(1, Number(it.customDays) || 1)} 天` : (RECURRING_CYCLES[it.cycle] || '每月');
-  return cyc + (it.mode === 'auto' ? ' · 自动入账' : ' · 手动确认');
-}
-function processRecurring() {
-  if (recurringBusy || !state) return false;
-  if (!Array.isArray(state.recurring)) { state.recurring = []; return false; }
-  recurringBusy = true;
-  let changed = false;
-  try {
-    const today = todayStr();
-    state.recurring.forEach(it => {
-      if (!it || it.paused || it.mode !== 'auto' || !it.nextDate) return;
-      let guard = 0;
-      while (it.nextDate <= today && guard < 60) {
-        const occDate = it.nextDate;
-        const dup = state.records.some(r => r.recurringId === it.id && r.recurringDate === occDate);
-        if (!dup && Number(it.amount) > 0 && it.catId && state.books.some(b => b.id === it.bookId)) {
-          state.records.push({
-            id: uid(), bookId: it.bookId, type: it.type === 'income' ? 'income' : 'expense',
-            amount: round2(it.amount), catId: it.catId, date: occDate, note: it.note || '',
-            exclude: false, ts: Date.now(), source: 'recurring', tags: [], reimburse: '',
-            recurringId: it.id, recurringDate: occDate
-          });
-          changed = true;
-        }
-        it.nextDate = nextOccurrence(occDate, it.cycle, it.customDays);
-        changed = true;
-        guard++;
-      }
-    });
-    if (changed) saveState({ skipAfter: true });
-  } finally { recurringBusy = false; }
-  return changed;
-}
 function afterStateSave() {
   try { processRecurring(); } catch (e) {}
   try { budgetAfterSave(); } catch (e) {}
@@ -5341,11 +4753,6 @@ function upcomingRecurringList() {
     const days = Math.round((new Date(it.nextDate + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
     return days <= Math.max(0, Number(it.remindDays) || 0);
   });
-}
-function recurringInfoHtml(it) {
-  const info = findCatInfo(it.type, it.catId);
-  const catName = info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name;
-  return `${it.type === 'income' ? '收入' : '支出'} ¥${fmt(it.amount)} · ${esc(catName)}${it.note ? ' · ' + esc(it.note) : ''}`;
 }
 function pendingHtml() {
   const pend = pendingRecurringList();
@@ -5366,34 +4773,6 @@ function pendingHtml() {
     </div>`).join('');
   }
   return `<div class="pending-box">${html}</div>`;
-}
-function handlePendingAction(act, id) {
-  const it = (state.recurring || []).find(x => x.id === id);
-  if (!it) { toast('周期记账不存在'); return; }
-  if (act === 'skip' && it.nextDate > todayStr()) {
-    // 提前跳过即将到期的一期同样只推进下次日期
-  }
-  const occDate = it.nextDate;
-  if (act === 'confirm') {
-    const dup = state.records.some(r => r.recurringId === it.id && r.recurringDate === occDate);
-    if (!dup) {
-      if (!it.amount || !it.catId) { toast('周期记账配置不完整'); return; }
-      state.records.push({
-        id: uid(), bookId: it.bookId, type: it.type, amount: round2(it.amount), catId: it.catId,
-        date: occDate, note: it.note || '', exclude: false, ts: Date.now(), source: 'recurring',
-        tags: [], reimburse: '', recurringId: it.id, recurringDate: occDate
-      });
-    }
-    it.nextDate = nextOccurrence(occDate, it.cycle, it.customDays);
-    saveState();
-    render();
-    toast('已确认入账');
-  } else if (act === 'skip') {
-    it.nextDate = nextOccurrence(occDate, it.cycle, it.customDays);
-    saveState();
-    render();
-    toast('已跳过本期');
-  }
 }
 function toggleRecurringPaused(id) {
   const it = (state.recurring || []).find(x => x.id === id);
@@ -5419,24 +4798,6 @@ function skipRecurring(id) {
   saveState();
   if (tab === 'me') renderMe(); else render();
   toast('已跳过本期');
-}
-function recurringManageHtml() {
-  const list = state.recurring || [];
-  if (!list.length) return '<div class="trash-empty">还没有周期记账。可按每天 / 每周 / 每月 / 每年 / 自定义天数自动或手动确认入账。</div>';
-  return list.map(it => {
-    const info = findCatInfo(it.type, it.catId);
-    const catName = info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name;
-    return `<div class="rec-manage-row">
-      <div class="rec-manage-main">
-        <div class="rec-manage-name">${it.type === 'income' ? '收' : '支'} ¥${fmt(it.amount)} · ${esc(catName)}${it.paused ? ' <span class="badge reimb-badge pending">已暂停</span>' : ''}</div>
-        <div class="rec-manage-meta">${esc(recurringLabel(it))} · 下次 ${esc(it.nextDate || '-')}</div>
-      </div>
-      <button class="mini-btn" data-rct-act="edit" data-rid="${it.id}">编辑</button>
-      <button class="mini-btn" data-rct-act="pause" data-rid="${it.id}">${it.paused ? '继续' : '暂停'}</button>
-      <button class="mini-btn" data-rct-act="skip" data-rid="${it.id}">跳过</button>
-      <button class="mini-btn danger" data-rct-act="del" data-rid="${it.id}">删除</button>
-    </div>`;
-  }).join('');
 }
 function templatesManageHtml() {
   const list = state.templates || [];
@@ -5656,36 +5017,6 @@ function renderCalendarHtml() {
 function calendarDayEntries() {
   if (!calSelectedDate) return [];
   return calendarBaseEntries().filter(e => e.date === calSelectedDate);
-}
-function timeListHtmlFromEntries(entries) {
-  if (!entries.length) {
-    if (calSelectedDate) {
-      return `<div class="empty"><div>${esc(calSelectedDate)} 没有记录</div><div class="empty-sub">点击其他日期，或切回按时间 / 按父类查看</div></div>`;
-    }
-    return homeEmptyHtml();
-  }
-  const groups = {};
-  entries.forEach(e => { (groups[e.date] = groups[e.date] || []).push(e); });
-  const dates = Object.keys(groups).sort().reverse();
-  return dates.map(d => {
-    const items = groups[d].slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    let de = 0, di = 0, hasTransfer = false;
-    items.forEach(e => {
-      if (e.kind === 'transfer') { hasTransfer = true; return; }
-      const r = e.record;
-      if (r.exclude) return;
-      r.type === 'expense' ? de += r.amount : di += r.amount;
-    });
-    const dayParts = [de > 0 ? `支 ¥${fmt(de)}` : '', di > 0 ? `收 ¥${fmt(di)}` : '', hasTransfer ? '转账' : ''].filter(Boolean);
-    const daySum = dayParts.join(' · ');
-    return `<div class="day-group">
-      <div class="day-head"><span class="cat-head-left"><span>${dayLabel(d)}</span><span class="cat-head-count">${items.length}笔</span></span><span>${daySum || '不计入'}</span></div>
-      ${items.map((e, idx) => e.kind === 'transfer'
-        ? transferListHtml(e, true, idx)
-        : recordListHtml(e.record, { index: idx, showTime: true })
-      ).join('')}
-    </div>`;
-  }).join('');
 }
 
 /* ---------- v0.2.11 事件绑定 ---------- */
@@ -6221,57 +5552,6 @@ function handleStatsRangeAction(act) {
   updateStatsView('all');
 }
 
-function statsData(opts) {
-  opts = opts || {};
-  const b = statsDateBounds();
-  const recs = state.records.filter(r => r.bookId === state.currentBookId && r.date >= b.start && r.date <= b.end);
-  const list = recs.filter(r => r.type === statsType && !r.exclude);
-  const total = sumOf(list);
-  const map = {};
-  const detailsMap = {};
-  list.forEach(r => {
-    const info = findCatInfo(r.type, r.catId);
-    const parent = info.parent || info.cat;
-    const key = parent.id;
-    map[key] = (map[key] || 0) + r.amount;
-    if (!detailsMap[key]) detailsMap[key] = {};
-    const note = (r.note || '').trim();
-    const dkey = info.parent ? `sub:${info.cat.id}` : `note:${note || '__none'}`;
-    const label = info.parent ? info.cat.name : (note || '未分子类');
-    const icon = info.parent ? info.cat.icon : parent.icon;
-    if (!detailsMap[key][dkey]) detailsMap[key][dkey] = { label, icon, amount: 0, count: 0, kind: info.parent ? 'sub' : 'note', catId: info.parent ? info.cat.id : '', note: info.parent ? '' : note, parentId: key };
-    detailsMap[key][dkey].amount += r.amount;
-    detailsMap[key][dkey].count++;
-  });
-  const items = Object.entries(map).map(([id, v]) => {
-    const parent = (state.categories[statsType] || []).find(p => p.id === id);
-    let cat;
-    if (parent) cat = parent;
-    else { const info = findCatInfo(statsType, id); cat = info.parent || info.cat; }
-    const details = Object.values(detailsMap[id] || {})
-      .map(d => ({ ...d, amount: Math.round(d.amount * 100) / 100 }))
-      .sort((a, b) => b.amount - a.amount);
-    return { cat, value: Math.round(v * 100) / 100, details };
-  }).sort((a, b) => b.value - a.value);
-
-  const rankHtml = items.length ? items.map((it, idx) => {
-    const p = total > 0 ? it.value / total * 100 : 0;
-    const barColor = chartColor(statsType, idx);
-    const iconColor = darkenColor(barColor, 0.12);
-    return `<div class="rank-item" data-rank-key="${it.cat.id}" role="button" tabindex="0">
-      <div class="rank-ic" style="background:${barColor}1A;color:${iconColor}">${getSvg(it.cat.icon)}</div>
-      <div class="rank-main">
-        <div class="rank-top"><span>${esc(it.cat.name)}</span><span class="rank-amt">${fmt(it.value)}</span></div>
-        <div class="rank-bar"><i style="width:${p.toFixed(1)}%;background:${barColor}"></i></div>
-      </div>
-      <div class="rank-pct">${p.toFixed(1)}%</div>
-      <span class="rank-chevron" aria-hidden="true">⌄</span>
-    </div>`;
-  }).join('') : `<div class="empty-small">${showAllBookRecords ? '全部记录暂无数据' : '本月暂无数据'}</div>`;
-
-  return { recs, total, items, rankHtml, bounds: b };
-}
-
 /* ---------- 资产总览与按月留点 ---------- */
 function balanceAsOf(bookId, monthEnd) {
   const b = getBook(bookId);
@@ -6288,42 +5568,6 @@ function balanceAsOf(bookId, monthEnd) {
   });
   return round2(bal);
 }
-function assetSnapshot() {
-  const snap = { daily: 0, savings: 0, debt: 0, credit: 0, net: 0 };
-  state.books.forEach(b => {
-    const bal = bookBalance(b.id);
-    const k = bookKind(b);
-    if (k === 'savings') snap.savings += bal;
-    else if (k === 'debt') snap.debt += bal;
-    else if (k === 'credit') snap.credit += creditUsedOf(b);
-    else snap.daily += bal;
-  });
-  snap.daily = round2(snap.daily); snap.savings = round2(snap.savings);
-  snap.debt = round2(snap.debt); snap.credit = round2(snap.credit);
-  snap.net = round2(snap.daily + snap.savings + snap.debt - snap.credit);
-  return snap;
-}
-function creditUsedOf(b) { return 0; }
-function assetTrendPoints(n) {
-  n = n || 6;
-  const pts = [];
-  for (let i = n - 1; i >= 0; i--) {
-    const ym = monthAdd(currentMonth, -i);
-    const [y, m] = ym.split('-').map(Number);
-    const end = `${ym}-${pad2(new Date(y, m, 0).getDate())}`;
-    let daily = 0, savings = 0, debt = 0, credit = 0;
-    state.books.forEach(b => {
-      const bal = balanceAsOf(b.id, end);
-      const k = bookKind(b);
-      if (k === 'savings') savings += bal;
-      else if (k === 'debt') debt += bal;
-      else if (k === 'credit') credit += creditUsedOf(b);
-      else daily += bal;
-    });
-    pts.push({ ym, daily: round2(daily), savings: round2(savings), debt: round2(debt), credit: round2(credit), net: round2(daily + savings + debt - credit) });
-  }
-  return pts;
-}
 function recordAssetPoint() {
   if (!state) return;
   const ym = currentMonth || todayStr().slice(0, 7);
@@ -6334,34 +5578,6 @@ function recordAssetPoint() {
   state.assetHistory[ym] = { ts: Date.now(), daily: s.daily, savings: s.savings, debt: s.debt, credit: s.credit, net: s.net };
   const keys = Object.keys(state.assetHistory).sort();
   while (keys.length > 36) delete state.assetHistory[keys.shift()];
-}
-function assetOverviewHtml() {
-  const s = assetSnapshot();
-  const points = assetTrendPoints(6);
-  const vals = [];
-  points.forEach(p => { vals.push(p.net, p.daily, p.savings); });
-  let maxV = Math.max.apply(null, [1].concat(vals.map(v => Math.abs(v))));
-  let minV = Math.min.apply(null, [0].concat(vals.map(v => Math.abs(v))));
-  const W = 320, H = 120, padL = 10, padR = 14, padT = 12, padB = 22;
-  const cW = W - padL - padR, cH = H - padT - padB;
-  const x = i => points.length <= 1 ? padL + cW / 2 : padL + cW * i / (points.length - 1);
-  const y = v => padT + cH - ((Math.abs(v) - minV) / Math.max(1, maxV - minV)) * cH;
-  const path = key => points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' ');
-  const labels = points.map((p, i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#8A8A8A">${Number(p.ym.slice(5))}月</text>`).join('');
-  return `<div class="asset-sum-grid">
-      <div class="asset-cell"><b>${fmt(s.net)}</b><span>净资产</span></div>
-      <div class="asset-cell"><b>${fmt(s.daily)}</b><span>日常余额</span></div>
-      <div class="asset-cell"><b>${fmt(s.savings)}</b><span>储蓄余额</span></div>
-    </div>
-    <div class="asset-trend">
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
-        <path d="${path('net')}" fill="none" stroke="#2D8A46" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="${path('daily')}" fill="none" stroke="#4263D8" stroke-width="1.5" stroke-dasharray="3 3"/>
-        <path d="${path('savings')}" fill="none" stroke="#C92A2A" stroke-width="1.5" stroke-dasharray="3 3"/>
-        ${labels}
-      </svg>
-      <div class="asset-legend"><span><i style="background:#2D8A46"></i>净资产</span><span><i style="background:#4263D8"></i>日常余额</span><span><i style="background:#C92A2A"></i>储蓄余额</span></div>
-    </div>`;
 }
 
 /* ---------- v0.2.12 事件绑定 ---------- */
@@ -7223,14 +6439,19 @@ function catOptionsHtml(type, selectedId) {
   });
   return html;
 }
-function renderCatManager(type) {
-  const cats = state.categories[type] || [];
-  if (!cats.length) return '<div class="empty-small">还没有分类</div>';
-  return cats.map(p => {
-    const subs = p.children || [];
-    const isOpen = expandedCats.has(p.id);
-    const adding = subAddParentId === p.id;
-    const subRows = subs.length ? subs.map(c => `
+function catAddSubRowHtml(pid) {
+  return `
+    <div class="add-sub-row">
+      <button class="ic icon-inp" id="subIconInput" data-icon="" style="background:#fff;border:1px solid #EAEAEA;display:flex;justify-content:center;align-items:center;color:#111;">${getSvg('other')}</button>
+      <input id="subNameInput" placeholder="子分类名称" maxlength="6">
+      <button class="mini-btn primary" data-act="savesub" data-pid="${pid}">确定</button>
+      <button class="mini-btn" data-act="cancelsub">取消</button>
+    </div>`;
+}
+function catBlockInnerHtml(p) {
+  const subs = p.children || [];
+  const isOpen = expandedCats.has(p.id);
+  const subRows = subs.map(c => `
       <div class="subcat-row ${c.hidden ? 'cat-hidden' : ''}" draggable="true" data-drag-cat="${c.id}" data-drag-pid="${p.id}" data-drag-parent="0">
         <span class="drag-handle" aria-hidden="true">⋮⋮</span>
         <span class="cat-ic-sm" style="color:#555">${getSvg(c.icon)}</span>
@@ -7241,55 +6462,8 @@ function renderCatManager(type) {
           <button class="mini-btn" data-act="mergesub" data-pid="${p.id}" data-cid="${c.id}">合并</button>
           <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
         </span>
-      </div>`).join('') : '';
-    return `<div class="cat-block ${isOpen ? 'open' : ''} ${p.hidden ? 'cat-hidden' : ''}" id="catblock-${p.id}">
-      <div class="cat-row" draggable="true" data-drag-cat="${p.id}" data-drag-parent="1">
-        <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-        <button class="cat-fold" data-act="togglecat" data-pid="${p.id}">
-          <span class="fold-arrow" style="transform:rotate(${isOpen ? '90deg' : '0deg'})">▶</span>
-          <span class="cat-ic-sm" style="color:#111">${getSvg(p.icon)}</span>
-          <span class="nm">${esc(p.name)}${p.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
-          ${subs.length ? `<span class="sub-cnt">${subs.length}</span>` : ''}
-        </button>
-        <span class="cat-acts">
-          <button class="mini-btn" data-act="editcat" data-pid="${p.id}">编辑</button>
-          <button class="mini-btn" data-act="hidecat" data-pid="${p.id}">${p.hidden ? '显示' : '隐藏'}</button>
-          <button class="mini-btn" data-act="mergecat" data-pid="${p.id}">合并</button>
-          <button class="mini-btn" data-act="addsub" data-pid="${p.id}">＋子类</button>
-          <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
-        </span>
-      </div>
-      <div class="subcat-rows" ${isOpen ? '' : 'hidden'}>${subRows}</div>
-      ${adding ? `
-        <div class="add-sub-row">
-          <button class="ic icon-inp" id="subIconInput" data-icon="" style="background:#fff;border:1px solid #EAEAEA;display:flex;justify-content:center;align-items:center;color:#111;">${getSvg('other')}</button>
-          <input id="subNameInput" placeholder="子分类名称" maxlength="6">
-          <button class="mini-btn primary" data-act="savesub" data-pid="${p.id}">确定</button>
-          <button class="mini-btn" data-act="cancelsub">取消</button>
-        </div>` : ''}
-    </div>`;
-  }).join('');
-}
-function refreshCatBlock(pid) {
-  const el = document.getElementById('catblock-' + pid);
-  if (!el) return;
-  const p = (state.categories[catTab] || []).find(c => c.id === pid);
-  if (!p) return;
-  const isOpen = expandedCats.has(p.id);
-  const subs = p.children || [];
-  const subRows = subs.map(c => `
-    <div class="subcat-row ${c.hidden ? 'cat-hidden' : ''}" draggable="true" data-drag-cat="${c.id}" data-drag-pid="${p.id}" data-drag-parent="0">
-      <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-      <span class="cat-ic-sm" style="color:#555">${getSvg(c.icon)}</span>
-      <span class="subcat-nm">${esc(c.name)}${c.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
-      <span class="cat-acts">
-        <button class="mini-btn" data-act="editsub" data-pid="${p.id}" data-cid="${c.id}">编辑</button>
-        <button class="mini-btn" data-act="hidesub" data-pid="${p.id}" data-cid="${c.id}">${c.hidden ? '显示' : '隐藏'}</button>
-        <button class="mini-btn" data-act="mergesub" data-pid="${p.id}" data-cid="${c.id}">合并</button>
-        <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
-      </span>
-    </div>`).join('');
-  const html = `<div class="cat-row" draggable="true" data-drag-cat="${p.id}" data-drag-parent="1">
+      </div>`).join('');
+  return `<div class="cat-row" draggable="true" data-drag-cat="${p.id}" data-drag-parent="1">
       <span class="drag-handle" aria-hidden="true">⋮⋮</span>
       <button class="cat-fold" data-act="togglecat" data-pid="${p.id}">
         <span class="fold-arrow" style="transform:rotate(${isOpen ? '90deg' : '0deg'})">▶</span>
@@ -7305,16 +6479,26 @@ function refreshCatBlock(pid) {
         <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
       </span>
     </div>
-    <div class="subcat-rows" ${isOpen ? '' : 'hidden'}>${subRows}</div>`;
+    <div class="subcat-rows" ${isOpen ? '' : 'hidden'}>${subRows}</div>
+    ${subAddParentId === p.id ? catAddSubRowHtml(p.id) : ''}`;
+}
+function renderCatManager(type) {
+  const cats = state.categories[type] || [];
+  if (!cats.length) return '<div class="empty-small">还没有分类</div>';
+  return cats.map(p => {
+    const isOpen = expandedCats.has(p.id);
+    return `<div class="cat-block ${isOpen ? 'open' : ''} ${p.hidden ? 'cat-hidden' : ''}" id="catblock-${p.id}">${catBlockInnerHtml(p)}</div>`;
+  }).join('');
+}
+function refreshCatBlock(pid) {
+  const el = document.getElementById('catblock-' + pid);
+  if (!el) return;
+  const p = (state.categories[catTab] || []).find(c => c.id === pid);
+  if (!p) return;
+  const isOpen = expandedCats.has(p.id);
   el.classList.toggle('open', isOpen);
   el.classList.toggle('cat-hidden', !!p.hidden);
-  el.innerHTML = html + (subAddParentId === p.id ? `
-    <div class="add-sub-row">
-      <button class="ic icon-inp" id="subIconInput" data-icon="" style="background:#fff;border:1px solid #EAEAEA;display:flex;justify-content:center;align-items:center;color:#111;">${getSvg('other')}</button>
-      <input id="subNameInput" placeholder="子分类名称" maxlength="6">
-      <button class="mini-btn primary" data-act="savesub" data-pid="${p.id}">确定</button>
-      <button class="mini-btn" data-act="cancelsub">取消</button>
-    </div>` : '');
+  el.innerHTML = catBlockInnerHtml(p);
 }
 function toggleCatHidden(type, pid, cid) {
   if (pid) {
@@ -7546,19 +6730,11 @@ function batchHideSelectedNotes() {
 /* ---------- 明细分批渲染与汇总缓存 ---------- */
 const FEED_BATCH = 100;
 let feedLimit = FEED_BATCH;
-let feedContextKey = '';
-let feedExtraKey = '';
-function feedEnsureContext() {
-  const key = [state.currentBookId, currentMonth, showAllBookRecords ? 'all' : 'm',
-    homeViewMode, filterState && filterState.active ? 'f' : '', filterState && filterState.active ? filteredEntries().length : ''].join('|');
-  if (key !== feedContextKey) { feedContextKey = key; feedLimit = FEED_BATCH; }
-}
 function feedMoreHtml(total, shown) {
   if (total <= shown) return '';
   return `<div class="feed-more" id="feedMore">已显示 ${shown} / ${total} 条，继续滚动或点击加载更多</div>`;
 }
 function timeListHtmlFromEntries(entries) {
-  if (entries.length > feedLimit) feedExtraKey = 'more';
   const all = entries;
   const visible = all.slice(0, feedLimit);
   if (!visible.length) {
@@ -7994,7 +7170,6 @@ function appLockCardHtml() {
 /* =============== v0.3.0 账单 CSV 导入（微信 / 支付宝） =============== */
 let csvCtx = null;
 const BILL_SKIP_STATUS_RE = /退款|已全额退款|交易关闭|已关闭|关闭交易|支付失败|失败|已撤销|撤销|已取消|取消/;
-const BILL_HEADER_KEYS = ['交易时间', '交易创建时间', '付款时间', '收/支', '金额', '金额(元)', '交易对方', '商品', '商品名称', '交易单号', '交易号', '当前状态', '交易状态'];
 
 function parseCSVText(text) {
   const rows = [];
@@ -8156,36 +7331,6 @@ function csvCatOptionsHtml(selectedId) {
 function skippedReasonText(reasons) {
   return Object.keys(reasons || {}).map(k => `${k} ${reasons[k]} 条`).join('、') || '无';
 }
-function openCsvPreview(ctx) {
-  csvCtx = ctx;
-  const firstCat = (state.categories.expense[0] || { id: '' }).id;
-  const total = round2(ctx.records.reduce((s, r) => s + r.amount, 0));
-  const sample = ctx.records.slice(0, 5).map(r =>
-    `<div class="csv-sample-row"><span>${esc(r.date)}</span><span>${esc(r.note || '（无备注）')}</span><b>¥${fmt(r.amount)}</b></div>`).join('');
-  const bookOpts = state.books.map(b => `<option value="${b.id}" ${b.id === state.currentBookId ? 'selected' : ''}>${esc(b.name)} · ${bookKindLabel(b)}</option>`).join('');
-  $('#csvBody').innerHTML = `
-    <div class="import-head">${ctx.source === 'wechat-csv' ? '微信支付账单' : '支付宝账单'} · ${esc(ctx.fileName || '账单.csv')}</div>
-    <div class="import-grid">
-      <div class="import-cell"><b>${ctx.records.length}</b><span>可导入支出（笔）</span></div>
-      <div class="import-cell"><b>¥${fmt(total)}</b><span>支出合计</span></div>
-      <div class="import-cell"><b>${ctx.skipped.count}</b><span>跳过（条）</span></div>
-      <div class="import-cell"><b>${ctx.totalRows}</b><span>账单数据行</span></div>
-    </div>
-    <div>跳过原因：${esc(skippedReasonText(ctx.skipped.reasons))}</div>
-    <div>识别编码：${esc(ctx.encoding || 'UTF-8')} · 只导入支出；收入、收款、退款、关闭交易、不计收支会跳过。</div>
-    <div class="csv-config">
-      <label>导入到账本<select id="csvBook">${bookOpts}</select></label>
-      <label>默认分类<select id="csvCat">${csvCatOptionsHtml(firstCat)}</select></label>
-    </div>
-    <div class="import-sample" style="margin-top:8px">${sample || '没有可导入的支出记录'}
-      ${ctx.records.length > 5 ? `<div class="tip" style="margin-top:6px">仅显示前 5 条，共 ${ctx.records.length} 条</div>` : ''}
-    </div>
-    <div class="tip">交易单号存入 sourceId，无单号时用“时间 + 金额 + 对方 + 商品”生成指纹；同时与现有记录和本次文件内去重。确认后才写入，写入异常会自动回滚。</div>`;
-  $('#csvConfirm').disabled = !ctx.records.length;
-  $('#csvSheet').classList.add('show');
-  $('#mask').classList.add('show');
-  document.body.style.overflow = 'hidden';
-}
 function closeCsvSheet() {
   csvCtx = null;
   $('#csvSheet').classList.remove('show');
@@ -8207,9 +7352,6 @@ function handleCsvFile(file) {
   };
   reader.onerror = () => showIssue('读取失败', '无法读取所选账单文件');
   reader.readAsArrayBuffer(file);
-}
-function resolveCsvCategory(rec, defaultCatId) {
-  return defaultCatId;
 }
 function applyCsvImport() {
   if (!csvCtx) return;
@@ -8299,26 +7441,6 @@ function refreshAndroidPending() {
 window.__mymoneyRefreshPending = function () {
   try { refreshAndroidPending(); } catch (e) {}
 };
-function nativePendingHtml() {
-  if (!hasAndroidBridge() || !nativePending.length) return '';
-  const items = nativePending.map(p => {
-    const srcLabel = p.source === 'alipay-notify' ? '支付宝' : (p.source === 'wechat-notify' ? '微信' : (p.pkg || '通知'));
-    return `<div class="pending-item ntp-item" data-ntp-id="${esc(p.id)}">
-      <div class="pending-main">
-        <div class="pending-name">${srcLabel}支付通知 · ¥${fmt(Number(p.amount) || 0)}</div>
-        <div class="pending-meta">${esc(String(p.title || '').slice(0, 20))}${p.text ? ' · ' + esc(String(p.text).slice(0, 40)) : ''} · ${fmtTime(p.ts)}</div>
-      </div>
-      <div class="pending-btns">
-        <button class="mini-btn primary" data-ntp-act="confirm" data-ntp-id="${esc(p.id)}">确认</button>
-        <button class="mini-btn" data-ntp-act="ignore" data-ntp-id="${esc(p.id)}">忽略</button>
-      </div>
-    </div>`;
-  }).join('');
-  return `<div class="pending-box native-pending" id="nativePendingBox">
-    <div class="pending-title">待确认支出（来自支付通知，尚未入账）<span class="ntp-badge">${nativePending.length}</span><button class="mini-btn" data-ntp-act="ignore-all" style="margin-left:auto">全部忽略</button></div>
-    ${items}
-  </div>`;
-}
 function nativeMeCardInnerHtml() {
   const access = nativeNotifAccess ? '已开启通知访问权限' : '未开启通知访问权限';
   return `<div class="ntp-status ${nativeNotifAccess ? 'ok' : 'warn'}">${access} · 待确认 ${nativePending.length} 条</div>
