@@ -1,16 +1,63 @@
 {
   "name": "我的记账",
   "short_name": "我的记账",
+  "description": "离线本地记账应用：收支、转账、预算、统计与账单导入，数据只保存在本机。",
+  "id": "./index.html",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "lang": "zh-CN",
+  "dir": "ltr",
   "background_color": "#F7F7F7",
   "theme_color": "#96e6a1",
+  "categories": [
+    "finance",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "icon_512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "记一笔支出",
+      "short_name": "记支出",
+      "url": "./index.html?action=add-expense",
+      "icons": [
+        {
+          "src": "icon_512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "查看统计",
+      "short_name": "统计",
+      "url": "./index.html?action=stats",
+      "icons": [
+        {
+          "src": "icon_512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

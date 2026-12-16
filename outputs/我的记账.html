@@ -917,6 +917,98 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
 .heat-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;}
 .heat-legend .heat-max{margin-left:auto;}
 
+/* ================= v0.2.13 体验扩展版 ================= */
+.book-kind-badge.debt{background:#FFF4E5;color:#B54708;}
+.book-kind-badge.credit{background:#F3EEFF;color:#6D28D9;}
+.book-kind-pick{grid-template-columns:1fr 1fr;}
+.kind-opt[data-kind="debt"].on{border-color:#E9A23B;background:#FFF7EC;}
+.kind-opt[data-kind="debt"].on .kind-title{color:#B54708;}
+.kind-opt[data-kind="credit"].on{border-color:#8B5CF6;background:#F5F0FF;}
+.kind-opt[data-kind="credit"].on .kind-title{color:#6D28D9;}
+.book-field textarea,.book-field select{width:100%;background:#F5F5F5;border:none;border-radius:10px;padding:9px 10px;font-size:13px;color:var(--text);outline:none;resize:vertical;}
+.subgoal-list{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
+.subgoal-row{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#444;}
+.sg-name{flex:none;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sg-bar{flex:1;height:4px;background:rgba(0,0,0,.08);border-radius:2px;overflow:hidden;}
+.sg-bar i{display:block;height:100%;background:#4263D8;border-radius:2px;}
+.sg-amt{flex:none;color:var(--sub);}
+.cur-row{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid #F4F4F4;flex:none;}
+.cur-row select{flex:none;background:#F5F5F5;border:none;border-radius:9px;padding:6px 8px;font-size:12px;color:var(--text);outline:none;}
+.cur-row label{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--sub);flex:none;}
+.cur-row input{width:74px;background:#F5F5F5;border:none;border-radius:9px;padding:6px 8px;font-size:12px;color:var(--text);outline:none;text-align:right;}
+.cur-fx{margin-left:auto;font-size:11.5px;color:var(--sub);white-space:nowrap;}
+.opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:12.5px;color:#555;}
+.opt-btns{display:flex;gap:4px;background:#F5F5F5;border-radius:10px;padding:2px;}
+.opt-btns button{padding:5px 9px;border-radius:8px;font-size:11.5px;color:var(--sub);}
+.opt-btns button.on{background:#fff;color:var(--text);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.drag-handle{flex:none;color:#BBB;font-size:12px;cursor:grab;padding:0 2px;letter-spacing:-2px;user-select:none;}
+.cat-hidden{opacity:.55;}
+#mergeSheet .batch-body,.pin-body{padding:14px;overflow-y:auto;flex:1;}
+.pin-body{display:flex;flex-direction:column;gap:10px;}
+.pin-body label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);}
+.pin-body input{background:#F5F5F5;border:none;border-radius:10px;padding:10px;font-size:15px;letter-spacing:2px;color:var(--text);outline:none;width:100%;}
+.note-history-tools{display:flex;align-items:center;gap:5px;padding:4px 6px 6px;border-bottom:1px solid #F4F4F4;margin-bottom:4px;flex-wrap:wrap;}
+.note-search{flex:1;min-width:90px;background:#F5F5F5;border:none;border-radius:8px;padding:5px 8px;font-size:12px;color:var(--text);outline:none;}
+.note-history-item.sel{background:#EEF7F0;color:#2D8A46;font-weight:600;}
+.note-check{font-style:normal;margin-right:3px;}
+.note-history-item em{font-style:normal;margin-left:4px;font-size:10px;color:var(--sub);}
+.feed-more{text-align:center;font-size:12px;color:var(--sub);padding:12px 8px 20px;cursor:pointer;}
+.rule-x{font-style:normal;margin-left:3px;color:#B42318;font-weight:700;padding:0 2px;}
+#lockOverlay{position:fixed;inset:0;z-index:120;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px;}
+#lockOverlay.show{display:flex;}
+.lock-card{width:100%;max-width:320px;text-align:center;}
+.lock-title{font-size:18px;font-weight:700;color:var(--text);}
+.lock-sub{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.6;}
+.lock-dots{display:flex;justify-content:center;gap:10px;margin:18px 0 6px;min-height:14px;}
+.lock-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--sub);display:block;}
+.lock-dots i.on{background:var(--text);border-color:var(--text);}
+.lock-msg{font-size:12px;color:var(--expense);height:18px;line-height:18px;}
+.lock-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
+.lock-pad button{height:54px;border-radius:16px;background:#F0F0F0;font-size:20px;font-weight:600;color:var(--text);}
+.lock-pad button.lock-ghost{background:transparent;font-size:12px;color:var(--sub);font-weight:500;}
+.lock-confirm{width:100%;margin-top:14px;padding:12px;border-radius:14px;background:var(--text);color:var(--bg);font-size:15px;font-weight:700;}
+/* 暗色主题 */
+:root[data-theme="dark"]{
+  --bg:#0F1113;--card:#191C20;--text:#ECECEC;--sub:#9AA0A6;--line:#2A2E33;--primary-light:#16311F;
+  --grass-light:#24452F;--grass-dark:#2F6B45;--primary:#3D8F5C;--primary-dark:#7AD39A;
+}
+:root[data-theme="dark"] body{background:var(--bg);color:var(--text);}
+:root[data-theme="dark"] .hero{background:#16251C;}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .dsec,:root[data-theme="dark"] .day-group,:root[data-theme="dark"] .cal-card,:root[data-theme="dark"] .pending-item,:root[data-theme="dark"] .bud-cat-block,:root[data-theme="dark"] .cal-cell,:root[data-theme="dark"] .plan-box,:root[data-theme="dark"] .rank-detail-row,:root[data-theme="dark"] .rank-modal{background:#191C20;color:var(--text);}
+:root[data-theme="dark"] .sheet,:root[data-theme="dark"] .tabbar,:root[data-theme="dark"] .book-drop,:root[data-theme="dark"] .batch-bar-inner,:root[data-theme="dark"] .issue-card,:root[data-theme="dark"] #iconSheet,:root[data-theme="dark"] .lock-pad button:not(.lock-ghost){background:#191C20;color:var(--text);}
+:root[data-theme="dark"] .day-head,:root[data-theme="dark"] .dm-summary,:root[data-theme="dark"] .storage-box,:root[data-theme="dark"] .import-cell,:root[data-theme="dark"] .import-sample,:root[data-theme="dark"] .bud-top-card,:root[data-theme="dark"] .stat-cmp-cell,:root[data-theme="dark"] .asset-cell,:root[data-theme="dark"] .stats-rank-switch{background:#22262B;color:#C9CDD2;}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#24282D;color:var(--text);}
+:root[data-theme="dark"] .sheet-head,:root[data-theme="dark"] .rec-item,:root[data-theme="dark"] .setting-row{border-color:#2A2E33;}
+:root[data-theme="dark"] .btn-outline,:root[data-theme="dark"] .mini-btn,:root[data-theme="dark"] .view-switch,:root[data-theme="dark"] .batch-chip,:root[data-theme="dark"] .tpl-chip,:root[data-theme="dark"] .batch-bar .bb-btn,:root[data-theme="dark"] .filter-btn,:root[data-theme="dark"] .hero-act,:root[data-theme="dark"] .note-search,:root[data-theme="dark"] .opt-btns{background:#24282D;color:#D6D9DD;}
+:root[data-theme="dark"] .view-switch button.on,:root[data-theme="dark"] .stats-rank-switch button.on,:root[data-theme="dark"] .opt-btns button.on,#iconSheet .icon-grid button{background:#33393F;color:#fff;}
+:root[data-theme="dark"] .tab.active{color:var(--text);}
+:root[data-theme="dark"] .filter-bar{background:#16311F;color:#9FDCB5;}
+:root[data-theme="dark"] #toast{background:#ECECEC;color:#111;}
+:root[data-theme="dark"] .rank-bar,:root[data-theme="dark"] .storage-bar,:root[data-theme="dark"] .plan-bar{background:#2A2E33;}
+:root[data-theme="dark"] .heat-cell{background:#22262B;color:#C9CDD2;}
+:root[data-theme="dark"] .book-kind-badge.daily{background:#16311F;color:#7AD39A;}
+:root[data-theme="dark"] .book-kind-badge.savings{background:#17233D;color:#9DB7FF;}
+/* 高对比 */
+html.hc{--text:#000;--sub:#222;--line:#8A8A8A;}
+html.hc[data-theme="dark"]{--text:#fff;--sub:#E4E4E4;--line:#B0B0B0;}
+html.hc .card,html.hc .dsec,html.hc .day-group,html.hc .sheet,html.hc .plan-box{border:1.5px solid var(--line) !important;}
+html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
+/* 平板 / 宽屏双栏 */
+@media (min-width:900px){
+  .app{max-width:960px;padding-bottom:84px;}
+  #page-home:not([hidden]){display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:16px;align-items:start;padding:0 12px;}
+  #page-home > .hero{grid-column:1;position:sticky;top:10px;margin:0;}
+  #page-home > #homePending,#page-home > .pending-box,#page-home > .filter-bar,#page-home > .records-toolbar,#page-home > .records{grid-column:2;}
+  #page-home > .records-toolbar{padding:0 4px 8px;}
+  #page-home > .records{padding:0;}
+  #page-home > #homePending:empty{display:none;}
+  #page-stats,#page-me{max-width:640px;margin:0 auto;}
+  .tabbar-inner{max-width:480px;}
+  .fab{right:calc(50% - 464px + 16px);}
+  .sheet{max-width:560px;}
+  .batch-bar-inner{max-width:560px;}
+}
+
 </style>
 </head>
 <body>
@@ -959,6 +1051,11 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
     <div class="expr-line" id="exprLine"></div>
     <div class="amt-line"><span class="cur">¥</span><span class="val val-exp" id="amtVal">0</span></div>
   </div>
+  <div class="cur-row" id="curRow">
+    <select id="recCur" aria-label="币种"></select>
+    <label>汇率<input type="number" id="recRate" inputmode="decimal" min="0" step="0.0001" value="1"></label>
+    <span class="cur-fx" id="curFxHint"></span>
+  </div>
   <div class="cat-area" id="catArea">
     <div class="cat-scroll" id="catScroll">
       <div class="cat-grid" id="catGrid"></div>
@@ -982,6 +1079,7 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
       <input type="number" id="trFee" inputmode="decimal" min="0" step="0.01" placeholder="0.00" autocomplete="off">
     </div>
     <div class="transfer-preview" id="trFeePreview" hidden></div>
+    <div class="tpl-bar" id="trRuleBar"></div>
     <div class="transfer-tip">转账本金不计入收入、支出、分类统计，也不占用常规账本预算；手续费会作为一笔独立的“手续费”支出单独记录。</div>
   </div>
   <div class="tpl-bar" id="tplBar" hidden></div>
@@ -1047,6 +1145,14 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
         <span class="kind-title"><span id="kindIconSavings"></span>储蓄账本</span>
         <span class="kind-desc">存钱目标 · 余额管理</span>
       </button>
+      <button type="button" class="kind-opt" data-kind="debt">
+        <span class="kind-title"><span class="ti-sm">⇄</span>借贷账本</span>
+        <span class="kind-desc">借入借出 · 应收应付</span>
+      </button>
+      <button type="button" class="kind-opt" data-kind="credit">
+        <span class="kind-title"><span class="ti-sm">▤</span>信用账本</span>
+        <span class="kind-desc">信用卡 / 花呗 · 额度账单</span>
+      </button>
     </div>
     <input type="text" id="bookNameInput" placeholder="账本名称" maxlength="12">
     <div class="book-fields" id="bookDailyFields">
@@ -1069,7 +1175,48 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
         <label for="bookOpeningInput">初始余额</label>
         <input type="number" id="bookOpeningInput" inputmode="decimal" min="0" step="0.01" placeholder="账本里已有的钱，留空为 0">
       </div>
-      <div class="book-field-hint">储蓄余额 = 初始余额 + 转入 - 转出 + 其他收支，首页显示目标进度。</div>
+      <div class="book-field">
+        <label for="bookSubGoalsInput">储蓄子目标（每行：名称,金额）</label>
+        <textarea id="bookSubGoalsInput" rows="2" placeholder="例如：应急金,5000"></textarea>
+      </div>
+      <div class="book-field-hint">储蓄余额 = 初始余额 + 转入 - 转出 + 其他收支，首页显示目标进度；子目标按当前余额展示进度。</div>
+    </div>
+    <div class="book-fields" id="bookDebtFields" hidden>
+      <div class="book-field">
+        <label for="bookDebtType">借贷方向</label>
+        <select id="bookDebtType">
+          <option value="receivable">应收（借出 / 别人欠我）</option>
+          <option value="payable">应付（借入 / 我欠别人）</option>
+        </select>
+      </div>
+      <div class="book-field">
+        <label for="bookCounterparty">对方名称（可选）</label>
+        <input type="text" id="bookCounterparty" maxlength="12" placeholder="例如：朋友、银行">
+      </div>
+      <div class="book-field">
+        <label for="bookDueDate">到期日（可选）</label>
+        <input type="date" id="bookDueDate">
+      </div>
+      <div class="book-field-hint">借贷账本用支出 / 收入记录借出与收回：余额 = 初始余额 + 收入 − 支出 + 转入 − 转出。</div>
+    </div>
+    <div class="book-fields" id="bookCreditFields" hidden>
+      <div class="book-field">
+        <label for="bookCreditLimit">信用额度</label>
+        <input type="number" id="bookCreditLimit" inputmode="decimal" min="0" step="0.01" placeholder="例如 20000">
+      </div>
+      <div class="book-field">
+        <label for="bookCreditBillDay">账单日（每月几号）</label>
+        <input type="number" id="bookCreditBillDay" inputmode="numeric" min="1" max="28" step="1" placeholder="例如 5">
+      </div>
+      <div class="book-field">
+        <label for="bookCreditRepayDay">还款日（每月几号）</label>
+        <input type="number" id="bookCreditRepayDay" inputmode="numeric" min="1" max="28" step="1" placeholder="例如 23">
+      </div>
+      <div class="book-field">
+        <label for="bookCreditOpening">当前已用 / 欠款（可选）</label>
+        <input type="number" id="bookCreditOpening" inputmode="decimal" min="0" step="0.01" placeholder="已消费未还金额，留空为 0">
+      </div>
+      <div class="book-field-hint">消费记为支出增加已用额度，还款记为收入减少已用额度；首页显示额度进度、账单日与还款日，可标记已还 / 未还。</div>
     </div>
   </div>
 </div>
@@ -1162,6 +1309,30 @@ html.no-motion .sheet, html.no-motion #iconSheet, html.no-motion #rankModal { tr
     <button class="save" id="budgetSave">保存</button>
   </div>
   <div class="budget-body" id="budgetBody"></div>
+</div>
+
+<!-- 合并分类弹层 -->
+<div class="sheet" id="mergeSheet">
+  <div class="sheet-head">
+    <button class="txt" id="mergeClose">取消</button>
+    <div style="font-size:15px;font-weight:600;" id="mergeTitle">合并分类</div>
+    <div style="width:48px;"></div>
+  </div>
+  <div class="batch-body" id="mergeBody"></div>
+</div>
+
+<!-- PIN 设置弹层 -->
+<div class="sheet" id="pinSheet">
+  <div class="sheet-head">
+    <button class="txt" id="pinClose">取消</button>
+    <div style="font-size:15px;font-weight:600;">设置应用锁 PIN</div>
+    <button class="save" id="pinSave">保存</button>
+  </div>
+  <div class="pin-body">
+    <label>新 PIN（4~6 位数字）<input type="password" id="pinNew" inputmode="numeric" maxlength="6" placeholder="输入 4~6 位数字" autocomplete="off"></label>
+    <label>再次输入 PIN<input type="password" id="pinConfirm" inputmode="numeric" maxlength="6" placeholder="再次输入" autocomplete="off"></label>
+    <div class="tip">仅保存 PIN 的本地哈希值，不联网。忘记 PIN 无法找回，只能清空本地数据后重新开始。</div>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -1327,7 +1498,7 @@ const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')
 const todayStr = () => ymd(new Date());
 const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const monthLabel = ym => { const [y, m] = ym.split('-'); return `${y}年${Number(m)}月`; };
-const sumOf = arr => Math.round(arr.reduce((s, r) => s + r.amount, 0) * 100) / 100;
+const sumOf = arr => Math.round(arr.reduce((s, r) => s + (typeof baseAmount === 'function' ? baseAmount(r) : r.amount), 0) * 100) / 100;
 
 /* =============== 图表配色（同色系 / 高对比 / 相邻可辨） =============== */
 const CHART_COLORS = {
@@ -1546,7 +1717,7 @@ function calcExpr(expr) {
 
 /* =============== 默认数据 =============== */
 const STORE_KEY = 'mini_ledger_v1';
-const APP_VERSION = '0.2.12';
+const APP_VERSION = '0.2.13';
 const TRANSFER_FEE_CAT = { id: '__transfer_fee', name: '手续费', icon: 'percent' };
 
 const DEFAULT_CATEGORIES = {
@@ -1623,7 +1794,7 @@ const DEFAULT_CATEGORIES = {
 
 function defaultState() {
   return {
-    version: 10,
+    version: 11,
     books: [
       { id: 'b_main', name: '日常账本', icon: 'book', kind: 'daily', budget: 0 },
       { id: 'b_savings', name: '储蓄卡', icon: 'wallet', kind: 'savings', savingGoal: 0, goalName: '储蓄目标', openingBalance: 0 }
@@ -1640,7 +1811,12 @@ function defaultState() {
     templates: [],
     budgets: {},
     budgetNotify: false,
-    assetHistory: {}
+    assetHistory: {},
+    theme: 'system',
+    fontScale: 100,
+    highContrast: false,
+    security: { pinHash: '', pinSalt: '', pinLen: 0 },
+    transferRules: []
   };
 }
 
@@ -1749,7 +1925,7 @@ function migrate(s) {
   s.books.forEach(b => {
     if (b.icon && String(b.icon).startsWith('text_')) b.icon = autoIconKey('book:' + b.id + ':' + b.name);
     else if (!LINE_ICONS[b.icon]) b.icon = 'book';
-    if (b.kind !== 'daily' && b.kind !== 'savings') {
+    if (b.kind !== 'daily' && b.kind !== 'savings' && b.kind !== 'debt' && b.kind !== 'credit') {
       b.kind = (b.id === 'b_savings' || /储蓄|存款|存钱/.test(b.name || '')) ? 'savings' : 'daily';
     }
     if (b.kind === 'daily') {
@@ -1790,7 +1966,7 @@ function migrate(s) {
     if (r.reimburse !== 'pending' && r.reimburse !== 'done') r.reimburse = '';
   });
   if (!Array.isArray(s.recurring)) s.recurring = [];
-  s.recurring = s.recurring.filter(it => it && it.id && (it.type === 'expense' || it.type === 'income') && it.nextDate);
+  s.recurring = s.recurring.filter(it => it && it.id && (it.type === 'expense' || it.type === 'income' || it.type === 'transfer') && it.nextDate);
   s.recurring.forEach(it => {
     it.amount = round2(it.amount);
     if (!(it.amount > 0)) it.amount = 0;
@@ -1833,7 +2009,43 @@ function migrate(s) {
   Object.keys(s.budgets).forEach(k => { if (!s.books.some(b => b.id === k)) delete s.budgets[k]; });
   if (typeof s.budgetNotify !== 'boolean') s.budgetNotify = false;
   if (!s.assetHistory || typeof s.assetHistory !== 'object' || Array.isArray(s.assetHistory)) s.assetHistory = {};
-  s.version = 10;
+  // v0.2.13: 主题外观、应用锁、多币种、借贷/信用账本、转账规则
+  if (s.theme !== 'light' && s.theme !== 'dark' && s.theme !== 'system') s.theme = 'system';
+  if (![100, 112, 124].includes(Number(s.fontScale))) s.fontScale = 100; else s.fontScale = Number(s.fontScale);
+  if (typeof s.highContrast !== 'boolean') s.highContrast = false;
+  if (!s.security || typeof s.security !== 'object') s.security = { pinHash: '', pinSalt: '', pinLen: 0 };
+  if (typeof s.security.pinHash !== 'string') s.security.pinHash = '';
+  if (typeof s.security.pinSalt !== 'string') s.security.pinSalt = '';
+  s.security.pinLen = Math.min(6, Math.max(0, Number(s.security.pinLen) || 0));
+  const CUR_CODES = ['CNY', 'USD', 'EUR', 'JPY', 'HKD', 'GBP', 'KRW', 'AUD', 'CAD', 'SGD'];
+  s.records.forEach(r => {
+    if (!CUR_CODES.includes(r.currency)) r.currency = 'CNY';
+    if (!(Number(r.rate) > 0)) r.rate = 1;
+    if (r.fxAmount === undefined || r.fxAmount === null) r.fxAmount = round2((Number(r.amount) || 0) * (Number(r.rate) || 1));
+    if (typeof r.interest !== 'boolean') r.interest = false;
+  });
+  if (!Array.isArray(s.transferRules)) s.transferRules = [];
+  s.transferRules = s.transferRules.filter(tr => tr && tr.id && s.books.some(b => b.id === tr.fromBookId) && s.books.some(b => b.id === tr.toBookId));
+  s.books.forEach(b => {
+    if (!Array.isArray(b.subGoals)) b.subGoals = [];
+    b.subGoals = b.subGoals.filter(g => g && g.name).map(g => ({ id: g.id || ('sg_' + uid()), name: String(g.name).slice(0, 12), target: Math.max(0, round2(g.target)) }));
+    if (b.debtType !== 'payable') b.debtType = 'receivable';
+    if (typeof b.counterparty !== 'string') b.counterparty = '';
+    if (typeof b.dueDate !== 'string') b.dueDate = '';
+    b.creditLimit = Math.max(0, Number(b.creditLimit) || 0);
+    b.billDay = Math.min(28, Math.max(1, Math.round(Number(b.billDay) || 1)));
+    b.repayDay = Math.min(28, Math.max(1, Math.round(Number(b.repayDay) || 20)));
+    if (typeof b.billPaid !== 'boolean') b.billPaid = false;
+    if (typeof b.lastRepayDate !== 'string') b.lastRepayDate = '';
+  });
+  s.recurring.forEach(it => {
+    if (it.type === 'transfer') {
+      it.fromBookId = it.fromBookId || '';
+      it.toBookId = it.toBookId || '';
+      it.fee = Math.max(0, round2(it.fee));
+    }
+  });
+  s.version = 11;
   return s;
 }
 
@@ -2183,6 +2395,10 @@ function saveState(opts) {
     return false;
   }
   try {
+    if (typeof stateRev !== 'undefined') stateRev++;
+    if (typeof summaryCache !== 'undefined') summaryCache.clear();
+  } catch (e) {}
+  try {
     const d = todayStr();
     if (snapshotsReady && lastDailySnapDay !== d) {
       lastDailySnapDay = d;
@@ -2247,7 +2463,7 @@ function bookNet(bookId) {
   state.records.forEach(r => {
     if (r.bookId !== bookId || r.exclude) return;
     if (r.type !== 'expense' && r.type !== 'income') return;
-    net += (r.type === 'income' ? 1 : -1) * (Number(r.amount) || 0);
+    net += (r.type === 'income' ? 1 : -1) * baseAmount(r);
   });
   return round2(net);
 }
@@ -2500,7 +2716,7 @@ function homeCategoryListHtml() {
     g.items.push(e);
     g.count++;
     if (e.kind === 'record' && !e.record.exclude) {
-      g.amount += e.record.amount;
+      g.amount += baseAmount(e.record);
       g.accounted++;
     }
   });
@@ -2713,16 +2929,11 @@ function updateHomeView(opts) {
   if (labelEl && labelEl.textContent !== newLabel) {
     labelEl.textContent = newLabel;
   }
-  if (bookKind(book) === 'savings') {
-    const tt = bookTransferTotals(book.id);
-    updateHomeSum(document.getElementById('homeSumSavingsNet'), bookNet(book.id));
-    updateHomeSum(document.getElementById('homeSumIn'), tt.inc);
-    updateHomeSum(document.getElementById('homeSumOut'), tt.out);
-  } else {
-    const { exp, inc, net } = homeSums();
-    updateHomeSum(document.getElementById('homeSumExp'), exp);
-    updateHomeSum(document.getElementById('homeSumInc'), inc);
-    updateHomeSum(document.getElementById('homeSumNet'), net);
+  const sumRowEl = document.querySelector('#page-home .sum-row');
+  if (sumRowEl) {
+    const tmpSum = document.createElement('div');
+    tmpSum.innerHTML = homeSumRowHtml(book);
+    if (tmpSum.firstElementChild) sumRowEl.replaceWith(tmpSum.firstElementChild);
   }
   const planEl = document.getElementById('homePlan');
   if (planEl) planEl.innerHTML = homePlanHtml(book);
@@ -3254,6 +3465,9 @@ function renderMe() {
       <div class="tip">点击父分类可展开子分类；不选图标时，系统会自动截取名字首字生成图标。</div>
     </div>
 
+    ${appearanceCardHtml()}
+    ${appLockCardHtml()}
+
     <div class="card">
       <div class="card-title">周期记账</div>
       ${recurringManageHtml()}
@@ -3630,6 +3844,9 @@ function openEditSheet(recordId) {
     exclude: !!r.exclude,
     tags: Array.isArray(r.tags) ? r.tags.slice() : [],
     reimburse: r.reimburse || '',
+    currency: r.currency || 'CNY',
+    rate: Number(r.rate) > 0 ? Number(r.rate) : 1,
+    interest: !!r.interest,
     editId: r.id,
     editKind: 'record'
   };
@@ -3782,6 +3999,15 @@ function renderAddSheet() {
   if ($('#tagRow')) $('#tagRow').hidden = isTransfer;
   if ($('#recTags')) $('#recTags').value = (draft.tags || []).join(', ');
   if ($('#recReimb')) $('#recReimb').value = draft.reimburse || '';
+  if ($('#curRow')) $('#curRow').hidden = isTransfer;
+  if (!isTransfer && $('#recCur')) {
+    if (!draft.currency || !currencyInfo(draft.currency)) draft.currency = 'CNY';
+    if (!(Number(draft.rate) > 0)) draft.rate = 1;
+    renderCurrencyOptions(draft.currency);
+    $('#recCur').value = draft.currency;
+    if ($('#recRate')) $('#recRate').value = draft.rate;
+    syncCurrencyUI();
+  }
   if (isTransfer) {
     const tb = $('#tplBar');
     if (tb) { tb.hidden = true; tb.innerHTML = ''; }
@@ -3863,6 +4089,7 @@ function updateAmountDisplay() {
   amtEl.textContent = displayVal;
   amtEl.className = 'val ' + (draft.type === 'expense' ? 'val-exp' : (draft.type === 'transfer' ? 'val-transfer' : 'val-inc'));
   if (draft.type === 'transfer') updateTransferFeeUI();
+  if (draft.type !== 'transfer') { try { syncCurrencyUI(); } catch (e) {} }
 }
 
 function shakeAmount() {
@@ -3917,6 +4144,12 @@ function saveRecord() {
   const date = $('#recDate').value || todayStr();
   const tags = parseTagsInput($('#recTags') ? $('#recTags').value : (draft.tags || []).join(','));
   const reimburse = $('#recReimb') ? $('#recReimb').value : (draft.reimburse || '');
+  const curEl = document.getElementById('recCur');
+  const rateEl = document.getElementById('recRate');
+  const currency = curEl && curEl.value ? curEl.value : (draft.currency || 'CNY');
+  let fxRate = rateEl && rateEl.value !== '' ? Number(rateEl.value) : (Number(draft.rate) || 1);
+  if (!(fxRate > 0)) fxRate = 1;
+  const fxAmount = round2(Math.round(amount * 100) / 100 * fxRate);
   if (note && state.hiddenNoteHistory) state.hiddenNoteHistory = state.hiddenNoteHistory.filter(n => n !== note);
 
   let message = '已保存';
@@ -3932,6 +4165,10 @@ function saveRecord() {
     r.exclude = !!draft.exclude;
     r.tags = tags;
     r.reimburse = reimburse;
+    r.currency = currency;
+    r.rate = fxRate;
+    r.fxAmount = fxAmount;
+    r.interest = !!draft.interest;
     r.ts = Date.now();
     message = '已更新';
   } else {
@@ -3953,6 +4190,10 @@ function saveRecord() {
       exclude: !!draft.exclude,
       tags,
       reimburse,
+      currency,
+      rate: fxRate,
+      fxAmount,
+      interest: !!draft.interest,
       source: 'manual',
       ts: Date.now()
     });
@@ -5479,7 +5720,7 @@ function parentSpentMap(bookId, month) {
     if (r.bookId !== bookId || r.type !== 'expense' || r.exclude || !(r.date || '').startsWith(month)) return;
     const info = findCatInfo('expense', r.catId);
     const p = info.parent || info.cat;
-    map[p.id] = round2((map[p.id] || 0) + (Number(r.amount) || 0));
+    map[p.id] = round2((map[p.id] || 0) + baseAmount(r));
   });
   return map;
 }
@@ -5886,7 +6127,7 @@ function balanceAsOf(bookId, monthEnd) {
   state.records.forEach(r => {
     if (r.bookId !== bookId || r.exclude || r.date > monthEnd) return;
     if (r.type !== 'expense' && r.type !== 'income') return;
-    bal += (r.type === 'income' ? 1 : -1) * (Number(r.amount) || 0);
+    bal += (r.type === 'income' ? 1 : -1) * baseAmount(r);
   });
   state.transfers.forEach(t => {
     if ((t.date || '') > monthEnd) return;
@@ -5985,6 +6226,1550 @@ function assetOverviewHtml() {
     });
   }
 })();
+
+/* =============== v0.2.13 体验扩展版 =============== */
+/* ---------- 主题外观 ---------- */
+const THEME_OPTS = ['system', 'light', 'dark'];
+const systemDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function resolvedTheme() {
+  const t = state && state.theme;
+  if (t === 'light' || t === 'dark') return t;
+  return (systemDarkQuery && systemDarkQuery.matches) ? 'dark' : 'light';
+}
+function applyAppearance() {
+  if (!state) return;
+  const root = document.documentElement;
+  root.dataset.theme = resolvedTheme();
+  root.style.fontSize = (Number(state.fontScale) || 100) + '%';
+  root.classList.toggle('hc', !!state.highContrast);
+}
+function setTheme(theme) {
+  state.theme = THEME_OPTS.includes(theme) ? theme : 'system';
+  saveState();
+  applyAppearance();
+  renderMe();
+}
+function setFontScale(scale) {
+  const v = Number(scale);
+  state.fontScale = [100, 112, 124].includes(v) ? v : 100;
+  saveState();
+  applyAppearance();
+  renderMe();
+}
+function toggleHighContrast() {
+  state.highContrast = !state.highContrast;
+  saveState();
+  applyAppearance();
+  renderMe();
+  toast(state.highContrast ? '已开启高对比' : '已关闭高对比');
+}
+if (systemDarkQuery) {
+  try {
+    systemDarkQuery.addEventListener('change', () => {
+      if (state && (!state.theme || state.theme === 'system')) applyAppearance();
+    });
+  } catch (e) {}
+}
+
+/* ---------- 应用锁（本地 PIN，仅保存哈希，无法找回） ---------- */
+function hashPin(pin, salt) {
+  let h1 = 0x811c9dc5, h2 = 0x1000193;
+  const str = String(salt || '') + '|' + String(pin);
+  for (let round = 0; round < 600; round++) {
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i) + round;
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+      h2 = Math.imul(h2 + c, 2654435761) >>> 0;
+    }
+    h1 = (h1 ^ (h2 >>> 13)) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+function pinEnabled() { return !!(state && state.security && state.security.pinHash); }
+let lockBuffer = '';
+let lockMode = 'unlock';
+let lockEl = null;
+function buildLockOverlay() {
+  if (lockEl) return lockEl;
+  lockEl = document.createElement('div');
+  lockEl.id = 'lockOverlay';
+  lockEl.innerHTML = `<div class="lock-card">
+    <div class="lock-title">应用已锁定</div>
+    <div class="lock-sub" id="lockSub">请输入 PIN 码解锁</div>
+    <div class="lock-dots" id="lockDots"></div>
+    <div class="lock-msg" id="lockMsg"></div>
+    <div class="lock-pad">
+      ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" data-lock-k="${n}">${n}</button>`).join('')}
+      <button type="button" class="lock-ghost" data-lock-k="forgot">忘记?</button>
+      <button type="button" data-lock-k="0">0</button>
+      <button type="button" class="lock-ghost" data-lock-k="del">⌫</button>
+    </div>
+    <button type="button" class="lock-confirm" id="lockConfirm">解锁</button>
+  </div>`;
+  document.body.appendChild(lockEl);
+  lockEl.addEventListener('click', e => {
+    const k = e.target.closest('[data-lock-k]');
+    if (k) { onLockKey(k.dataset.lockK); return; }
+    if (e.target.closest('#lockConfirm')) submitLock();
+  });
+  return lockEl;
+}
+function lockMsg(text) { const el = document.getElementById('lockMsg'); if (el) el.textContent = text || ''; }
+function refreshLockDots() {
+  const sec = state.security || {};
+  const len = lockMode === 'unlock' ? (Number(sec.pinLen) || Math.max(4, lockBuffer.length)) : Math.max(4, Math.min(6, Math.max(lockBuffer.length, 4)));
+  const el = document.getElementById('lockDots');
+  if (!el) return;
+  let html = '';
+  for (let i = 0; i < len; i++) html += `<i class="${i < lockBuffer.length ? 'on' : ''}"></i>`;
+  el.innerHTML = html;
+}
+function showLock(mode) {
+  lockMode = mode || 'unlock';
+  lockBuffer = '';
+  buildLockOverlay();
+  const sub = document.getElementById('lockSub');
+  const confirmBtn = document.getElementById('lockConfirm');
+  if (lockMode === 'verify-off') {
+    if (sub) sub.textContent = '输入当前 PIN 以关闭应用锁';
+    if (confirmBtn) confirmBtn.textContent = '确定';
+  } else if (lockMode === 'verify-change') {
+    if (sub) sub.textContent = '输入当前 PIN 以修改';
+    if (confirmBtn) confirmBtn.textContent = '确定';
+  } else {
+    if (sub) sub.textContent = '请输入 PIN 码解锁（仅保存哈希，无法找回）';
+    if (confirmBtn) confirmBtn.textContent = '解锁';
+  }
+  lockMsg('');
+  refreshLockDots();
+  lockEl.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function hideLock() {
+  if (lockEl) lockEl.classList.remove('show');
+  document.body.style.overflow = '';
+}
+function onLockKey(k) {
+  if (k === 'del') {
+    lockBuffer = lockBuffer.slice(0, -1);
+    refreshLockDots();
+    return;
+  }
+  if (k === 'forgot') {
+    if (!confirm('PIN 无法找回。是否清空全部应用数据并关闭应用锁？\n（可先取消，回到应用后到数据管理导出备份再操作）')) return;
+    if (!confirm('再次确认：清空后本机账目无法恢复（若回收站数据也一并清除）')) return;
+    try {
+      const keepSnap = false;
+      state = defaultState();
+      state.trash = [];
+      state.security = { pinHash: '', pinSalt: '', pinLen: 0 };
+      applyAppearance();
+      saveState();
+      hideLock();
+      setTab('home');
+      render();
+      toast('已清空数据并关闭应用锁');
+    } catch (e) { showIssue('操作失败', e.message || '无法清空数据'); }
+    return;
+  }
+  if (!/^\d$/.test(k)) return;
+  if (lockBuffer.length >= 6) return;
+  lockBuffer += k;
+  refreshLockDots();
+  lockMsg('');
+  const sec = state.security || {};
+  if (lockMode === 'unlock' && lockBuffer.length === (Number(sec.pinLen) || 4)) submitLock();
+}
+function submitLock() {
+  const sec = state.security || {};
+  if (!sec.pinHash) { hideLock(); return; }
+  if (!lockBuffer) { lockMsg('请输入 PIN'); return; }
+  if (hashPin(lockBuffer, sec.pinSalt) !== sec.pinHash) {
+    lockMsg('PIN 不正确');
+    lockBuffer = '';
+    refreshLockDots();
+    haptic(20);
+    if (lockEl && animationsOn()) {
+      playAnimation(lockEl.querySelector('.lock-card'), [
+        { transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }
+      ], { duration: 220 });
+    }
+    return;
+  }
+  const mode = lockMode;
+  lockBuffer = '';
+  hideLock();
+  if (mode === 'verify-off') {
+    state.security = { pinHash: '', pinSalt: '', pinLen: 0 };
+    saveState();
+    if (tab === 'me') renderMe();
+    toast('已关闭应用锁');
+  } else if (mode === 'verify-change') {
+    openPinSheet();
+  } else {
+    toast('已解锁');
+  }
+}
+function openPinSheet() {
+  const a = document.getElementById('pinNew'); if (a) a.value = '';
+  const b = document.getElementById('pinConfirm'); if (b) b.value = '';
+  const sheet = document.getElementById('pinSheet');
+  if (!sheet) return;
+  sheet.classList.add('show');
+  $('#mask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closePinSheet() {
+  const sheet = document.getElementById('pinSheet');
+  if (sheet) sheet.classList.remove('show');
+  if (!sheetAnyOpen()) { $('#mask').classList.remove('show'); document.body.style.overflow = ''; }
+}
+function savePinSheet() {
+  const p1 = (document.getElementById('pinNew') || {}).value || '';
+  const p2 = (document.getElementById('pinConfirm') || {}).value || '';
+  if (!/^\d{4,6}$/.test(p1)) { toast('PIN 需为 4~6 位数字'); return; }
+  if (p1 !== p2) { toast('两次输入的 PIN 不一致'); return; }
+  const salt = uid() + Math.floor(Math.random() * 1e9).toString(36);
+  state.security = { pinHash: hashPin(p1, salt), pinSalt: salt, pinLen: p1.length };
+  saveState();
+  closePinSheet();
+  if (tab === 'me') renderMe();
+  toast('应用锁已开启，请牢记 PIN（无法找回）');
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (pinEnabled()) showLock('unlock');
+    try { if (typeof refreshAndroidPending === 'function') refreshAndroidPending(); } catch (e) {}
+  }
+});
+
+/* ---------- 多币种 ---------- */
+const CURRENCIES = [
+  { code: 'CNY', symbol: '¥', name: '人民币' }, { code: 'USD', symbol: '$', name: '美元' }, { code: 'EUR', symbol: '€', name: '欧元' },
+  { code: 'JPY', symbol: '¥', name: '日元' }, { code: 'HKD', symbol: 'HK$', name: '港币' }, { code: 'GBP', symbol: '£', name: '英镑' },
+  { code: 'KRW', symbol: '₩', name: '韩元' }, { code: 'AUD', symbol: 'A$', name: '澳元' }, { code: 'CAD', symbol: 'C$', name: '加元' }, { code: 'SGD', symbol: 'S$', name: '新加坡元' }
+];
+function currencyInfo(code) { return CURRENCIES.find(c => c.code === code) || CURRENCIES[0]; }
+function baseAmount(r) {
+  if (!r) return 0;
+  const fx = r.fxAmount != null ? Number(r.fxAmount) : (Number(r.amount) || 0) * (Number(r.rate) || 1);
+  return round2(fx);
+}
+function renderCurrencyOptions(sel) {
+  const el = document.getElementById('recCur');
+  if (!el) return;
+  el.innerHTML = CURRENCIES.map(c => `<option value="${c.code}">${c.code} ${c.symbol} ${c.name}</option>`).join('');
+  if (sel) el.value = sel;
+}
+function syncCurrencyUI() {
+  if (!draft || draft.type === 'transfer') return;
+  if (!draft.currency || !currencyInfo(draft.currency)) draft.currency = 'CNY';
+  if (!(Number(draft.rate) > 0)) draft.rate = 1;
+  const info = currencyInfo(draft.currency);
+  const amt = round2(calcExpr(draft.expr));
+  const fx = round2(amt * (Number(draft.rate) || 1));
+  const hint = document.getElementById('curFxHint');
+  if (hint) hint.textContent = draft.currency === 'CNY' ? '人民币本位币' : '≈ ¥' + fmt(fx);
+  const curSym = document.querySelector('.amt-line .cur');
+  if (curSym) curSym.textContent = info.symbol;
+}
+
+/* ---------- 账本类型：daily / savings / debt / credit ---------- */
+function bookKind(b) {
+  const k = b && b.kind;
+  return (k === 'savings' || k === 'debt' || k === 'credit') ? k : 'daily';
+}
+function bookKindLabel(b) {
+  return ({ daily: '常规', savings: '储蓄', debt: '借贷', credit: '信用' })[bookKind(b)];
+}
+function creditUsedOf(b) {
+  if (!b) return 0;
+  let used = Math.max(0, Number(b.openingBalance) || 0);
+  state.records.forEach(r => {
+    if (r.bookId !== b.id || r.exclude) return;
+    if (r.type === 'expense') used += baseAmount(r);
+    else if (r.type === 'income') used -= baseAmount(r);
+  });
+  state.transfers.forEach(t => {
+    if (t.fromBookId === b.id) used += Number(t.amount) || 0;
+    if (t.toBookId === b.id) used -= Number(t.amount) || 0;
+  });
+  return round2(Math.max(0, used));
+}
+function recordListHtml(r, opts) {
+  opts = opts || {};
+  const info = findCatInfo(r.type, r.catId);
+  let displayName = opts.name || info.cat.name;
+  if (!opts.name && info.parent) displayName = `${info.parent.name} - ${info.cat.name}`;
+  let amtCls = 'exp';
+  if (r.exclude) amtCls = 'gray';
+  else if (r.type === 'income') amtCls = 'inc';
+  const time = opts.showTime ? `<div class="rec-time">${esc(formatEntryTime({ date: r.date, ts: r.ts }))}</div>` : '';
+  const tagBadges = (Array.isArray(r.tags) ? r.tags : []).map(t => `<span class="badge tag-badge">#${esc(t)}</span>`).join('');
+  const reimbBadge = r.reimburse === 'pending' ? '<span class="badge reimb-badge pending">待报销</span>' : (r.reimburse === 'done' ? '<span class="badge reimb-badge done">已报销</span>' : '');
+  const curInfo = currencyInfo(r.currency || 'CNY');
+  const fxNote = (r.currency && r.currency !== 'CNY') ? `<div class="rec-time">≈ ¥${fmt(baseAmount(r))}（${esc(r.currency)} 汇率 ${Number(r.rate) || 1}）</div>` : '';
+  return `<div class="rec-item" data-rid="${r.id}">
+    <div class="icon-box" style="color:${r.exclude ? 'var(--sub)' : (r.type === 'expense' ? 'var(--expense)' : 'var(--income)')}">${getSvg(info.cat.icon)}</div>
+    <div class="rec-main">
+      <div class="rec-name">${esc(displayName)}${r.feeRecord ? '<span class="transfer-tag">转账</span>' : ''}${r.interest ? '<span class="badge reimb-badge done">收益</span>' : ''}${r.exclude ? '<span class="exclude-tag">不计</span>' : ''}${reimbBadge}${tagBadges}</div>
+      ${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ''}
+      ${time}${fxNote}
+    </div>
+    <div class="rec-amt ${amtCls}">${r.type === 'expense' ? '-' : '+'}${curInfo.code === 'CNY' ? '¥' : curInfo.symbol}${fmt(r.amount)}</div>
+  </div>`;
+}
+
+/* ---------- 账本弹层扩展 ---------- */
+function renderBookKindFields() {
+  if (!bookDraft) return;
+  $$('#bookKindPick .kind-opt').forEach(el => el.classList.toggle('on', el.dataset.kind === bookDraft.kind));
+  const k = bookDraft.kind;
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
+  show('bookDailyFields', k === 'daily');
+  show('bookSavingsFields', k === 'savings');
+  show('bookDebtFields', k === 'debt');
+  show('bookCreditFields', k === 'credit');
+}
+function setBookKind(kind) {
+  if (!bookDraft || bookDraft.kind === kind) return;
+  bookDraft.kind = kind;
+  if (!bookDraft.id) {
+    if (kind === 'savings' && bookDraft.icon === 'book') bookDraft.icon = 'wallet';
+    if (kind === 'daily' && bookDraft.icon === 'wallet') bookDraft.icon = 'book';
+    if (kind === 'credit' && bookDraft.icon === 'book') bookDraft.icon = 'wallet';
+    $('#bookIconBtn').innerHTML = getSvg(bookDraft.icon);
+  }
+  renderBookKindFields();
+}
+function parseSubGoals(text) {
+  const out = [];
+  String(text || '').split(/\n+/).forEach(line => {
+    const parts = line.split(/[,，:：\s]+/).filter(Boolean);
+    if (!parts.length) return;
+    const target = parts.length > 1 ? round2(parts[parts.length - 1].replace(/[^\d.]/g, '')) : 0;
+    const name = (parts.length > 1 ? parts.slice(0, -1).join(' ') : parts[0]).trim().slice(0, 12);
+    if (name) out.push({ id: 'sg_' + uid(), name, target: target > 0 ? target : 0 });
+  });
+  return out.slice(0, 8);
+}
+function openBookSheet(editId) {
+  let b = null;
+  if (editId) {
+    b = state.books.find(x => x.id === editId);
+    if (!b) return;
+    bookDraft = {
+      id: b.id, name: b.name, icon: b.icon, kind: bookKind(b),
+      budget: Math.max(0, Number(b.budget) || 0),
+      savingGoal: Math.max(0, Number(b.savingGoal) || 0),
+      goalName: b.goalName || '',
+      openingBalance: Math.max(0, Number(b.openingBalance) || 0),
+      subGoals: Array.isArray(b.subGoals) ? b.subGoals : [],
+      debtType: b.debtType || 'receivable', counterparty: b.counterparty || '', dueDate: b.dueDate || '',
+      creditLimit: Math.max(0, Number(b.creditLimit) || 0), billDay: b.billDay || 1, repayDay: b.repayDay || 20,
+      billPaid: !!b.billPaid
+    };
+    $('#bookTitle').textContent = '编辑账本';
+  } else {
+    bookDraft = {
+      id: null, name: '', icon: 'book', kind: 'daily', budget: 0, savingGoal: 0, goalName: '', openingBalance: 0,
+      subGoals: [], debtType: 'receivable', counterparty: '', dueDate: '',
+      creditLimit: 0, billDay: 1, repayDay: 20, billPaid: false
+    };
+    $('#bookTitle').textContent = '新建账本';
+  }
+  $('#kindIconDaily').innerHTML = getSvg('book');
+  $('#kindIconSavings').innerHTML = getSvg('wallet');
+  $('#bookIconBtn').innerHTML = getSvg(bookDraft.icon);
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setVal('bookNameInput', bookDraft.name);
+  setVal('bookBudgetInput', bookDraft.budget > 0 ? bookDraft.budget : '');
+  setVal('bookGoalNameInput', bookDraft.goalName);
+  setVal('bookGoalInput', bookDraft.savingGoal > 0 ? bookDraft.savingGoal : '');
+  setVal('bookOpeningInput', bookDraft.openingBalance > 0 ? bookDraft.openingBalance : '');
+  setVal('bookSubGoalsInput', (bookDraft.subGoals || []).map(g => g.name + (g.target > 0 ? ',' + g.target : '')).join('\n'));
+  setVal('bookDebtType', bookDraft.debtType);
+  setVal('bookCounterparty', bookDraft.counterparty);
+  setVal('bookDueDate', bookDraft.dueDate);
+  setVal('bookCreditLimit', bookDraft.creditLimit > 0 ? bookDraft.creditLimit : '');
+  setVal('bookCreditBillDay', bookDraft.billDay);
+  setVal('bookCreditRepayDay', bookDraft.repayDay);
+  setVal('bookCreditOpening', bookDraft.openingBalance > 0 ? bookDraft.openingBalance : '');
+  renderBookKindFields();
+  $('#mask').classList.add('show');
+  $('#bookSheet').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function saveBook() {
+  if (!bookDraft) return;
+  const name = $('#bookNameInput').value.trim();
+  if (!name) { toast('请输入账本名称'); return; }
+  const kind = ['daily', 'savings', 'debt', 'credit'].includes(bookDraft.kind) ? bookDraft.kind : 'daily';
+  const budget = Math.max(0, round2($('#bookBudgetInput').value));
+  const savingGoal = Math.max(0, round2($('#bookGoalInput').value));
+  const goalName = $('#bookGoalNameInput').value.trim().slice(0, 12) || '储蓄目标';
+  const subGoals = parseSubGoals($('#bookSubGoalsInput') ? $('#bookSubGoalsInput').value : '');
+  const debtType = ($('#bookDebtType') || {}).value === 'payable' ? 'payable' : 'receivable';
+  const counterparty = (($('#bookCounterparty') || {}).value || '').trim().slice(0, 12);
+  const dueDate = ($('#bookDueDate') || {}).value || '';
+  const creditLimit = Math.max(0, round2(($('#bookCreditLimit') || {}).value));
+  const billDay = Math.min(28, Math.max(1, Math.round(Number(($('#bookCreditBillDay') || {}).value) || 1)));
+  const repayDay = Math.min(28, Math.max(1, Math.round(Number(($('#bookCreditRepayDay') || {}).value) || 20)));
+  const openSavings = Math.max(0, round2($('#bookOpeningInput').value));
+  const openCredit = Math.max(0, round2(($('#bookCreditOpening') || {}).value));
+  const saveTo = (b) => {
+    b.name = name.slice(0, 12);
+    b.icon = bookDraft.icon;
+    b.kind = kind;
+    if (!Array.isArray(b.subGoals)) b.subGoals = [];
+    if (kind === 'daily') {
+      b.budget = budget;
+    } else if (kind === 'savings') {
+      b.savingGoal = savingGoal;
+      b.goalName = goalName;
+      b.openingBalance = openSavings;
+      b.subGoals = subGoals;
+    } else if (kind === 'debt') {
+      b.debtType = debtType;
+      b.counterparty = counterparty;
+      b.dueDate = dueDate;
+    } else if (kind === 'credit') {
+      b.creditLimit = creditLimit;
+      b.billDay = billDay;
+      b.repayDay = repayDay;
+      b.openingBalance = openCredit;
+      if (typeof b.billPaid !== 'boolean') b.billPaid = false;
+    }
+  };
+  if (bookDraft.id) {
+    const b = state.books.find(x => x.id === bookDraft.id);
+    if (b) saveTo(b);
+    saveState();
+    closeBookSheet();
+    render();
+    if (dataSheetOpen) renderDataSheet();
+    toast('已保存');
+  } else {
+    const b = { id: uid(), name: name.slice(0, 12), icon: bookDraft.icon, kind, budget: 0, savingGoal: 0, goalName: '', openingBalance: 0, subGoals: [], debtType: 'receivable', counterparty: '', dueDate: '', creditLimit: 0, billDay: 1, repayDay: 20, billPaid: false };
+    saveTo(b);
+    state.books.push(b);
+    state.currentBookId = b.id;
+    saveState();
+    closeBookSheet();
+    render();
+    if (dataSheetOpen) renderDataSheet();
+    toast('已创建');
+  }
+}
+
+/* ---------- 首页预算/储蓄/借贷/信用卡片与合计 ---------- */
+function sumBookRecords(bookId, type) {
+  return sumOf(state.records.filter(r => r.bookId === bookId && r.type === type && !r.exclude));
+}
+function homePlanHtml(book) {
+  const k = bookKind(book);
+  if (k === 'savings') {
+    const bal = bookBalance(book.id);
+    const goal = Math.max(0, Number(book.savingGoal) || 0);
+    const goalName = book.goalName || '储蓄目标';
+    const subGoals = Array.isArray(book.subGoals) ? book.subGoals : [];
+    const yieldTotal = sumOf(state.records.filter(r => r.bookId === book.id && r.interest));
+    const subHtml = subGoals.length ? `<div class="subgoal-list">${subGoals.map(g => {
+      const t = Number(g.target) || 0;
+      const p = t > 0 ? Math.max(0, Math.min(100, bal / t * 100)) : 0;
+      return `<div class="subgoal-row"><span class="sg-name">${esc(g.name)}</span><span class="sg-bar"><i style="width:${p.toFixed(0)}%"></i></span><span class="sg-amt">¥${fmt(t)}</span></div>`;
+    }).join('')}</div>` : '';
+    const yieldLine = `<div class="plan-sub" style="margin-top:4px"><span>累计收益 ¥${fmt(yieldTotal)}</span><button class="plan-link" data-savings-yield="1">记收益</button></div>`;
+    if (!goal) {
+      const savedName = book.goalName && book.goalName !== '储蓄目标' ? book.goalName : '';
+      return `<div class="plan-box savings">
+        <div class="plan-top"><span class="plan-title">储蓄目标</span><span class="plan-top-right"><button class="plan-link" data-open-book="1">去设置</button></span></div>
+        <div class="plan-sub"><span>当前余额 ¥${fmt(bal)}</span><span>目标金额未设置</span></div>
+        <div class="plan-note">${savedName ? `目标名称：${esc(savedName)}` : '还没有填写目标名称'}</div>
+        ${subHtml}${yieldLine}
+      </div>`;
+    }
+    const pct = Math.max(0, Math.min(100, bal / goal * 100));
+    const reached = bal >= goal;
+    return `<div class="plan-box savings">
+      <div class="plan-top">
+        <span class="plan-title">${esc(goalName)}</span>
+        <span class="plan-top-right"><span class="plan-value">${reached ? '已达成' : pct.toFixed(0) + '%'}</span><button class="plan-link" data-open-book="1">修改</button></span>
+      </div>
+      <div class="plan-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="plan-sub"><span>当前余额 ¥${fmt(Math.max(0, bal))}</span><span>目标 ¥${fmt(goal)}</span></div>
+      ${subHtml}${yieldLine}
+    </div>`;
+  }
+  if (k === 'debt') {
+    const bal = bookBalance(book.id);
+    const payable = book.debtType === 'payable';
+    const lent = sumOf(state.records.filter(r => r.bookId === book.id && r.type === 'expense' && !r.exclude));
+    const got = sumOf(state.records.filter(r => r.bookId === book.id && r.type === 'income' && !r.exclude));
+    return `<div class="plan-box debt">
+      <div class="plan-top">
+        <span class="plan-title">${payable ? '应付（借入）' : '应收（借出）'}</span>
+        <span class="plan-top-right"><span class="plan-value">${payable ? '应付' : '应收'} ¥${fmt(bal)}</span><button class="plan-link" data-open-book="1">修改</button></span>
+      </div>
+      <div class="plan-sub"><span>支出 ¥${fmt(lent)} · 收入 ¥${fmt(got)}</span><span>${book.counterparty ? esc(book.counterparty) : '未填对方'}${book.dueDate ? ' · 到期 ' + esc(book.dueDate) : ''}</span></div>
+      <div class="plan-note">用支出记录借出 / 还款，用收入记录收回 / 借入；转入转出同样计入余额。</div>
+    </div>`;
+  }
+  if (k === 'credit') {
+    const used = creditUsedOf(book);
+    const limit = Math.max(0, Number(book.creditLimit) || 0);
+    const avail = limit > 0 ? Math.max(0, round2(limit - used)) : 0;
+    const pct = limit > 0 ? Math.min(100, used / limit * 100) : 0;
+    const monthSpent = sumOf(state.records.filter(r => r.bookId === book.id && r.type === 'expense' && !r.exclude && r.date.startsWith(currentMonth)));
+    return `<div class="plan-box credit ${pct >= 90 ? 'over' : ''}">
+      <div class="plan-top">
+        <span class="plan-title">信用账本 · ${book.billPaid ? '本期已还' : '本期未还'}</span>
+        <span class="plan-top-right"><span class="plan-value">已用 ¥${fmt(used)}</span><button class="plan-link" data-open-book="1">修改</button></span>
+      </div>
+      <div class="plan-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="plan-sub"><span>可用额度 ¥${fmt(avail)} / 额度 ¥${fmt(limit)}</span><span>账单日 ${book.billDay || 1} 号 · 还款日 ${book.repayDay || 20} 号</span></div>
+      <div class="plan-sub" style="margin-top:4px"><span>本期消费 ¥${fmt(monthSpent)}</span><button class="plan-link" data-credit-paid="1">${book.billPaid ? '标记未还' : '标记已还'}</button></div>
+    </div>`;
+  }
+  const budget = Math.max(0, Number(book.budget) || 0);
+  const catBudgetTotal = totalParentBudget(book.id);
+  const effective = budget > 0 ? budget : catBudgetTotal;
+  if (!effective) {
+    return `<div class="plan-box">
+      <div class="plan-top"><span class="plan-title">月度预算</span><span class="plan-top-right"><button class="plan-link" data-open-budget="1">预算设置</button></span></div>
+      <div class="plan-sub"><span>设置总预算或分类预算后掌握消费节奏</span><span>未设置</span></div>
+    </div>`;
+  }
+  const carryIn = budgetCarryIn(book.id, currentMonth);
+  const spent = monthlyBudgetSpent(book.id, currentMonth);
+  const remain = round2(carryIn + effective - spent);
+  const pct = Math.max(0, Math.min(100, spent / effective * 100));
+  const over = remain < 0;
+  const left = Math.abs(remain);
+  const rate = effective > 0 ? (spent / effective * 100).toFixed(0) : '0';
+  return `<div class="plan-box ${over ? 'over' : ''}">
+    <div class="plan-top">
+      <span class="plan-title">月度预算</span>
+      <span class="plan-top-right"><span class="plan-value">${over ? `超支 ¥${fmt(left)}` : `剩余 ¥${fmt(left)}`}</span><button class="plan-link" data-open-budget="1">预算设置</button></span>
+    </div>
+    <div class="plan-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+    <div class="plan-sub"><span>已用 ¥${fmt(spent)} · 执行率 ${rate}%</span><span>预算 ¥${fmt(effective)}${carryIn ? ' · 结转 ' + (carryIn >= 0 ? '+' : '-') + '¥' + fmt(Math.abs(carryIn)) : ''}</span></div>
+  </div>`;
+}
+function homeSumRowHtml(book) {
+  const k = bookKind(book);
+  if (k === 'savings') {
+    const net = bookNet(book.id);
+    const tt = bookTransferTotals(book.id);
+    return `<div class="sum-row">
+      <div><div class="sum-label">总结余</div><div class="sum-val" id="homeSumSavingsNet" data-val="${net}">${fmt(net)}</div></div>
+      <div><div class="sum-label">累计转入</div><div class="sum-val" id="homeSumIn" data-val="${tt.inc}">${fmt(tt.inc)}</div></div>
+      <div><div class="sum-label">累计转出</div><div class="sum-val" id="homeSumOut" data-val="${tt.out}">${fmt(tt.out)}</div></div>
+    </div>`;
+  }
+  if (k === 'debt') {
+    const bal = bookBalance(book.id);
+    const exp = sumBookRecords(book.id, 'expense');
+    const inc = sumBookRecords(book.id, 'income');
+    return `<div class="sum-row">
+      <div><div class="sum-label">${book.debtType === 'payable' ? '应付余额' : '应收余额'}</div><div class="sum-val" id="homeDebtBal" data-val="${bal}">${fmt(bal)}</div></div>
+      <div><div class="sum-label">支出合计</div><div class="sum-val" id="homeDebtExp" data-val="${exp}">${fmt(exp)}</div></div>
+      <div><div class="sum-label">收入合计</div><div class="sum-val" id="homeDebtInc" data-val="${inc}">${fmt(inc)}</div></div>
+    </div>`;
+  }
+  if (k === 'credit') {
+    const used = creditUsedOf(book);
+    const limit = Math.max(0, Number(book.creditLimit) || 0);
+    const avail = limit > 0 ? Math.max(0, round2(limit - used)) : 0;
+    const monthSpent = sumOf(state.records.filter(r => r.bookId === book.id && r.type === 'expense' && !r.exclude && r.date.startsWith(currentMonth)));
+    return `<div class="sum-row">
+      <div><div class="sum-label">已用额度</div><div class="sum-val" id="homeCreditUsed" data-val="${used}">${fmt(used)}</div></div>
+      <div><div class="sum-label">可用额度</div><div class="sum-val" id="homeCreditAvail" data-val="${avail}">${fmt(avail)}</div></div>
+      <div><div class="sum-label">本期消费</div><div class="sum-val" id="homeCreditMonth" data-val="${monthSpent}">${fmt(monthSpent)}</div></div>
+    </div>`;
+  }
+  const { exp, inc } = homeSums();
+  return `<div class="sum-row">
+    <div><div class="sum-label">支出</div><div class="sum-val" id="homeSumExp" data-val="${exp}">${fmt(exp)}</div></div>
+    <div><div class="sum-label">收入</div><div class="sum-val" id="homeSumInc" data-val="${inc}">${fmt(inc)}</div></div>
+    <div><div class="sum-label">结余</div><div class="sum-val" id="homeSumNet" data-val="${inc - exp}">${fmt(inc - exp)}</div></div>
+  </div>`;
+}
+
+/* ---------- 转账规则模板与定期转账 ---------- */
+function renderTransferRulesBar() {
+  const bar = document.getElementById('trRuleBar');
+  if (!bar) return;
+  const rules = state.transferRules || [];
+  const chips = rules.map(tr =>
+    `<span class="tpl-chip" data-rule-apply="${tr.id}">${esc(tr.name)} <b>¥${fmt(tr.amount)}</b>${tr.fee > 0 ? ' +费' + fmt(tr.fee) : ''}<i class="rule-x" data-rule-del="${tr.id}">×</i></span>`).join('');
+  bar.innerHTML = chips + `<button type="button" class="tpl-chip add" data-rule-save="1">＋ 存为转账规则</button><button type="button" class="tpl-chip add" data-rule-recurring="1">设为每月定期</button>`;
+}
+function applyTransferRule(id) {
+  if (!draft || draft.type !== 'transfer') return;
+  const tr = (state.transferRules || []).find(x => x.id === id);
+  if (!tr) return;
+  if (!state.books.some(b => b.id === tr.fromBookId) || !state.books.some(b => b.id === tr.toBookId)) { toast('规则关联的账本已不存在'); return; }
+  draft.fromBookId = tr.fromBookId;
+  draft.toBookId = tr.toBookId;
+  draft.expr = String(round2(tr.amount));
+  draft.fee = Math.max(0, round2(tr.fee));
+  draft.note = tr.note || '';
+  renderTransferArea();
+  const noteEl = document.getElementById('recNote');
+  if (noteEl) noteEl.value = draft.note;
+  updateAmountDisplay();
+  toast('已套用转账规则');
+}
+function saveTransferRule() {
+  if (!draft || draft.type !== 'transfer') return;
+  const fromSel = document.getElementById('trFrom'), toSel = document.getElementById('trTo');
+  const fromBookId = (fromSel && fromSel.value) || draft.fromBookId;
+  const toBookId = (toSel && toSel.value) || draft.toBookId;
+  const amount = round2(calcExpr(draft.expr || ''));
+  if (!(amount > 0)) { toast('请先输入转账金额'); return; }
+  if (!fromBookId || !toBookId || fromBookId === toBookId) { toast('请选择不同的转出和转入账本'); return; }
+  const fee = transferFeeEligible(fromBookId, toBookId) ? Math.max(0, round2(($('#trFee') || {}).value || 0)) : 0;
+  const note = (($('#recNote') || {}).value || '').trim();
+  if (!Array.isArray(state.transferRules)) state.transferRules = [];
+  if (state.transferRules.some(tr => tr.fromBookId === fromBookId && tr.toBookId === toBookId && tr.amount === amount && tr.fee === fee && (tr.note || '') === note)) { toast('已有相同规则'); return; }
+  state.transferRules.push({ id: 'tr_' + uid(), name: getBook(fromBookId).name + ' → ' + getBook(toBookId).name, fromBookId, toBookId, amount, fee, note });
+  saveState();
+  renderTransferRulesBar();
+  toast('已存为转账规则');
+}
+function createRecurringTransfer() {
+  if (!draft || draft.type !== 'transfer') return;
+  const fromSel = document.getElementById('trFrom'), toSel = document.getElementById('trTo');
+  const fromBookId = (fromSel && fromSel.value) || draft.fromBookId;
+  const toBookId = (toSel && toSel.value) || draft.toBookId;
+  const amount = round2(calcExpr(draft.expr || ''));
+  if (!(amount > 0)) { toast('请先输入转账金额'); return; }
+  if (!fromBookId || !toBookId || fromBookId === toBookId) { toast('请选择不同的转出和转入账本'); return; }
+  const fee = transferFeeEligible(fromBookId, toBookId) ? Math.max(0, round2(($('#trFee') || {}).value || 0)) : 0;
+  const note = (($('#recNote') || {}).value || '').trim();
+  if (!Array.isArray(state.recurring)) state.recurring = [];
+  state.recurring.push({ id: 'rc_' + uid(), type: 'transfer', fromBookId, toBookId, fee, amount, catId: '', bookId: fromBookId, note, cycle: 'monthly', customDays: 30, startDate: todayStr(), nextDate: todayStr(), mode: 'manual', remindDays: 1, paused: false, createdAt: Date.now() });
+  saveState();
+  closeAddSheet();
+  render();
+  toast('已设为每月定期转账（待确认中）');
+}
+function renderTransferArea() {
+  if (!draft || draft.type !== 'transfer') return;
+  if (!state.books.some(b => b.id === draft.fromBookId)) draft.fromBookId = state.currentBookId;
+  if (!state.books.some(b => b.id === draft.toBookId)) draft.toBookId = nextTransferBookId(draft.fromBookId);
+  if (draft.fromBookId === draft.toBookId) draft.toBookId = nextTransferBookId(draft.fromBookId);
+  const options = state.books.map(b => `<option value="${b.id}">${esc(b.name)} · ${bookKindLabel(b)}</option>`).join('');
+  const fromSel = $('#trFrom'), toSel = $('#trTo');
+  fromSel.innerHTML = options; toSel.innerHTML = options;
+  fromSel.value = draft.fromBookId; toSel.value = draft.toBookId;
+  fromSel.onchange = () => {
+    draft.fromBookId = fromSel.value;
+    if (draft.toBookId === draft.fromBookId) { draft.toBookId = nextTransferBookId(draft.fromBookId); toSel.value = draft.toBookId; }
+    updateTransferFeeUI();
+  };
+  toSel.onchange = () => {
+    draft.toBookId = toSel.value;
+    if (draft.fromBookId === draft.toBookId) { draft.fromBookId = nextTransferBookId(draft.toBookId); fromSel.value = draft.fromBookId; }
+    updateTransferFeeUI();
+  };
+  $('#trMid').innerHTML = getSvg('transfer');
+  $('#trFee').value = Number(draft.fee) > 0 ? draft.fee : '';
+  renderTransferRulesBar();
+  updateTransferFeeUI();
+}
+
+/* ---------- 周期记账（含转账）覆盖 ---------- */
+function recurringLabel(it) {
+  if (!it) return '';
+  const cyc = it.cycle === 'custom' ? `每 ${Math.max(1, Number(it.customDays) || 1)} 天` : (RECURRING_CYCLES[it.cycle] || '每月');
+  return cyc + (it.mode === 'auto' ? ' · 自动入账' : ' · 手动确认');
+}
+function recurringInfoHtml(it) {
+  if (it.type === 'transfer') {
+    return `转账 ¥${fmt(it.amount)} · ${esc(getBook(it.fromBookId).name)} → ${esc(getBook(it.toBookId).name)}${it.note ? ' · ' + esc(it.note) : ''}`;
+  }
+  const info = findCatInfo(it.type, it.catId);
+  const catName = info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name;
+  return `${it.type === 'income' ? '收入' : '支出'} ¥${fmt(it.amount)} · ${esc(catName)}${it.note ? ' · ' + esc(it.note) : ''}`;
+}
+function processRecurring() {
+  if (recurringBusy || !state) return false;
+  if (!Array.isArray(state.recurring)) { state.recurring = []; return false; }
+  recurringBusy = true;
+  let changed = false;
+  try {
+    const today = todayStr();
+    state.recurring.forEach(it => {
+      if (!it || it.paused || it.mode !== 'auto' || !it.nextDate) return;
+      let guard = 0;
+      while (it.nextDate <= today && guard < 60) {
+        const occDate = it.nextDate;
+        const dup = state.records.some(r => r.recurringId === it.id && r.recurringDate === occDate) || state.transfers.some(t => t.recurringId === it.id && t.recurringDate === occDate);
+        if (!dup && Number(it.amount) > 0) {
+          if (it.type === 'transfer') {
+            if (state.books.some(b => b.id === it.fromBookId) && state.books.some(b => b.id === it.toBookId) && it.fromBookId !== it.toBookId) {
+              state.transfers.push({ id: uid(), fromBookId: it.fromBookId, toBookId: it.toBookId, amount: round2(it.amount), fee: Math.max(0, round2(it.fee)), date: occDate, note: it.note || '', ts: Date.now(), source: 'recurring', recurringId: it.id, recurringDate: occDate });
+              changed = true;
+            }
+          } else if (it.catId && state.books.some(b => b.id === it.bookId)) {
+            state.records.push({
+              id: uid(), bookId: it.bookId, type: it.type === 'income' ? 'income' : 'expense',
+              amount: round2(it.amount), catId: it.catId, date: occDate, note: it.note || '',
+              exclude: false, ts: Date.now(), source: 'recurring', tags: [], reimburse: '',
+              currency: 'CNY', rate: 1, fxAmount: round2(it.amount),
+              recurringId: it.id, recurringDate: occDate
+            });
+            changed = true;
+          }
+        }
+        it.nextDate = nextOccurrence(occDate, it.cycle, it.customDays);
+        changed = true;
+        guard++;
+      }
+    });
+    if (changed) saveState({ skipAfter: true });
+  } finally { recurringBusy = false; }
+  return changed;
+}
+function handlePendingAction(act, id) {
+  const it = (state.recurring || []).find(x => x.id === id);
+  if (!it) { toast('周期记账不存在'); return; }
+  const occDate = it.nextDate;
+  if (act === 'confirm') {
+    if (it.type === 'transfer') {
+      const dup = state.transfers.some(t => t.recurringId === it.id && t.recurringDate === occDate);
+      if (!dup) {
+        if (!state.books.some(b => b.id === it.fromBookId) || !state.books.some(b => b.id === it.toBookId)) { toast('关联账本不存在'); return; }
+        state.transfers.push({ id: uid(), fromBookId: it.fromBookId, toBookId: it.toBookId, amount: round2(it.amount), fee: Math.max(0, round2(it.fee)), date: occDate, note: it.note || '', ts: Date.now(), source: 'recurring', recurringId: it.id, recurringDate: occDate });
+      }
+      reconcileTransferFeeRecords();
+    } else {
+      const dup = state.records.some(r => r.recurringId === it.id && r.recurringDate === occDate);
+      if (!dup) {
+        if (!it.amount || !it.catId) { toast('周期记账配置不完整'); return; }
+        state.records.push({
+          id: uid(), bookId: it.bookId, type: it.type, amount: round2(it.amount), catId: it.catId,
+          date: occDate, note: it.note || '', exclude: false, ts: Date.now(), source: 'recurring',
+          tags: [], reimburse: '', currency: 'CNY', rate: 1, fxAmount: round2(it.amount),
+          recurringId: it.id, recurringDate: occDate
+        });
+      }
+    }
+    it.nextDate = nextOccurrence(occDate, it.cycle, it.customDays);
+    saveState();
+    render();
+    toast('已确认入账');
+  } else if (act === 'skip') {
+    it.nextDate = nextOccurrence(occDate, it.cycle, it.customDays);
+    saveState();
+    render();
+    toast('已跳过本期');
+  }
+}
+function recurringManageHtml() {
+  const list = state.recurring || [];
+  if (!list.length) return '<div class="trash-empty">还没有周期记账。可按每天 / 每周 / 每月 / 每年 / 自定义天数自动或手动确认入账。</div>';
+  return list.map(it => {
+    const info = findCatInfo(it.type, it.catId);
+    const catName = info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name;
+    return `<div class="rec-manage-row">
+      <div class="rec-manage-main">
+        <div class="rec-manage-name">${it.type === 'transfer' ? '<span class="transfer-tag">转账</span>' : (it.type === 'income' ? '收' : '支') + ' ¥' + fmt(it.amount) + ' · ' + esc(catName)}${it.paused ? ' <span class="badge reimb-badge pending">已暂停</span>' : ''}</div>
+        <div class="rec-manage-meta">${esc(recurringLabel(it))} · 下次 ${esc(it.nextDate || '-')}</div>
+      </div>
+      ${it.type !== 'transfer' ? `<button class="mini-btn" data-rct-act="edit" data-rid="${it.id}">编辑</button>` : ''}
+      <button class="mini-btn" data-rct-act="pause" data-rid="${it.id}">${it.paused ? '继续' : '暂停'}</button>
+      <button class="mini-btn" data-rct-act="skip" data-rid="${it.id}">跳过</button>
+      <button class="mini-btn danger" data-rct-act="del" data-rid="${it.id}">删除</button>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- 分类隐藏 / 合并 / 拖拽排序 ---------- */
+function renderCatGrid() {
+  const parents = (state.categories[draft.type] || []).filter(p => !p.hidden);
+  const curParentId = currentParentId();
+  const showCur = parents.some(p => p.id === curParentId);
+  $('#catGrid').innerHTML = (showCur && curParentId ? parents : parents).map(p => `
+    <button class="cat-item ${p.id === curParentId ? 'active' : ''}" data-pcat="${p.id}">
+      <span class="cat-ic" style="color:${draft.type === 'expense' ? 'var(--text)' : 'var(--income)'}">${getSvg(p.icon)}</span>
+      <span class="cat-nm">${esc(p.name)}</span>
+    </button>`).join('');
+}
+function renderSubChips() {
+  const parents = (state.categories[draft.type] || []).filter(p => !p.hidden);
+  const expanded = parents.find(p => p.id === draft.expandedId);
+  let subHtml = '';
+  if (expanded && expanded.children && expanded.children.length) {
+    const kids = expanded.children.filter(c => !c.hidden);
+    if (kids.length) {
+      subHtml = `<div class="sub-cat-bar">
+        ${kids.map(c => `
+          <button class="sub-chip ${draft.catId === c.id ? 'active' : ''}" data-schip="${c.id}">
+            <span style="color:var(--text)">${getSvg(c.icon)}</span><span>${esc(c.name)}</span>
+          </button>`).join('')}
+      </div>`;
+    }
+  }
+  $('#subCatBar').innerHTML = subHtml;
+}
+function catOptionsHtml(type, selectedId) {
+  let html = '';
+  (state.categories[type] || []).forEach(p => {
+    if (!p.hidden) html += `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${esc(p.name)}</option>`;
+    (p.children || []).forEach(c => {
+      if (c.hidden) return;
+      html += `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>　${esc(p.name)} / ${esc(c.name)}</option>`;
+    });
+  });
+  return html;
+}
+function renderCatManager(type) {
+  const cats = state.categories[type] || [];
+  if (!cats.length) return '<div class="empty-small">还没有分类</div>';
+  return cats.map(p => {
+    const subs = p.children || [];
+    const isOpen = expandedCats.has(p.id);
+    const adding = subAddParentId === p.id;
+    const subRows = subs.length ? subs.map(c => `
+      <div class="subcat-row ${c.hidden ? 'cat-hidden' : ''}" draggable="true" data-drag-cat="${c.id}" data-drag-pid="${p.id}" data-drag-parent="0">
+        <span class="drag-handle" aria-hidden="true">⋮⋮</span>
+        <span class="cat-ic-sm" style="color:#555">${getSvg(c.icon)}</span>
+        <span class="subcat-nm">${esc(c.name)}${c.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
+        <button class="mini-btn" data-act="editsub" data-pid="${p.id}" data-cid="${c.id}">编辑</button>
+        <button class="mini-btn" data-act="hidesub" data-pid="${p.id}" data-cid="${c.id}">${c.hidden ? '显示' : '隐藏'}</button>
+        <button class="mini-btn" data-act="mergesub" data-pid="${p.id}" data-cid="${c.id}">合并</button>
+        <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
+      </div>`).join('') : '';
+    return `<div class="cat-block ${isOpen ? 'open' : ''} ${p.hidden ? 'cat-hidden' : ''}" id="catblock-${p.id}">
+      <div class="cat-row" draggable="true" data-drag-cat="${p.id}" data-drag-parent="1">
+        <span class="drag-handle" aria-hidden="true">⋮⋮</span>
+        <button class="cat-fold" data-act="togglecat" data-pid="${p.id}">
+          <span class="fold-arrow" style="transform:rotate(${isOpen ? '90deg' : '0deg'})">▶</span>
+          <span class="cat-ic-sm" style="color:#111">${getSvg(p.icon)}</span>
+          <span class="nm">${esc(p.name)}${p.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
+          ${subs.length ? `<span class="sub-cnt">${subs.length}</span>` : ''}
+        </button>
+        <button class="mini-btn" data-act="editcat" data-pid="${p.id}">编辑</button>
+        <button class="mini-btn" data-act="hidecat" data-pid="${p.id}">${p.hidden ? '显示' : '隐藏'}</button>
+        <button class="mini-btn" data-act="mergecat" data-pid="${p.id}">合并</button>
+        <button class="mini-btn" data-act="addsub" data-pid="${p.id}">＋子类</button>
+        <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
+      </div>
+      <div class="subcat-rows" ${isOpen ? '' : 'hidden'}>${subRows}</div>
+      ${adding ? `
+        <div class="add-sub-row">
+          <button class="ic icon-inp" id="subIconInput" data-icon="" style="background:#fff;border:1px solid #EAEAEA;display:flex;justify-content:center;align-items:center;color:#111;">${getSvg('other')}</button>
+          <input id="subNameInput" placeholder="子分类名称" maxlength="6">
+          <button class="mini-btn primary" data-act="savesub" data-pid="${p.id}">确定</button>
+          <button class="mini-btn" data-act="cancelsub">取消</button>
+        </div>` : ''}
+    </div>`;
+  }).join('');
+}
+function refreshCatBlock(pid) {
+  const el = document.getElementById('catblock-' + pid);
+  if (!el) return;
+  const p = (state.categories[catTab] || []).find(c => c.id === pid);
+  if (!p) return;
+  const isOpen = expandedCats.has(p.id);
+  const subs = p.children || [];
+  const subRows = subs.map(c => `
+    <div class="subcat-row ${c.hidden ? 'cat-hidden' : ''}" draggable="true" data-drag-cat="${c.id}" data-drag-pid="${p.id}" data-drag-parent="0">
+      <span class="drag-handle" aria-hidden="true">⋮⋮</span>
+      <span class="cat-ic-sm" style="color:#555">${getSvg(c.icon)}</span>
+      <span class="subcat-nm">${esc(c.name)}${c.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
+      <button class="mini-btn" data-act="editsub" data-pid="${p.id}" data-cid="${c.id}">编辑</button>
+      <button class="mini-btn" data-act="hidesub" data-pid="${p.id}" data-cid="${c.id}">${c.hidden ? '显示' : '隐藏'}</button>
+      <button class="mini-btn" data-act="mergesub" data-pid="${p.id}" data-cid="${c.id}">合并</button>
+      <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
+    </div>`).join('');
+  const html = `<div class="cat-row" draggable="true" data-drag-cat="${p.id}" data-drag-parent="1">
+      <span class="drag-handle" aria-hidden="true">⋮⋮</span>
+      <button class="cat-fold" data-act="togglecat" data-pid="${p.id}">
+        <span class="fold-arrow" style="transform:rotate(${isOpen ? '90deg' : '0deg'})">▶</span>
+        <span class="cat-ic-sm" style="color:#111">${getSvg(p.icon)}</span>
+        <span class="nm">${esc(p.name)}${p.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
+        ${subs.length ? `<span class="sub-cnt">${subs.length}</span>` : ''}
+      </button>
+      <button class="mini-btn" data-act="editcat" data-pid="${p.id}">编辑</button>
+      <button class="mini-btn" data-act="hidecat" data-pid="${p.id}">${p.hidden ? '显示' : '隐藏'}</button>
+      <button class="mini-btn" data-act="mergecat" data-pid="${p.id}">合并</button>
+      <button class="mini-btn" data-act="addsub" data-pid="${p.id}">＋子类</button>
+      <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
+    </div>
+    <div class="subcat-rows" ${isOpen ? '' : 'hidden'}>${subRows}</div>`;
+  el.classList.toggle('open', isOpen);
+  el.classList.toggle('cat-hidden', !!p.hidden);
+  el.innerHTML = html + (subAddParentId === p.id ? `
+    <div class="add-sub-row">
+      <button class="ic icon-inp" id="subIconInput" data-icon="" style="background:#fff;border:1px solid #EAEAEA;display:flex;justify-content:center;align-items:center;color:#111;">${getSvg('other')}</button>
+      <input id="subNameInput" placeholder="子分类名称" maxlength="6">
+      <button class="mini-btn primary" data-act="savesub" data-pid="${p.id}">确定</button>
+      <button class="mini-btn" data-act="cancelsub">取消</button>
+    </div>` : '');
+}
+function toggleCatHidden(type, pid, cid) {
+  if (pid) {
+    const p = (state.categories[type] || []).find(x => x.id === pid);
+    const c = p && (p.children || []).find(x => x.id === cid);
+    if (!c) return;
+    c.hidden = !c.hidden;
+    saveState();
+    refreshCatBlock(pid);
+    toast(c.hidden ? '已隐藏子分类（旧记录仍保留）' : '已显示子分类');
+  } else {
+    const p = (state.categories[type] || []).find(x => x.id === cid);
+    if (!p) return;
+    p.hidden = !p.hidden;
+    saveState();
+    refreshCatBlock(cid);
+    toast(p.hidden ? '已隐藏分类（旧记录仍保留）' : '已显示分类');
+  }
+}
+let mergeDraft = null;
+function openMergePicker(type, pid, cid) {
+  let targets = [];
+  if (pid) {
+    const p = (state.categories[type] || []).find(x => x.id === pid);
+    if (!p) return;
+    targets = (p.children || []).filter(c => c.id !== cid);
+    mergeDraft = { type, parentId: pid, cid };
+    $('#mergeTitle').textContent = '合并子分类到…';
+  } else {
+    targets = (state.categories[type] || []).filter(c => c.id !== cid);
+    mergeDraft = { type, parentId: null, cid };
+    $('#mergeTitle').textContent = '合并分类到…';
+  }
+  if (!targets.length) { toast('没有可合并的目标分类'); mergeDraft = null; return; }
+  const srcInfo = pid ? findCatInfo(type, cid).cat.name : findCatInfo(type, cid).cat.name;
+  $('#mergeBody').innerHTML = `<div class="tip" style="margin-top:0">把「${esc(srcInfo)}」下的记录并入所选分类，然后删除原分类；操作前会自动快照并写入回收站。</div>
+    <div class="batch-chip-row" style="margin-top:10px">${targets.map(t => `<button class="batch-chip" data-merge-to="${t.id}">${esc(t.name)}</button>`).join('')}</div>`;
+  $('#mergeSheet').classList.add('show');
+  $('#mask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeMergeSheet() {
+  mergeDraft = null;
+  $('#mergeSheet').classList.remove('show');
+  if (!sheetAnyOpen()) { $('#mask').classList.remove('show'); document.body.style.overflow = ''; }
+}
+function applyMerge(targetId) {
+  if (!mergeDraft) return;
+  const { type, parentId, cid } = mergeDraft;
+  const list = state.categories[type] || [];
+  if (parentId) {
+    const p = list.find(x => x.id === parentId);
+    if (!p) return;
+    const src = (p.children || []).find(x => x.id === cid);
+    const tgt = (p.children || []).find(x => x.id === targetId);
+    if (!src || !tgt) return;
+    const srcName = src.name, tgtName = tgt.name;
+    state.records.forEach(r => { if (r.type === type && r.catId === cid) r.catId = targetId; });
+    beginWrite();
+    pushTrash('category', `合并子分类「${srcName}」→「${tgtName}」`, { catType: type, parentId, cat: JSON.parse(JSON.stringify(src)) });
+    p.children = p.children.filter(c => c.id !== cid);
+    state.templates.forEach(t => { if (t.type === type && t.catId === cid) t.catId = targetId; });
+    state.recurring.forEach(it => { if (it.type === type && it.catId === cid) it.catId = targetId; });
+    saveState();
+    closeMergeSheet();
+    refreshCatList();
+    toast('已合并到「' + tgtName + '」');
+  } else {
+    const src = list.find(x => x.id === cid);
+    const tgt = list.find(x => x.id === targetId);
+    if (!src || !tgt) return;
+    const srcName = src.name, tgtName = tgt.name;
+    const srcChildIds = new Set((src.children || []).map(c => c.id));
+    const tgtChildByName = {};
+    (tgt.children || []).forEach(c => { tgtChildByName[c.name] = c.id; });
+    const srcChildById = {};
+    (src.children || []).forEach(c => { srcChildById[c.id] = c; });
+    state.records.forEach(r => {
+      if (r.type !== type) return;
+      if (r.catId === cid) r.catId = targetId;
+      else if (srcChildIds.has(r.catId)) {
+        const sc = srcChildById[r.catId];
+        r.catId = tgtChildByName[sc.name] || targetId;
+      }
+    });
+    state.templates.forEach(t => {
+      if (t.type !== type) return;
+      if (t.catId === cid) t.catId = targetId;
+      else if (srcChildIds.has(t.catId)) t.catId = tgtChildByName[(srcChildById[t.catId] || {}).name] || targetId;
+    });
+    state.recurring.forEach(it => { if (it.type === type && it.catId === cid) it.catId = targetId; });
+    beginWrite();
+    pushTrash('category', `合并分类「${srcName}」→「${tgtName}」`, { catType: type, parentId: null, cat: JSON.parse(JSON.stringify(src)) });
+    state.categories[type] = list.filter(c => c.id !== cid);
+    saveState();
+    closeMergeSheet();
+    refreshCatList();
+    toast('已合并到「' + tgtName + '」');
+  }
+}
+let catDragSrc = null;
+function setupCatDrag() {
+  const container = document.getElementById('catListContainer');
+  if (!container) return;
+  container.addEventListener('dragstart', e => {
+    const row = e.target.closest('[data-drag-cat]');
+    if (!row) return;
+    catDragSrc = { cid: row.dataset.dragCat, pid: row.dataset.dragPid || '', parent: row.dataset.dragParent === '1' };
+    try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', catDragSrc.cid); } catch (err) {}
+  });
+  container.addEventListener('dragover', e => {
+    if (!catDragSrc) return;
+    const row = e.target.closest('[data-drag-cat]');
+    if (!row) return;
+    e.preventDefault();
+    try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+  });
+  container.addEventListener('drop', e => {
+    if (!catDragSrc) return;
+    const row = e.target.closest('[data-drag-cat]');
+    if (!row) { catDragSrc = null; return; }
+    e.preventDefault();
+    const dst = { cid: row.dataset.dragCat, pid: row.dataset.dragPid || '', parent: row.dataset.dragParent === '1' };
+    const src = catDragSrc;
+    catDragSrc = null;
+    if (src.cid === dst.cid || src.parent !== dst.parent) return;
+    const list = state.categories[catTab] || [];
+    if (src.parent) {
+      const from = list.findIndex(p => p.id === src.cid), to = list.findIndex(p => p.id === dst.cid);
+      if (from < 0 || to < 0) return;
+      const [moved] = list.splice(from, 1);
+      list.splice(to, 0, moved);
+    } else {
+      if (src.pid !== dst.pid) return;
+      const p = list.find(x => x.id === src.pid);
+      if (!p || !p.children) return;
+      const from = p.children.findIndex(c => c.id === src.cid), to = p.children.findIndex(c => c.id === dst.cid);
+      if (from < 0 || to < 0) return;
+      const [moved] = p.children.splice(from, 1);
+      p.children.splice(to, 0, moved);
+    }
+    saveState();
+    refreshCatList();
+    toast('已调整分类顺序');
+  });
+  container.addEventListener('dragend', () => { catDragSrc = null; });
+}
+
+/* ---------- 常用详情：排序 / 搜索 / 批量删除 ---------- */
+let noteHistoryUi = { kw: '', sort: 'recent', manage: false, selected: new Set() };
+function noteHistoryData() {
+  if (!draft || !draft.catId) return [];
+  const info = findCatInfo(draft.type, draft.catId);
+  let ids = [draft.catId];
+  if (!info.parent) ids = [info.cat.id].concat((info.cat.children || []).map(c => c.id));
+  const hidden = new Set(state.hiddenNoteHistory || []);
+  const map = new Map();
+  state.records.forEach(r => {
+    if (r.type !== draft.type || !ids.includes(r.catId) || !r.note || !r.note.trim()) return;
+    const note = r.note.trim();
+    if (hidden.has(note)) return;
+    const prev = map.get(note) || { note, count: 0, last: 0 };
+    prev.count++;
+    prev.last = Math.max(prev.last, Number(r.ts) || 0);
+    map.set(note, prev);
+  });
+  return Array.from(map.values());
+}
+function renderNoteHistoryList() {
+  const box = document.getElementById('noteHistory');
+  if (!box) return;
+  let items = noteHistoryData();
+  if (noteHistoryUi.kw) {
+    const kw = noteHistoryUi.kw.toLowerCase();
+    items = items.filter(x => x.note.toLowerCase().includes(kw));
+  }
+  const collator = new Intl.Collator('zh-CN-u-co-pinyin', { numeric: true, sensitivity: 'base' });
+  if (noteHistoryUi.sort === 'alpha') items.sort((a, b) => collator.compare(a.note, b.note));
+  else if (noteHistoryUi.sort === 'freq') items.sort((a, b) => b.count - a.count || collator.compare(a.note, b.note));
+  else items.sort((a, b) => b.last - a.last || collator.compare(a.note, b.note));
+  const sortLabel = { recent: '最近', alpha: '拼音', freq: '常用' }[noteHistoryUi.sort] || '最近';
+  const chips = items.map(x => {
+    const sel = noteHistoryUi.selected.has(x.note);
+    return `<button type="button" class="note-history-item ${sel ? 'sel' : ''}" data-note="${esc(x.note)}">${noteHistoryUi.manage ? `<i class="note-check">${sel ? '✓' : ''}</i>` : ''}${esc(x.note)}${noteHistoryUi.manage ? `<em>${x.count}</em>` : ''}</button>`;
+  }).join('');
+  box.innerHTML = `<div class="note-history-tools">
+      <input type="text" id="noteSearchInput" class="note-search" placeholder="搜索常用详情" value="${esc(noteHistoryUi.kw)}">
+      <button type="button" class="mini-btn" data-note-sort="1">${sortLabel}⇅</button>
+      <button type="button" class="mini-btn" data-note-manage="1">${noteHistoryUi.manage ? '完成' : '管理'}</button>
+      ${noteHistoryUi.manage ? `<button type="button" class="mini-btn danger" data-note-del-selected="1">删除所选(${noteHistoryUi.selected.size})</button>` : ''}
+    </div>` + (chips || '<div class="trash-empty" style="padding:6px 4px">没有匹配的常用详情</div>');
+}
+function showNoteHistory() {
+  if (!draft || !draft.catId || draft.type === 'transfer') { hideNoteHistory(); return; }
+  const box = document.getElementById('noteHistory');
+  if (!box) return;
+  if (!noteHistoryUi.manage) { noteHistoryUi.selected = new Set(); noteHistoryUi.kw = ''; }
+  if (!noteHistoryData().length && !noteHistoryUi.manage) {
+    // 没有历史时仍显示存为模板入口以外的内容：隐藏，保持原体验
+    hideNoteHistory();
+    return;
+  }
+  renderNoteHistoryList();
+  box.classList.add('open');
+}
+function hideNoteHistory() {
+  const box = document.getElementById('noteHistory');
+  if (box) box.classList.remove('open');
+  noteHistoryUi.manage = false;
+  noteHistoryUi.selected = new Set();
+  noteHistoryUi.kw = '';
+}
+function batchHideSelectedNotes() {
+  if (!noteHistoryUi.selected.size) { toast('请先选择要删除的常用详情'); return; }
+  if (!Array.isArray(state.hiddenNoteHistory)) state.hiddenNoteHistory = [];
+  noteHistoryUi.selected.forEach(n => { if (!state.hiddenNoteHistory.includes(n)) state.hiddenNoteHistory.push(n); });
+  state.records.forEach(r => { if (r.note && noteHistoryUi.selected.has(r.note.trim())) { /* 仅隐藏常用提示，不改历史记录 */ } });
+  saveState();
+  const cnt = noteHistoryUi.selected.size;
+  noteHistoryUi.selected = new Set();
+  renderNoteHistoryList();
+  if (!noteHistoryData().length) hideNoteHistory();
+  toast('已删除 ' + cnt + ' 条常用详情');
+}
+
+/* ---------- 明细分批渲染与汇总缓存 ---------- */
+const FEED_BATCH = 100;
+let feedLimit = FEED_BATCH;
+let feedContextKey = '';
+let feedExtraKey = '';
+function feedEnsureContext() {
+  const key = [state.currentBookId, currentMonth, showAllBookRecords ? 'all' : 'm',
+    homeViewMode, filterState && filterState.active ? 'f' : '', filterState && filterState.active ? filteredEntries().length : ''].join('|');
+  if (key !== feedContextKey) { feedContextKey = key; feedLimit = FEED_BATCH; }
+}
+function feedMoreHtml(total, shown) {
+  if (total <= shown) return '';
+  return `<div class="feed-more" id="feedMore">已显示 ${shown} / ${total} 条，继续滚动或点击加载更多</div>`;
+}
+function timeListHtmlFromEntries(entries) {
+  if (entries.length > feedLimit) feedExtraKey = 'more';
+  const all = entries;
+  const visible = all.slice(0, feedLimit);
+  if (!visible.length) {
+    if (calSelectedDate) {
+      return `<div class="empty"><div>${esc(calSelectedDate)} 没有记录</div><div class="empty-sub">点击其他日期，或切回按时间 / 按父类查看</div></div>`;
+    }
+    return homeEmptyHtml();
+  }
+  const groups = {};
+  visible.forEach(e => { (groups[e.date] = groups[e.date] || []).push(e); });
+  const dates = Object.keys(groups).sort().reverse();
+  const html = dates.map(d => {
+    const items = groups[d].slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    let de = 0, di = 0, hasTransfer = false;
+    items.forEach(e => {
+      if (e.kind === 'transfer') { hasTransfer = true; return; }
+      const r = e.record;
+      if (r.exclude) return;
+      r.type === 'expense' ? de += baseAmount(r) : di += baseAmount(r);
+    });
+    const dayParts = [de > 0 ? `支 ¥${fmt(de)}` : '', di > 0 ? `收 ¥${fmt(di)}` : '', hasTransfer ? '转账' : ''].filter(Boolean);
+    const daySum = dayParts.join(' · ');
+    return `<div class="day-group">
+      <div class="day-head"><span class="cat-head-left"><span>${dayLabel(d)}</span><span class="cat-head-count">${items.length}笔</span></span><span>${daySum || '不计入'}</span></div>
+      ${items.map((e, idx) => e.kind === 'transfer'
+        ? transferListHtml(e, true, idx)
+        : recordListHtml(e.record, { index: idx, showTime: true })
+      ).join('')}
+    </div>`;
+  }).join('');
+  return html + feedMoreHtml(all.length, visible.length);
+}
+let stateRev = 0;
+const summaryCache = new Map();
+function cachedSummary(key, fn) {
+  if (summaryCache.has(key)) return summaryCache.get(key);
+  const v = fn();
+  if (summaryCache.size > 60) summaryCache.clear();
+  summaryCache.set(key, v);
+  return v;
+}
+function homeSums() {
+  const f = filterState;
+  const key = ['hs', stateRev, state.currentBookId, showAllBookRecords ? 'all' : currentMonth,
+    f && f.active ? JSON.stringify(f) : ''].join('|');
+  return cachedSummary(key, () => {
+    const sumRecs = homeMonthEntries()
+      .filter(e => e.kind === 'record' && !e.record.exclude)
+      .map(e => e.record);
+    return {
+      exp: sumOf(sumRecs.filter(r => r.type === 'expense')),
+      inc: sumOf(sumRecs.filter(r => r.type === 'income'))
+    };
+  });
+}
+function statsData(opts) {
+  const b = statsDateBounds();
+  const key = ['sd', stateRev, state.currentBookId, statsType, b.start, b.end].join('|');
+  return cachedSummary(key, () => computeStatsData(b));
+}
+function computeStatsData(b) {
+  const recs = state.records.filter(r => r.bookId === state.currentBookId && r.date >= b.start && r.date <= b.end);
+  const list = recs.filter(r => r.type === statsType && !r.exclude);
+  const total = sumOf(list);
+  const map = {};
+  const detailsMap = {};
+  list.forEach(r => {
+    const info = findCatInfo(r.type, r.catId);
+    const parent = info.parent || info.cat;
+    const key = parent.id;
+    const amt = baseAmount(r);
+    map[key] = (map[key] || 0) + amt;
+    if (!detailsMap[key]) detailsMap[key] = {};
+    const note = (r.note || '').trim();
+    const dkey = info.parent ? `sub:${info.cat.id}` : `note:${note || '__none'}`;
+    const label = info.parent ? info.cat.name : (note || '未分子类');
+    const icon = info.parent ? info.cat.icon : parent.icon;
+    if (!detailsMap[key][dkey]) detailsMap[key][dkey] = { label, icon, amount: 0, count: 0, kind: info.parent ? 'sub' : 'note', catId: info.parent ? info.cat.id : '', note: info.parent ? '' : note, parentId: key };
+    detailsMap[key][dkey].amount += amt;
+    detailsMap[key][dkey].count++;
+  });
+  const items = Object.entries(map).map(([id, v]) => {
+    const parent = (state.categories[statsType] || []).find(p => p.id === id);
+    let cat;
+    if (parent) cat = parent;
+    else { const info = findCatInfo(statsType, id); cat = info.parent || info.cat; }
+    const details = Object.values(detailsMap[id] || {})
+      .map(d => ({ ...d, amount: Math.round(d.amount * 100) / 100 }))
+      .sort((a, b) => b.amount - a.amount);
+    return { cat, value: Math.round(v * 100) / 100, details };
+  }).sort((a, b) => b.value - a.value);
+  const rankHtml = items.length ? items.map((it, idx) => {
+    const p = total > 0 ? it.value / total * 100 : 0;
+    const barColor = chartColor(statsType, idx);
+    const iconColor = darkenColor(barColor, 0.12);
+    return `<div class="rank-item" data-rank-key="${it.cat.id}" role="button" tabindex="0">
+      <div class="rank-ic" style="background:${barColor}1A;color:${iconColor}">${getSvg(it.cat.icon)}</div>
+      <div class="rank-main">
+        <div class="rank-top"><span>${esc(it.cat.name)}</span><span class="rank-amt">${fmt(it.value)}</span></div>
+        <div class="rank-bar"><i style="width:${p.toFixed(1)}%;background:${barColor}"></i></div>
+      </div>
+      <div class="rank-pct">${p.toFixed(1)}%</div>
+      <span class="rank-chevron" aria-hidden="true">⌄</span>
+    </div>`;
+  }).join('') : `<div class="empty-small">${showAllBookRecords ? '全部记录暂无数据' : '本月暂无数据'}</div>`;
+  return { recs, total, items, rankHtml, bounds: b };
+}
+function assetSnapshot() {
+  const snap = { daily: 0, savings: 0, debt: 0, credit: 0, net: 0 };
+  state.books.forEach(b => {
+    const k = bookKind(b);
+    if (k === 'savings') snap.savings += bookBalance(b.id);
+    else if (k === 'debt') snap.debt += bookBalance(b.id);
+    else if (k === 'credit') snap.credit += creditUsedOf(b);
+    else snap.daily += bookBalance(b.id);
+  });
+  snap.daily = round2(snap.daily); snap.savings = round2(snap.savings);
+  snap.debt = round2(snap.debt); snap.credit = round2(snap.credit);
+  snap.net = round2(snap.daily + snap.savings + snap.debt - snap.credit);
+  return snap;
+}
+function assetTrendPoints(n) {
+  n = n || 6;
+  const pts = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const ym = monthAdd(currentMonth, -i);
+    const [y, m] = ym.split('-').map(Number);
+    const end = `${ym}-${pad2(new Date(y, m, 0).getDate())}`;
+    let daily = 0, savings = 0, debt = 0, credit = 0;
+    state.books.forEach(b => {
+      const k = bookKind(b);
+      if (k === 'credit') { credit += creditUsedOf(b); return; }
+      const bal = balanceAsOf(b.id, end);
+      if (k === 'savings') savings += bal;
+      else if (k === 'debt') debt += bal;
+      else daily += bal;
+    });
+    pts.push({ ym, daily: round2(daily), savings: round2(savings), debt: round2(debt), credit: round2(credit), net: round2(daily + savings + debt - credit) });
+  }
+  return pts;
+}
+function assetOverviewHtml() {
+  const s = assetSnapshot();
+  const points = assetTrendPoints(6);
+  const vals = [];
+  points.forEach(p => { vals.push(p.net, p.daily, p.savings); });
+  let maxV = Math.max.apply(null, [1].concat(vals.map(v => Math.abs(v))));
+  let minV = Math.min.apply(null, [0].concat(vals.map(v => Math.abs(v))));
+  const W = 320, H = 120, padL = 10, padR = 14, padT = 12, padB = 22;
+  const cW = W - padL - padR, cH = H - padT - padB;
+  const x = i => points.length <= 1 ? padL + cW / 2 : padL + cW * i / (points.length - 1);
+  const y = v => padT + cH - ((Math.abs(v) - minV) / Math.max(1, maxV - minV)) * cH;
+  const path = key => points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' ');
+  const labels = points.map((p, i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#8A8A8A">${Number(p.ym.slice(5))}月</text>`).join('');
+  const extra = (s.debt || s.credit) ? `<div class="asset-sum-grid" style="margin-top:6px">
+      <div class="asset-cell"><b>${fmt(s.debt)}</b><span>借贷净额</span></div>
+      <div class="asset-cell"><b>${fmt(s.credit)}</b><span>信用已用</span></div>
+      <div class="asset-cell"><b>${fmt(s.net)}</b><span>净资产（含借贷信用）</span></div>
+    </div>` : '';
+  return `<div class="asset-sum-grid">
+      <div class="asset-cell"><b>${fmt(s.net)}</b><span>净资产</span></div>
+      <div class="asset-cell"><b>${fmt(s.daily)}</b><span>日常余额</span></div>
+      <div class="asset-cell"><b>${fmt(s.savings)}</b><span>储蓄余额</span></div>
+    </div>${extra}
+    <div class="asset-trend">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+        <path d="${path('net')}" fill="none" stroke="#2D8A46" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="${path('daily')}" fill="none" stroke="#4263D8" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <path d="${path('savings')}" fill="none" stroke="#C92A2A" stroke-width="1.5" stroke-dasharray="3 3"/>
+        ${labels}
+      </svg>
+      <div class="asset-legend"><span><i style="background:#2D8A46"></i>净资产</span><span><i style="background:#4263D8"></i>日常余额</span><span><i style="background:#C92A2A"></i>储蓄余额</span></div>
+    </div>`;
+}
+
+/* ---------- 记账弹层：币种、标签、收益 ---------- */
+function openAddSheet(type, opts) {
+  opts = opts || {};
+  const t = type || 'expense';
+  if (t === 'transfer') {
+    if (state.books.length < 2) { toast('至少需要两个账本才能转账'); return; }
+    if (!draft || draft.type !== 'transfer') {
+      const dir = defaultTransferDirection(opts.direction);
+      draft = { type: 'transfer', expr: '', fromBookId: dir.fromBookId, toBookId: dir.toBookId, fee: 0, date: todayStr(), note: '', exclude: false, editId: null, editKind: null };
+    }
+  } else {
+    const first = (state.categories[t] || []).find(p => !p.hidden) || (state.categories[t] || [])[0];
+    draft = {
+      type: t, expr: '', catId: first ? first.id : null, expandedId: first ? first.id : null,
+      date: todayStr(), note: opts.yield ? '利息/收益' : '', exclude: false,
+      tags: [], reimburse: '', currency: 'CNY', rate: 1, interest: !!opts.yield,
+      editId: null, editKind: null
+    };
+    if (opts.yield) {
+      const incParent = (state.categories.income || []).find(p => !p.hidden && /理财|利息|收益/.test(p.name)) || (state.categories.income || [])[0];
+      if (incParent) { draft.catId = (incParent.children && incParent.children[0] && incParent.children[0].id) || incParent.id; draft.expandedId = incParent.id; }
+    }
+  }
+  renderCurrencyOptions(draft.type === 'transfer' ? 'CNY' : draft.currency);
+  renderAddSheet();
+  $('#fab').classList.add('fab-open');
+  $('#mask').classList.add('show');
+  $('#addSheet').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => {
+    syncSegIndicator(document.querySelector('#addSheet .type-tabs'));
+    if (draft && draft.type !== 'transfer') showNoteHistory();
+  });
+}
+
+/* ---------- PWA service worker（仅网页版 http/https） ---------- */
+if (location.protocol === 'http:' || location.protocol === 'https:') {
+  try {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    }
+  } catch (e) {}
+}
+
+/* ---------- v0.2.13 事件绑定 ---------- */
+(function setupV0213Events() {
+  // 主题/外观/应用锁入口
+  const me = document.getElementById('page-me');
+  if (me) {
+    me.addEventListener('click', e => {
+      const th = e.target.closest('[data-style-set]');
+      if (th) { setTheme(th.dataset.styleSet); return; }
+      const fs = e.target.closest('[data-font-set]');
+      if (fs) { setFontScale(fs.dataset.fontSet); return; }
+      if (e.target.closest('[data-style-act="contrast"]')) { toggleHighContrast(); return; }
+      if (e.target.closest('#setPinBtn')) { openPinSheet(); return; }
+      if (e.target.closest('#changePinBtn')) { showLock('verify-change'); return; }
+      if (e.target.closest('#disablePinBtn')) { showLock('verify-off'); return; }
+    });
+  }
+  const pinSave = document.getElementById('pinSave');
+  if (pinSave) pinSave.addEventListener('click', savePinSheet);
+  const pinClose = document.getElementById('pinClose');
+  if (pinClose) pinClose.addEventListener('click', closePinSheet);
+  // 记账弹层币种
+  const recCur = document.getElementById('recCur');
+  if (recCur) recCur.addEventListener('change', e => {
+    if (!draft) return;
+    draft.currency = e.target.value || 'CNY';
+    if (draft.currency === 'CNY') draft.rate = 1;
+    const rateEl = document.getElementById('recRate');
+    if (rateEl) rateEl.value = draft.rate;
+    syncCurrencyUI();
+  });
+  const recRate = document.getElementById('recRate');
+  if (recRate) recRate.addEventListener('input', e => {
+    if (!draft) return;
+    const v = Number(e.target.value);
+    draft.rate = v > 0 ? v : 0;
+    syncCurrencyUI();
+  });
+  // 首页：储蓄收益、信用已还、加载更多
+  const home = document.getElementById('page-home');
+  if (home) {
+    home.addEventListener('click', e => {
+      if (e.target.closest('[data-savings-yield]')) {
+        openAddSheet('income', { yield: true });
+        return;
+      }
+      const cp = e.target.closest('[data-credit-paid]');
+      if (cp) {
+        const book = getBook(state.currentBookId);
+        if (bookKind(book) !== 'credit') return;
+        book.billPaid = !book.billPaid;
+        book.lastRepayDate = book.billPaid ? todayStr() : '';
+        saveState();
+        updateHomeView({ animate: false });
+        toast(book.billPaid ? '已标记本期已还' : '已标记本期未还');
+        return;
+      }
+      const more = e.target.closest('#feedMore');
+      if (more) {
+        feedLimit += FEED_BATCH;
+        const box = document.getElementById('homeRecords');
+        if (box) { box.innerHTML = homeListHtml(); playFadeIn(box, 120); }
+      }
+    });
+  }
+  window.addEventListener('scroll', () => {
+    if (tab !== 'home' || lockEl && lockEl.classList.contains('show')) return;
+    const more = document.getElementById('feedMore');
+    if (!more) return;
+    const rect = more.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 120) {
+      feedLimit += FEED_BATCH;
+      const box = document.getElementById('homeRecords');
+      if (box) box.innerHTML = homeListHtml();
+    }
+  }, { passive: true });
+  // 转账规则
+  const trRuleBar = document.getElementById('trRuleBar');
+  if (trRuleBar) {
+    trRuleBar.addEventListener('click', e => {
+      const del = e.target.closest('[data-rule-del]');
+      if (del) {
+        e.stopPropagation();
+        state.transferRules = (state.transferRules || []).filter(tr => tr.id !== del.dataset.ruleDel);
+        saveState();
+        renderTransferRulesBar();
+        toast('已删除转账规则');
+        return;
+      }
+      const ap = e.target.closest('[data-rule-apply]');
+      if (ap) { applyTransferRule(ap.dataset.ruleApply); return; }
+      if (e.target.closest('[data-rule-save]')) { saveTransferRule(); return; }
+      if (e.target.closest('[data-rule-recurring]')) { createRecurringTransfer(); return; }
+    });
+  }
+  // 分类合并弹层
+  const mergeSheet = document.getElementById('mergeSheet');
+  if (mergeSheet) {
+    mergeSheet.addEventListener('click', e => {
+      if (e.target.closest('#mergeClose')) { closeMergeSheet(); return; }
+      const t = e.target.closest('[data-merge-to]');
+      if (t) applyMerge(t.dataset.mergeTo);
+    });
+  }
+  setupCatDrag();
+  // 常用详情工具栏（捕获阶段，避免被旧点击处理器套用词条）
+  const nh = document.getElementById('noteHistory');
+  if (nh) {
+    nh.addEventListener('click', e => {
+      if (e.target.closest('#noteSearchInput')) { e.stopPropagation(); return; }
+      const sortBtn = e.target.closest('[data-note-sort]');
+      if (sortBtn) {
+        e.stopPropagation(); e.preventDefault();
+        const order = ['recent', 'alpha', 'freq'];
+        noteHistoryUi.sort = order[(order.indexOf(noteHistoryUi.sort) + 1) % order.length];
+        renderNoteHistoryList();
+        return;
+      }
+      const manageBtn = e.target.closest('[data-note-manage]');
+      if (manageBtn) {
+        e.stopPropagation(); e.preventDefault();
+        noteHistoryUi.manage = !noteHistoryUi.manage;
+        noteHistoryUi.selected = new Set();
+        renderNoteHistoryList();
+        return;
+      }
+      if (e.target.closest('[data-note-del-selected]')) {
+        e.stopPropagation(); e.preventDefault();
+        batchHideSelectedNotes();
+        return;
+      }
+      if (noteHistoryUi.manage) {
+        const item = e.target.closest('[data-note]');
+        if (item) {
+          e.stopPropagation(); e.preventDefault();
+          const note = item.dataset.note;
+          if (noteHistoryUi.selected.has(note)) noteHistoryUi.selected.delete(note); else noteHistoryUi.selected.add(note);
+          renderNoteHistoryList();
+        }
+        return;
+      }
+      if (noteHistoryUi.sort !== 'recent' || noteHistoryUi.kw) {
+        // 保持旧点选逻辑（旧监听器仍会处理）
+      }
+    }, true);
+    nh.addEventListener('input', e => {
+      if (e.target.id === 'noteSearchInput') {
+        noteHistoryUi.kw = e.target.value || '';
+        const pos = e.target.selectionStart;
+        renderNoteHistoryList();
+        const inp = document.getElementById('noteSearchInput');
+        if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (err) {} }
+      }
+    }, true);
+    nh.addEventListener('keydown', e => {
+      if (e.target.id === 'noteSearchInput') { e.stopPropagation(); }
+    }, true);
+  }
+})();
+
+/* ---------- 覆盖后的 renderMe 卡片内容由补丁插入，这里提供生成函数 ---------- */
+function appearanceCardHtml() {
+  const theme = state.theme || 'system';
+  const fs = Number(state.fontScale) || 100;
+  return `<div class="card">
+      <div class="card-title">主题外观</div>
+      <div class="opt-row"><span>主题</span><div class="opt-btns">
+        <button type="button" class="${theme === 'system' ? 'on' : ''}" data-style-set="system">跟随系统</button>
+        <button type="button" class="${theme === 'light' ? 'on' : ''}" data-style-set="light">浅色</button>
+        <button type="button" class="${theme === 'dark' ? 'on' : ''}" data-style-set="dark">深色</button>
+      </div></div>
+      <div class="opt-row"><span>字号</span><div class="opt-btns">
+        <button type="button" class="${fs === 100 ? 'on' : ''}" data-font-set="100">标准</button>
+        <button type="button" class="${fs === 112 ? 'on' : ''}" data-font-set="112">大</button>
+        <button type="button" class="${fs === 124 ? 'on' : ''}" data-font-set="124">特大</button>
+      </div></div>
+      <div class="setting-row">
+        <div class="setting-info"><div class="setting-title">高对比</div><div class="setting-desc">加深文字与边框对比度，适合户外或弱视环境。</div></div>
+        <button type="button" class="toggle" data-style-act="contrast" data-on="${state.highContrast ? '1' : '0'}" aria-label="高对比"><i></i></button>
+      </div>
+    </div>`;
+}
+function appLockCardHtml() {
+  const on = pinEnabled();
+  return `<div class="card">
+      <div class="card-title">应用锁</div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">${on ? '已开启本地 PIN 锁' : '未设置应用锁'}</div>
+          <div class="setting-desc">启动或返回前台时要求输入 PIN；仅保存 PIN 的哈希值，不联网、不上传。PIN 无法找回，忘记后只能清空本地数据。</div>
+        </div>
+        <button type="button" class="toggle" data-style-noop="1" data-on="${on ? '1' : '0'}" aria-label="应用锁状态" disabled><i></i></button>
+      </div>
+      <div class="dm-btns" style="margin-top:8px">
+        ${on
+          ? '<button class="btn-outline" id="changePinBtn">修改 PIN</button><button class="btn-outline danger" id="disablePinBtn">关闭应用锁</button>'
+          : '<button class="btn-outline" id="setPinBtn">设置 PIN 应用锁</button>'}
+      </div>
+      <div class="tip">PIN 为 4~6 位数字；本地只保存不可逆哈希。忘记 PIN 无法找回，只能清空应用数据后重新开始。</div>
+    </div>`;
+}
 
 /* =============== 数据备份 =============== */
 function downloadBlob(name, blob) {
@@ -6381,6 +8166,10 @@ $('#page-me').addEventListener('click', e => {
     if (a === 'editcat') { openCatSheet(catTab, null, act.dataset.pid); return; }
     if (a === 'editsub') { openCatSheet(catTab, act.dataset.pid, act.dataset.cid); return; }
     if (a === 'delcat') { deleteCategory(catTab, act.dataset.cid); return; }
+    if (a === 'hidecat') { toggleCatHidden(catTab, null, act.dataset.pid); return; }
+    if (a === 'hidesub') { toggleCatHidden(catTab, act.dataset.pid, act.dataset.cid); return; }
+    if (a === 'mergecat') { openMergePicker(catTab, null, act.dataset.pid); return; }
+    if (a === 'mergesub') { openMergePicker(catTab, act.dataset.pid, act.dataset.cid); return; }
     
     if (a === 'addsub') {
       subAddParentId = act.dataset.pid;
@@ -6439,6 +8228,8 @@ $('#mask').addEventListener('click', () => {
   if ($('#batchSheet').classList.contains('show')) closeBatchSheet();
   if ($('#recurringSheet').classList.contains('show')) closeRecurringSheet();
   if ($('#budgetSheet').classList.contains('show')) closeBudgetSheet();
+  if ($('#mergeSheet').classList.contains('show')) closeMergeSheet();
+  if ($('#pinSheet').classList.contains('show')) closePinSheet();
   if ($('#addSheet').classList.contains('show')) closeAddSheet();
   if ($('#dataSheet').classList.contains('show')) closeDataSheet();
   if ($('#bookSheet').classList.contains('show')) closeBookSheet();
@@ -7248,11 +9039,13 @@ fab.addEventListener('pointercancel', () => {
 state = loadState();
 reconcileTransferFeeRecords();
 applyAnimationPreference();
+applyAppearance();
 try { lastDailySnapDay = localStorage.getItem(STORE_KEY + '_snapday') || ''; } catch (e) { lastDailySnapDay = ''; }
 processRecurring();
 saveState();
 setTab('home');
 setTimeout(() => { try { checkBudgetAlerts(true); } catch (e) {} }, 700);
+setTimeout(() => { try { if (pinEnabled()) showLock('unlock'); } catch (e) {} }, 80);
 Store.loadExtras().then(extras => {
   snapshots = extras.snapshots || [];
   state.trash = extras.trash || [];
