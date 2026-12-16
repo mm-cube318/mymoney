@@ -1065,6 +1065,32 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
 .cal-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;}
 .cal-legend i.dual{background:linear-gradient(180deg,#F3B4B0 0 50%,#A9DCC4 50% 100%);}
 
+/* ================= v0.3.3 修订：分类行自适应 / 汇率弹窗 / 模板条 ================= */
+.cat-row{flex-wrap:wrap;row-gap:6px;}
+.cat-fold{flex:1 1 120px;min-width:110px;}
+.cat-acts{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;margin-left:auto;flex:0 1 auto;max-width:100%;}
+.cat-acts .mini-btn{flex:none;padding:5px 7px;}
+.subcat-row{flex-wrap:wrap;row-gap:5px;}
+.subcat-row .subcat-nm{flex:1 1 80px;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.subcat-row .drag-handle,.subcat-row .cat-ic-sm{flex:none;}
+/* 汇率改为按钮 + 弹窗 */
+.tpl-chip.rate{background:#F0F4FF;color:#4263D8;font-weight:600;}
+:root[data-theme="dark"] .tpl-chip.rate{background:#1E2A44;color:#9DB8FF;}
+#rateMask{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:60;display:none;}
+#rateMask.show{display:block;}
+#rateModal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;width:min(320px,calc(100vw - 40px));background:#fff;border-radius:18px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:none;box-sizing:border-box;}
+#rateModal.show{display:block;}
+.rate-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.rate-sub{font-size:11.5px;color:var(--sub);margin-bottom:12px;}
+.rate-input-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#555;}
+.rate-input-row input{flex:1;min-width:0;background:#F5F5F5;border:none;border-radius:10px;padding:9px 10px;font-size:14px;color:var(--text);outline:none;text-align:right;font-variant-numeric:tabular-nums;}
+.rate-tip{font-size:11px;color:var(--sub);line-height:1.5;margin-top:8px;}
+.rate-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+.rate-actions .mini-btn{padding:8px 16px;font-size:13px;border-radius:10px;}
+:root[data-theme="dark"] #rateModal{background:#191C20;color:var(--text);}
+:root[data-theme="dark"] .rate-input-row{color:#C9CDD2;}
+:root[data-theme="dark"] .rate-input-row input{background:#24282D;color:#E3E6EA;}
+
 </style>
 </head>
 <body>
@@ -1109,7 +1135,6 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
   </div>
   <div class="cur-row" id="curRow">
     <select id="recCur" aria-label="币种"></select>
-    <label>汇率<input type="number" id="recRate" inputmode="decimal" min="0" step="0.0001" value="1"></label>
     <span class="cur-fx" id="curFxHint"></span>
   </div>
   <div class="cat-area" id="catArea">
@@ -1169,6 +1194,23 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
       <button data-k=".">.</button><button data-k="0">0</button><button data-k="del">⌫</button><button data-k="+" class="op">＋</button>
     </div>
     <div class="keypad-safe"></div>
+  </div>
+</div>
+
+<!-- 汇率弹窗 -->
+<div id="rateMask"></div>
+<div id="rateModal" role="dialog" aria-modal="true" aria-labelledby="rateTitle">
+  <div class="rate-title" id="rateTitle">设置汇率</div>
+  <div class="rate-sub" id="rateCurLabel"></div>
+  <div class="rate-input-row">
+    <span>1 外币 =</span>
+    <input type="number" id="recRate" inputmode="decimal" min="0" step="0.0001" value="1" aria-label="汇率">
+    <span>CNY</span>
+  </div>
+  <div class="rate-tip">折算金额 = 金额 × 汇率，用于统计、预算与资产计算</div>
+  <div class="rate-actions">
+    <button type="button" class="mini-btn" id="rateCancel">取消</button>
+    <button type="button" class="mini-btn primary" id="rateOk">确定</button>
   </div>
 </div>
 
@@ -3947,6 +3989,7 @@ function openTransferEditSheet(transferId) {
 
 function closeAddSheet() {
   hideNoteHistory();
+  try { if (typeof closeRateModal === 'function') closeRateModal(false); } catch (e) {}
   cancelAddSheetHeightAnim();
   $('#fab').classList.remove('fab-open');
   $('#addSheet').classList.remove('show');
@@ -5487,11 +5530,14 @@ function renderTemplatesBar() {
   const bar = document.getElementById('tplBar');
   if (!bar || !draft || draft.type === 'transfer') return;
   const list = (state.templates || []).filter(t => t && t.type === draft.type);
-  bar.innerHTML = list.map(t => {
-    const info = findCatInfo(t.type, t.catId);
-    const nm = t.name || (info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name);
-    return `<button type="button" class="tpl-chip" data-tpl-apply="${t.id}">¥${fmt(t.amount || 0)}<span class="tpl-amt">${esc(nm)}</span></button>`;
-  }).join('') + '<button type="button" class="tpl-chip add" data-tpl-save="1">＋ 存为模板</button>';
+  const rateNow = Number(draft.rate) > 0 ? Math.round(Number(draft.rate) * 10000) / 10000 : 1;
+  bar.innerHTML = `<button type="button" class="tpl-chip add" data-tpl-save="1">＋ 存为模板</button>`
+    + `<button type="button" class="tpl-chip rate" id="rateBtn" data-rate-open="1">汇率 ${rateNow}</button>`
+    + list.map(t => {
+      const info = findCatInfo(t.type, t.catId);
+      const nm = t.name || (info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name);
+      return `<button type="button" class="tpl-chip" data-tpl-apply="${t.id}">¥${fmt(t.amount || 0)}<span class="tpl-amt">${esc(nm)}</span></button>`;
+    }).join('');
   bar.hidden = false;
 }
 function applyTemplate(id) {
@@ -5769,6 +5815,7 @@ function timeListHtmlFromEntries(entries) {
   const tplBar = document.getElementById('tplBar');
   if (tplBar) {
     tplBar.addEventListener('click', e => {
+      if (e.target.closest('[data-rate-open]')) { openRateModal(); return; }
       const ap = e.target.closest('[data-tpl-apply]');
       if (ap) { applyTemplate(ap.dataset.tplApply); return; }
       if (e.target.closest('[data-tpl-save]')) saveCurrentAsTemplate();
@@ -6131,6 +6178,7 @@ function statsHeatHtml() {
     if (mm >= String(b.start).slice(0, 7) || i === 0) months.push(mm);
   }
   const uniq = months.filter((m, i, a) => a.indexOf(m) === i);
+  const heatRgb = statsType === 'income' ? '23,145,95' : '201,42,42';
   const recs = state.records.filter(r => r.bookId === state.currentBookId && !r.exclude && r.type === statsType && r.date >= b.start && r.date <= b.end);
   const byDay = {};
   recs.forEach(r => { byDay[r.date] = round2((byDay[r.date] || 0) + r.amount); });
@@ -6148,13 +6196,13 @@ function statsHeatHtml() {
       const v = byDay[ds] || 0;
       const inRange = ds >= b.start && ds <= b.end;
       const lvl = v > 0 && max > 0 ? Math.max(0.15, Math.min(1, v / max)) : 0;
-      const bg = v > 0 ? `background:rgba(201,42,42,${(0.12 + 0.68 * lvl).toFixed(2)});` : '';
+      const bg = v > 0 ? `background:rgba(${heatRgb},${(0.12 + 0.68 * lvl).toFixed(2)});` : '';
       const color = v > 0 && lvl > 0.45 ? 'color:#fff;' : '';
       cells += `<div class="heat-cell ${ds === today ? 'today' : ''} ${inRange ? '' : 'out'}" style="${bg}${color}" title="${ds} ¥${fmt(v)}"><span>${d}</span></div>`;
     }
     return `<div class="heat-month"><div class="heat-title">${monthLabel(mm)}</div><div class="heat-grid">${cells}</div></div>`;
   }).join('');
-  return html + `<div class="heat-legend"><span>少</span><i style="background:#F5F5F5"></i><i style="background:rgba(201,42,42,.22)"></i><i style="background:rgba(201,42,42,.45)"></i><i style="background:rgba(201,42,42,.8)"></i><span>多</span><span class="heat-max">最高单日 ¥${fmt(max)}</span></div>`;
+  return html + `<div class="heat-legend"><span>少</span><i style="background:#F5F5F5"></i><i style="background:rgba(${heatRgb},.22)"></i><i style="background:rgba(${heatRgb},.45)"></i><i style="background:rgba(${heatRgb},.8)"></i><span>多</span><span class="heat-max">最高单日 ¥${fmt(max)}</span></div>`;
 }
 function handleStatsRangeAction(act) {
   const lastDayOf = ym => { const [y, m] = ym.split('-').map(Number); return `${ym}-${pad2(new Date(y, m, 0).getDate())}`; };
@@ -6576,6 +6624,51 @@ function syncCurrencyUI() {
   if (hint) hint.textContent = draft.currency === 'CNY' ? '人民币本位币' : '≈ ¥' + fmt(fx);
   const curSym = document.querySelector('.amt-line .cur');
   if (curSym) curSym.textContent = info.symbol;
+  updateRateButton();
+}
+function updateRateButton() {
+  const btn = document.getElementById('rateBtn');
+  if (!btn || !draft) return;
+  const r = Number(draft.rate) > 0 ? Math.round(Number(draft.rate) * 10000) / 10000 : 1;
+  btn.textContent = '汇率 ' + r;
+}
+let rateModalPrev = 1;
+function openRateModal() {
+  if (!draft || draft.type === 'transfer') return;
+  const modal = document.getElementById('rateModal');
+  const mask = document.getElementById('rateMask');
+  const input = document.getElementById('recRate');
+  if (!modal || !input) return;
+  if (!draft.currency || !currencyInfo(draft.currency)) draft.currency = 'CNY';
+  const info = currencyInfo(draft.currency);
+  const label = document.getElementById('rateCurLabel');
+  if (label) label.textContent = draft.currency === 'CNY' ? '当前币种：人民币 CNY（本位币）' : `当前币种：${info.code} ${info.symbol} ${info.name}`;
+  rateModalPrev = Number(draft.rate) > 0 ? Math.round(Number(draft.rate) * 10000) / 10000 : 1;
+  input.value = rateModalPrev;
+  modal.classList.add('show');
+  if (mask) mask.classList.add('show');
+  setTimeout(() => { try { input.focus(); input.select(); } catch (e) {} }, 40);
+}
+function closeRateModal(restore) {
+  const modal = document.getElementById('rateModal');
+  const mask = document.getElementById('rateMask');
+  const input = document.getElementById('recRate');
+  if (restore && draft && draft.type !== 'transfer') {
+    draft.rate = rateModalPrev;
+    if (input) input.value = rateModalPrev;
+    syncCurrencyUI();
+  }
+  if (modal) modal.classList.remove('show');
+  if (mask) mask.classList.remove('show');
+}
+function confirmRateModal() {
+  const input = document.getElementById('recRate');
+  const raw = input ? Number(input.value) : NaN;
+  const rate = raw > 0 ? Math.round(raw * 10000) / 10000 : 1;
+  if (draft && draft.type !== 'transfer') draft.rate = rate;
+  if (input) input.value = rate;
+  syncCurrencyUI();
+  closeRateModal(false);
 }
 
 /* ---------- 账本类型：daily / savings / debt / credit ---------- */
@@ -7142,10 +7235,12 @@ function renderCatManager(type) {
         <span class="drag-handle" aria-hidden="true">⋮⋮</span>
         <span class="cat-ic-sm" style="color:#555">${getSvg(c.icon)}</span>
         <span class="subcat-nm">${esc(c.name)}${c.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
-        <button class="mini-btn" data-act="editsub" data-pid="${p.id}" data-cid="${c.id}">编辑</button>
-        <button class="mini-btn" data-act="hidesub" data-pid="${p.id}" data-cid="${c.id}">${c.hidden ? '显示' : '隐藏'}</button>
-        <button class="mini-btn" data-act="mergesub" data-pid="${p.id}" data-cid="${c.id}">合并</button>
-        <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
+        <span class="cat-acts">
+          <button class="mini-btn" data-act="editsub" data-pid="${p.id}" data-cid="${c.id}">编辑</button>
+          <button class="mini-btn" data-act="hidesub" data-pid="${p.id}" data-cid="${c.id}">${c.hidden ? '显示' : '隐藏'}</button>
+          <button class="mini-btn" data-act="mergesub" data-pid="${p.id}" data-cid="${c.id}">合并</button>
+          <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
+        </span>
       </div>`).join('') : '';
     return `<div class="cat-block ${isOpen ? 'open' : ''} ${p.hidden ? 'cat-hidden' : ''}" id="catblock-${p.id}">
       <div class="cat-row" draggable="true" data-drag-cat="${p.id}" data-drag-parent="1">
@@ -7156,11 +7251,13 @@ function renderCatManager(type) {
           <span class="nm">${esc(p.name)}${p.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
           ${subs.length ? `<span class="sub-cnt">${subs.length}</span>` : ''}
         </button>
-        <button class="mini-btn" data-act="editcat" data-pid="${p.id}">编辑</button>
-        <button class="mini-btn" data-act="hidecat" data-pid="${p.id}">${p.hidden ? '显示' : '隐藏'}</button>
-        <button class="mini-btn" data-act="mergecat" data-pid="${p.id}">合并</button>
-        <button class="mini-btn" data-act="addsub" data-pid="${p.id}">＋子类</button>
-        <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
+        <span class="cat-acts">
+          <button class="mini-btn" data-act="editcat" data-pid="${p.id}">编辑</button>
+          <button class="mini-btn" data-act="hidecat" data-pid="${p.id}">${p.hidden ? '显示' : '隐藏'}</button>
+          <button class="mini-btn" data-act="mergecat" data-pid="${p.id}">合并</button>
+          <button class="mini-btn" data-act="addsub" data-pid="${p.id}">＋子类</button>
+          <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
+        </span>
       </div>
       <div class="subcat-rows" ${isOpen ? '' : 'hidden'}>${subRows}</div>
       ${adding ? `
@@ -7185,10 +7282,12 @@ function refreshCatBlock(pid) {
       <span class="drag-handle" aria-hidden="true">⋮⋮</span>
       <span class="cat-ic-sm" style="color:#555">${getSvg(c.icon)}</span>
       <span class="subcat-nm">${esc(c.name)}${c.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
-      <button class="mini-btn" data-act="editsub" data-pid="${p.id}" data-cid="${c.id}">编辑</button>
-      <button class="mini-btn" data-act="hidesub" data-pid="${p.id}" data-cid="${c.id}">${c.hidden ? '显示' : '隐藏'}</button>
-      <button class="mini-btn" data-act="mergesub" data-pid="${p.id}" data-cid="${c.id}">合并</button>
-      <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
+      <span class="cat-acts">
+        <button class="mini-btn" data-act="editsub" data-pid="${p.id}" data-cid="${c.id}">编辑</button>
+        <button class="mini-btn" data-act="hidesub" data-pid="${p.id}" data-cid="${c.id}">${c.hidden ? '显示' : '隐藏'}</button>
+        <button class="mini-btn" data-act="mergesub" data-pid="${p.id}" data-cid="${c.id}">合并</button>
+        <button class="mini-btn danger" data-act="delsub" data-pid="${p.id}" data-cid="${c.id}">删除</button>
+      </span>
     </div>`).join('');
   const html = `<div class="cat-row" draggable="true" data-drag-cat="${p.id}" data-drag-parent="1">
       <span class="drag-handle" aria-hidden="true">⋮⋮</span>
@@ -7198,11 +7297,13 @@ function refreshCatBlock(pid) {
         <span class="nm">${esc(p.name)}${p.hidden ? '<span class="exclude-tag">已隐藏</span>' : ''}</span>
         ${subs.length ? `<span class="sub-cnt">${subs.length}</span>` : ''}
       </button>
-      <button class="mini-btn" data-act="editcat" data-pid="${p.id}">编辑</button>
-      <button class="mini-btn" data-act="hidecat" data-pid="${p.id}">${p.hidden ? '显示' : '隐藏'}</button>
-      <button class="mini-btn" data-act="mergecat" data-pid="${p.id}">合并</button>
-      <button class="mini-btn" data-act="addsub" data-pid="${p.id}">＋子类</button>
-      <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
+      <span class="cat-acts">
+        <button class="mini-btn" data-act="editcat" data-pid="${p.id}">编辑</button>
+        <button class="mini-btn" data-act="hidecat" data-pid="${p.id}">${p.hidden ? '显示' : '隐藏'}</button>
+        <button class="mini-btn" data-act="mergecat" data-pid="${p.id}">合并</button>
+        <button class="mini-btn" data-act="addsub" data-pid="${p.id}">＋子类</button>
+        <button class="mini-btn danger" data-act="delcat" data-cid="${p.id}">删除</button>
+      </span>
     </div>
     <div class="subcat-rows" ${isOpen ? '' : 'hidden'}>${subRows}</div>`;
   el.classList.toggle('open', isOpen);
@@ -7708,12 +7809,24 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
     syncCurrencyUI();
   });
   const recRate = document.getElementById('recRate');
-  if (recRate) recRate.addEventListener('input', e => {
-    if (!draft) return;
-    const v = Number(e.target.value);
-    draft.rate = v > 0 ? v : 0;
-    syncCurrencyUI();
-  });
+  if (recRate) {
+    recRate.addEventListener('input', e => {
+      if (!draft) return;
+      const v = Number(e.target.value);
+      draft.rate = v > 0 ? v : 0;
+      syncCurrencyUI();
+    });
+    recRate.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); confirmRateModal(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeRateModal(true); }
+    });
+  }
+  const rateOk = document.getElementById('rateOk');
+  if (rateOk) rateOk.addEventListener('click', confirmRateModal);
+  const rateCancel = document.getElementById('rateCancel');
+  if (rateCancel) rateCancel.addEventListener('click', () => closeRateModal(true));
+  const rateMask = document.getElementById('rateMask');
+  if (rateMask) rateMask.addEventListener('click', () => closeRateModal(true));
   // 首页：储蓄收益、信用已还、加载更多
   const home = document.getElementById('page-home');
   if (home) {
