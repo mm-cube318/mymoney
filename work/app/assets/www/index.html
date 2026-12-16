@@ -1029,6 +1029,23 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
 .ntp-status.ok{background:#EEF7F0;color:#2D8A46;}
 .ntp-status.warn{background:#FFF4E5;color:#B54708;}
 
+/* ================= v0.3.2 来源筛选与批量确认 ================= */
+.source-quick{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 12px 10px;-webkit-overflow-scrolling:touch;}
+.source-quick .sq-label{flex:none;font-size:11px;color:var(--sub);}
+.source-quick button{flex:none;padding:5px 10px;border-radius:9px;background:#fff;border:1px solid var(--line);font-size:11.5px;color:#555;white-space:nowrap;}
+.source-quick button.on{background:#EEF7F0;border-color:#BDE3C9;color:#2D8A46;font-weight:600;}
+.ntp-check{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid #C9CDD2;background:#fff;color:#fff;font-size:12px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;}
+.ntp-check.on{background:#2D8A46;border-color:#2D8A46;}
+.ntp-item.sel{background:#F2FBF4;}
+.csv-map-cat{display:inline-block;font-style:normal;margin-left:6px;padding:1px 5px;border-radius:4px;background:#EEF7F0;color:#2D8A46;font-size:10px;}
+.native-pending .pending-title{gap:5px;flex-wrap:wrap;}
+.native-pending .pending-title .mini-btn{padding:4px 7px;}
+.native-pending .pending-title .mini-btn:disabled{opacity:.45;}
+:root[data-theme="dark"] .source-quick button{background:#191C20;border-color:#2A2E33;color:#C9CDD2;}
+:root[data-theme="dark"] .source-quick button.on{background:#16311F;border-color:#245C38;color:#9FDCB5;}
+:root[data-theme="dark"] .ntp-check{background:#24282D;border-color:#4A5057;}
+:root[data-theme="dark"] .ntp-check.on{background:#2D8A46;border-color:#2D8A46;}
+
 </style>
 </head>
 <body>
@@ -1752,7 +1769,7 @@ function calcExpr(expr) {
 
 /* =============== 默认数据 =============== */
 const STORE_KEY = 'mini_ledger_v1';
-const APP_VERSION = '0.3.1';
+const APP_VERSION = '0.3.2';
 const TRANSFER_FEE_CAT = { id: '__transfer_fee', name: '手续费', icon: 'percent' };
 
 const DEFAULT_CATEGORIES = {
@@ -2935,6 +2952,7 @@ function renderHome() {
     </div>
     <div id="homePending">${pendingHtml()}${nativePendingHtml()}</div>
     ${filterBarHtml()}
+    ${sourceQuickBarHtml()}
     <div class="records-toolbar">
       <div class="toolbar-left">
         <div class="records-toolbar-title">流水</div>
@@ -8229,6 +8247,209 @@ function ignoreAllNativePending() {
       } else if (btn.dataset.ntpMe === 'refresh') {
         refreshAndroidPending();
         toast('已刷新待确认列表');
+      }
+    });
+  }
+})();
+
+/* =============== v0.3.2 来源筛选、CSV 关键词映射与待确认批量确认 =============== */
+const CSV_CAT_KEYWORDS = [
+  { cat: '餐饮', kws: ['餐饮', '外卖', '美团', '饿了么', '餐厅', '饭店', '早餐', '午餐', '晚餐', '夜宵', '咖啡', '星巴克', '奶茶', '瑞幸', '蜜雪', '肯德基', '麦当劳', '汉堡', '面馆', 'food', 'restaurant'] },
+  { cat: '交通', kws: ['交通', '滴滴', '打车', '出租', '地铁', '公交', '高铁', '火车', '机票', '航空', '加油', '停车', '高速', '单车', '骑行', '铁路'] },
+  { cat: '购物', kws: ['购物', '超市', '便利店', '淘宝', '天猫', '京东', '拼多多', '商场', '日用', '服饰', '衣服', '数码', '家电', '盒马', '永辉', '沃尔玛', '菜市场', '买菜'] },
+  { cat: '居住', kws: ['居住', '房租', '物业', '水费', '电费', '燃气', '水电', '维修', '家政'] },
+  { cat: '娱乐', kws: ['娱乐', '电影', '影院', '游戏', 'KTV', '演出', '健身', '运动', '旅游', '旅行', '酒店', '门票'] },
+  { cat: '医疗', kws: ['医疗', '医院', '药房', '药店', '药品', '挂号', '门诊', '体检', '诊所', '医保'] },
+  { cat: '学习', kws: ['学习', '书店', '图书', '课程', '培训', '学费', '考试', '文具', '教育'] },
+  { cat: '通讯', kws: ['通讯', '话费', '流量', '宽带', '中国移动', '中国联通', '中国电信'] }
+];
+function guessExpenseCatId(text, defaultCatId) {
+  const hay = String(text || '').toLowerCase();
+  if (!hay) return defaultCatId;
+  for (const rule of CSV_CAT_KEYWORDS) {
+    const hitKw = rule.kws.find(k => hay.includes(k.toLowerCase()));
+    if (!hitKw) continue;
+    const parent = (state.categories.expense || []).find(p => p.name && (p.name === rule.cat || p.name.includes(rule.cat)));
+    if (!parent) continue;
+    const kids = (parent.children || []).filter(c => c.name);
+    let best = null;
+    kids.forEach(c => {
+      if (hay.includes(String(c.name).toLowerCase())) best = c;
+    });
+    return (best && best.id) || parent.id;
+  }
+  return defaultCatId;
+}
+function resolveCsvCategory(rec, defaultCatId) {
+  return guessExpenseCatId([rec.counterparty, rec.product, rec.note].filter(Boolean).join(' '), defaultCatId);
+}
+function openCsvPreview(ctx) {
+  csvCtx = ctx;
+  const firstCat = (state.categories.expense[0] || { id: '' }).id;
+  const total = round2(ctx.records.reduce((s, r) => s + r.amount, 0));
+  const mappedRows = ctx.records.map(r => {
+    const raw = guessExpenseCatId([r.counterparty, r.product, r.note].filter(Boolean).join(' '), '');
+    return { r, catId: raw || firstCat, mapped: !!raw };
+  });
+  const mappedCount = mappedRows.filter(x => x.mapped).length;
+  const catNameOf = id => { const info = findCatInfo('expense', id); return info.parent ? info.parent.name + '/' + info.cat.name : info.cat.name; };
+  const sample = mappedRows.slice(0, 5).map(({ r, catId }) =>
+    `<div class="csv-sample-row"><span>${esc(r.date)}</span><span>${esc(r.note || '（无备注）')}<em class="csv-map-cat">${esc(catNameOf(catId))}</em></span><b>¥${fmt(r.amount)}</b></div>`).join('');
+  const bookOpts = state.books.map(b => `<option value="${b.id}" ${b.id === state.currentBookId ? 'selected' : ''}>${esc(b.name)} · ${bookKindLabel(b)}</option>`).join('');
+  $('#csvBody').innerHTML = `
+    <div class="import-head">${ctx.source === 'wechat-csv' ? '微信支付账单' : '支付宝账单'} · ${esc(ctx.fileName || '账单.csv')}</div>
+    <div class="import-grid">
+      <div class="import-cell"><b>${ctx.records.length}</b><span>可导入支出（笔）</span></div>
+      <div class="import-cell"><b>¥${fmt(total)}</b><span>支出合计</span></div>
+      <div class="import-cell"><b>${ctx.skipped.count}</b><span>跳过（条）</span></div>
+      <div class="import-cell"><b>${mappedCount} / ${ctx.records.length}</b><span>关键词映射到分类</span></div>
+    </div>
+    <div>跳过原因：${esc(skippedReasonText(ctx.skipped.reasons))}</div>
+    <div>识别编码：${esc(ctx.encoding || 'UTF-8')} · 只导入支出；收入、收款、退款、关闭交易、不计收支会跳过。</div>
+    <div>关键词 → 分类：已自动匹配 ${mappedCount} 笔，未匹配的使用下方默认分类。</div>
+    <div class="csv-config">
+      <label>导入到账本<select id="csvBook">${bookOpts}</select></label>
+      <label>默认分类<select id="csvCat">${csvCatOptionsHtml(firstCat)}</select></label>
+    </div>
+    <div class="import-sample" style="margin-top:8px">${sample || '没有可导入的支出记录'}
+      ${ctx.records.length > 5 ? `<div class="tip" style="margin-top:6px">仅显示前 5 条，共 ${ctx.records.length} 条</div>` : ''}
+    </div>
+    <div class="tip">交易单号存入 sourceId，无单号时用“时间 + 金额 + 对方 + 商品”生成指纹；同时与现有记录和本次文件内去重。确认后才写入，写入异常会自动回滚。</div>`;
+  $('#csvConfirm').disabled = !ctx.records.length;
+  $('#csvSheet').classList.add('show');
+  $('#mask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+/* ---------- 按来源快速筛选已导入记录 ---------- */
+function importedSourceCounts() {
+  const counts = {};
+  state.records.forEach(r => {
+    const src = r.source || 'manual';
+    if (['wechat-csv', 'alipay-csv', 'wechat-notify', 'alipay-notify'].includes(src)) counts[src] = (counts[src] || 0) + 1;
+  });
+  return counts;
+}
+function sourceQuickBarHtml() {
+  const counts = importedSourceCounts();
+  const keys = Object.keys(counts);
+  if (!keys.length) return '';
+  const cur = filterState.active ? (filterState.source || '') : '';
+  const labelMap = { 'wechat-csv': '微信账单', 'alipay-csv': '支付宝账单', 'wechat-notify': '微信通知', 'alipay-notify': '支付宝通知' };
+  return `<div class="source-quick" id="sourceQuickBar">
+    <span class="sq-label">按来源</span>
+    <button type="button" class="${cur === '' ? 'on' : ''}" data-source-quick="">全部</button>
+    ${keys.map(k => `<button type="button" class="${cur === k ? 'on' : ''}" data-source-quick="${k}">${labelMap[k] || k} ${counts[k]}</button>`).join('')}
+  </div>`;
+}
+
+/* ---------- 待确认支出：批量确认 ---------- */
+let nativeSel = new Set();
+function nativePendingHtml() {
+  if (!hasAndroidBridge() || !nativePending.length) return '';
+  const ids = new Set(nativePending.map(p => String(p.id)));
+  Array.from(nativeSel).forEach(id => { if (!ids.has(id)) nativeSel.delete(id); });
+  const allSel = nativePending.length > 0 && nativeSel.size === nativePending.length;
+  const items = nativePending.map(p => {
+    const srcLabel = p.source === 'alipay-notify' ? '支付宝' : (p.source === 'wechat-notify' ? '微信' : (p.pkg || '通知'));
+    const sel = nativeSel.has(String(p.id));
+    return `<div class="pending-item ntp-item ${sel ? 'sel' : ''}" data-ntp-id="${esc(p.id)}">
+      <button type="button" class="ntp-check ${sel ? 'on' : ''}" data-ntp2="sel" data-ntp-id="${esc(p.id)}" aria-label="选择待确认项">${sel ? '✓' : ''}</button>
+      <div class="pending-main">
+        <div class="pending-name">${srcLabel}支付通知 · ¥${fmt(Number(p.amount) || 0)}</div>
+        <div class="pending-meta">${esc(String(p.title || '').slice(0, 20))}${p.text ? ' · ' + esc(String(p.text).slice(0, 40)) : ''} · ${fmtTime(p.ts)}</div>
+      </div>
+      <div class="pending-btns">
+        <button class="mini-btn primary" data-ntp-act="confirm" data-ntp-id="${esc(p.id)}">确认</button>
+        <button class="mini-btn" data-ntp-act="ignore" data-ntp-id="${esc(p.id)}">忽略</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="pending-box native-pending" id="nativePendingBox">
+    <div class="pending-title">待确认支出（来自支付通知，尚未入账）<span class="ntp-badge">${nativePending.length}</span>
+      <button class="mini-btn" data-ntp2="all">${allSel ? '取消全选' : '全选'}</button>
+      <button class="mini-btn primary" data-ntp2="confirm" ${nativeSel.size ? '' : 'disabled'}>批量确认${nativeSel.size ? '(' + nativeSel.size + ')' : ''}</button>
+      <button class="mini-btn" data-ntp-act="ignore-all" style="margin-left:auto">全部忽略</button>
+    </div>
+    ${items}
+  </div>`;
+}
+function batchConfirmNativePending() {
+  if (!hasAndroidBridge()) { toast('仅 Android 版支持通知待确认'); return; }
+  if (!nativeSel.size) { toast('请先勾选待确认项'); return; }
+  const items = nativePending.filter(p => nativeSel.has(String(p.id)));
+  if (!items.length) { toast('没有可确认的待确认项'); return; }
+  if (!state.books.some(b => b.id === state.currentBookId)) { toast('当前账本不存在'); return; }
+  const bookId = state.currentBookId;
+  const defaultCat = ((state.categories.expense || [])[0] || {}).id;
+  if (!defaultCat) { toast('没有可用分类'); return; }
+  if (!confirm(`批量确认 ${items.length} 笔待确认支出？\n将按关键词自动归类，未匹配的归入默认分类，可在保存后继续编辑。`)) return;
+  beginWrite();
+  const cand = JSON.parse(JSON.stringify(stripTrashState(state)));
+  const added = [];
+  items.forEach(p => {
+    const amount = round2(Number(p.amount) || 0);
+    if (!(amount > 0)) return;
+    const text = [p.title, p.text].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    const dt = p.ts ? new Date(Number(p.ts)) : new Date();
+    const date = isFinite(dt.getTime()) ? ymd(dt) : todayStr();
+    const catId = guessExpenseCatId(text, defaultCat);
+    const isAli = p.source === 'alipay-notify';
+    cand.records.push({
+      id: uid(), bookId, type: 'expense', amount, catId, date,
+      note: text.slice(0, 30) || '支付通知', exclude: false,
+      ts: Number(p.ts) || Date.now(), source: isAli ? 'alipay-notify' : 'wechat-notify',
+      currency: 'CNY', rate: 1, fxAmount: amount, tags: [isAli ? '支付宝' : '微信'], reimburse: ''
+    });
+    added.push(String(p.id));
+  });
+  if (!added.length) { toast('没有有效金额的待确认项'); return; }
+  try { Store.writeMain(JSON.stringify(stripTrashState(cand))); } catch (e) {
+    handleSaveFailure(e);
+    return;
+  }
+  cand.trash = state.trash || [];
+  state = cand;
+  reconcileTransferFeeRecords();
+  saveState();
+  added.forEach(id => { try { window.AndroidBridge.removePendingPayment(id); } catch (e) {} });
+  nativePending = nativePending.filter(x => !added.includes(String(x.id)));
+  nativeSel = new Set();
+  render();
+  renderNativePending();
+  haptic(10);
+  toast('已批量确认 ' + added.length + ' 笔支出');
+}
+
+(function setupV032Events() {
+  const home = document.getElementById('page-home');
+  if (home) {
+    home.addEventListener('click', e => {
+      const sq = e.target.closest('[data-source-quick]');
+      if (sq) {
+        const val = sq.dataset.sourceQuick || '';
+        if (!val) resetFilter();
+        else {
+          filterState = Object.assign(FILTER_DEFAULT(), { active: true, source: val });
+          renderHome();
+          toast('已按来源筛选：' + sourceLabel(val));
+        }
+        return;
+      }
+      if (e.target.closest('[data-ntp2="sel"]')) {
+        const id = e.target.closest('[data-ntp2="sel"]').dataset.ntpId;
+        if (nativeSel.has(id)) nativeSel.delete(id); else nativeSel.add(id);
+        renderNativePending();
+        return;
+      }
+      if (e.target.closest('[data-ntp2="all"]')) {
+        if (nativeSel.size === nativePending.length) nativeSel = new Set();
+        else nativeSel = new Set(nativePending.map(p => String(p.id)));
+        renderNativePending();
+        return;
+      }
+      if (e.target.closest('[data-ntp2="confirm"]')) {
+        batchConfirmNativePending();
       }
     });
   }
