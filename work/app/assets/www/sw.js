@@ -1,6 +1,6 @@
 /* 我的记账网页版 Service Worker：仅缓存本地壳资源，不联网同步任何数据 */
-const CACHE = 'mymoney-shell-v11';
-const ASSETS = ['./index.html', './manifest.json', './icon_512.png'];
+const CACHE = 'mymoney-shell-v12';
+const ASSETS = ['./index.html', './manifest.json', './icon_180.png', './icon_192.png', './icon_512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS).catch(() => {})).then(() => self.skipWaiting()));
 });

@@ -4,9 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="我的记账">
-<meta name="theme-color" content="#96e6a1">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7F7F7">
+<link rel="apple-touch-icon" sizes="180x180" href="icon_180.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon_192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon_192.png">
 <title>我的记账</title>
+<script>
+(function () {
+  var root = document.documentElement;
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    root.classList.add('ios');
+    if (navigator.standalone) root.classList.add('standalone');
+  }
+})();
+</script>
 <script>
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   const m = document.createElement('link');
@@ -45,19 +63,21 @@ if (location.protocol === 'http:' || location.protocol === 'https:') {
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 [hidden]{display:none !important;}
-html,body{margin:0;padding:0;height:100%;overscroll-behavior:none;}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--bg);color:var(--text);font-size:15px;
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
-  min-height:100vh;min-height:100dvh;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  min-height:100vh;min-height:-webkit-fill-available;min-height:100dvh;
 }
 
-button{font-family:inherit;border:none;background:none;color:inherit;font-size:inherit;cursor:pointer;padding:0;transition:background .14s ease,color .14s ease,opacity .14s ease,transform .09s ease;}
+button{-webkit-appearance:none;appearance:none;font-family:inherit;border:none;background:none;color:inherit;font-size:inherit;cursor:pointer;padding:0;transition:background .14s ease,color .14s ease,opacity .14s ease,transform .09s ease;}
 button:active { transition-duration:.09s; }
 input,select{font-family:inherit;font-size:inherit;color:inherit;}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}
 
-.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom));position:relative;z-index:2;}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:-webkit-fill-available;min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom));position:relative;z-index:2;}
 #page-home.overscroll-snap,#page-stats.overscroll-snap,#page-me.overscroll-snap{transition:transform .34s cubic-bezier(0.22,1,0.36,1);}
 /* 页面允许原生纵向滚动（合成器线程），横向手势交给 JS 做页面切换 */
 #page-home,#page-stats,#page-me{touch-action:pan-y;will-change:transform;backface-visibility:hidden;}
@@ -438,7 +458,7 @@ body.os-dragging .overscroll-hint{transition:none !important;}
 .icon-grid button:active{background:#EAEAEA; color:#000; transform:scale(0.95);}
 
 /* toast */
-#toast{position:fixed;left:50%;bottom:130px;transform:translate(-50%,10px);background:rgba(17,17,17,.9);backdrop-filter:blur(5px);
+#toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:rgba(17,17,17,.9);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
   color:#fff;padding:12px 20px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;
   transition:opacity .18s ease-out,transform .18s ease-out;z-index:99;white-space:nowrap;max-width:80vw;box-shadow:0 4px 20px rgba(0,0,0,.15);}
 #toast.show{opacity:1;transform:translate(-50%,0);}
@@ -1052,6 +1072,21 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
 :root[data-theme="dark"] #rateModal{background:#191C20;color:var(--text);}
 :root[data-theme="dark"] .rate-input-row{color:#C9CDD2;}
 :root[data-theme="dark"] .rate-input-row input{background:#24282D;color:#E3E6EA;}
+
+/* ================= v0.3.5 iOS / Safari 适配 ================= */
+:root{color-scheme:light;}
+:root[data-theme="dark"]{color-scheme:dark;}
+html.ios button,html.ios .rec-item,html.ios .rank-item,html.ios .cat-item,html.ios .sub-chip,html.ios .tpl-chip,html.ios .note-history-item{touch-action:manipulation;}
+html.ios input,html.ios select,html.ios textarea{font-size:16px !important;}
+html.ios select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:9px 6px;padding-right:24px !important;}
+html.ios[data-theme="dark"] select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:9px 6px;padding-right:24px !important;}
+.tpl-bar,.source-quick,.sub-cat-bar,.note-history-chips,.note-history .note-history-tools,.batch-bar-inner,.cat-scroll{scrollbar-width:none;}
+.tpl-bar::-webkit-scrollbar,.source-quick::-webkit-scrollbar,.sub-cat-bar::-webkit-scrollbar,.note-history-chips::-webkit-scrollbar,.note-history .note-history-tools::-webkit-scrollbar,.batch-bar-inner::-webkit-scrollbar,.cat-scroll::-webkit-scrollbar{display:none;}
+html.ios .dm-body,html.ios .filter-body,html.ios .batch-body,html.ios .rec-form,html.ios .budget-body,html.ios .rank-detail-list,html.ios .import-body,html.ios .sheet,html.ios #addSheet{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+html.ios .sheet{bottom:var(--ios-kb-inset,0px);max-height:min(92dvh,calc(100dvh - var(--ios-kb-inset,0px)));}
+html.ios .sheet.show{transition:transform var(--sheet-in) var(--ease-out),bottom .16s var(--ease-out);}
+html.ios #addSheet{max-height:calc(100dvh - var(--ios-kb-inset,0px));}
+html.ios #rateModal{top:calc(50% - var(--ios-kb-half,0px));}
 
 </style>
 </head>
@@ -1745,7 +1780,7 @@ function calcExpr(expr) {
 
 /* =============== 默认数据 =============== */
 const STORE_KEY = 'mini_ledger_v1';
-const APP_VERSION = '0.3.4';
+const APP_VERSION = '0.3.5';
 const TRANSFER_FEE_CAT = { id: '__transfer_fee', name: '手续费', icon: 'percent' };
 
 const DEFAULT_CATEGORIES = {
@@ -5622,6 +5657,8 @@ function applyAppearance() {
   root.dataset.theme = resolvedTheme();
   root.style.fontSize = (Number(state.fontScale) || 100) + '%';
   root.classList.toggle('hc', !!state.highContrast);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', root.dataset.theme === 'dark' ? '#0F1113' : '#F7F7F7');
 }
 function setTheme(theme) {
   state.theme = THEME_OPTS.includes(theme) ? theme : 'system';
@@ -8498,7 +8535,7 @@ $('#trFee').addEventListener('input', e => {
     const h = viewportHeight();
     const w = viewportWidth();
     const ae = document.activeElement;
-    const editingNote = !!(ae && (ae.id === 'recNote' || ae.id === 'trFee'));
+    const editingNote = !!(ae && (ae.id === 'recNote' || ae.id === 'trFee' || (root.classList.contains('ios') && (ae.id === 'recTags' || ae.id === 'noteSearchInput' || ae.id === 'recRate'))));
 
     // 旋转屏幕或宽度变化时重新取基准高度
     if (Math.abs(w - baseWidth) > 40) {
@@ -8539,7 +8576,7 @@ $('#trFee').addEventListener('input', e => {
     vv.addEventListener('scroll', syncKeyboardState);
   }
   document.addEventListener('focusin', e => {
-    if (e.target && (e.target.id === 'recNote' || e.target.id === 'trFee')) {
+    if (e.target && (e.target.id === 'recNote' || e.target.id === 'trFee' || (root.classList.contains('ios') && (e.target.id === 'recTags' || e.target.id === 'noteSearchInput' || e.target.id === 'recRate')))) {
       suppressOpen = false;
       minHeight = viewportHeight();
     }
@@ -8547,6 +8584,34 @@ $('#trFee').addEventListener('input', e => {
   });
   document.addEventListener('focusout', () => setTimeout(syncKeyboardState, 90));
   setTimeout(syncKeyboardState, 100);
+})();
+
+/* =============== iOS 键盘避让：visualViewport -> CSS 变量 =============== */
+(function setupIOSViewport() {
+  const root = document.documentElement;
+  if (!root.classList.contains('ios')) return;
+  const vv = window.visualViewport;
+  if (!vv) return;
+  let raf = 0;
+  function apply() {
+    raf = 0;
+    if (Math.abs(vv.scale - 1) > 0.02) return;
+    const layoutH = window.innerHeight || root.clientHeight || 0;
+    const kb = Math.max(0, Math.round(layoutH - vv.height - vv.offsetTop));
+    const inset = kb >= 45 ? kb : 0;
+    root.style.setProperty('--ios-kb-inset', inset + 'px');
+    root.style.setProperty('--ios-kb-half', Math.round(inset / 2) + 'px');
+  }
+  function schedule() {
+    if (!raf) raf = requestAnimationFrame(apply);
+  }
+  vv.addEventListener('resize', schedule, { passive: true });
+  vv.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', () => setTimeout(schedule, 120));
+  document.addEventListener('focusin', () => setTimeout(schedule, 80), true);
+  document.addEventListener('focusout', () => setTimeout(schedule, 160), true);
+  apply();
 })();
 
 /* =============== 页面顶部/底部边界缓冲 =============== */
@@ -8816,7 +8881,7 @@ $('#trFee').addEventListener('input', e => {
     const t = e.target;
     if (!t || !t.closest) return false;
     if (!t.closest('.app')) return false;
-    if (t.closest('input, textarea, select, [data-noswipe], .rank-detail-list, .note-history, .book-drop, .keypad-wrap')) return false;
+    if (t.closest('input, textarea, select, [data-noswipe], .rank-detail-list, .note-history, .book-drop, .keypad-wrap, .source-quick, .tpl-bar, .sub-cat-bar, .batch-bar-inner')) return false;
     if (t.closest('.seg, .view-switch, .trend-range, .type-tabs')) return false;
     return true;
   }
