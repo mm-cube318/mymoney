@@ -67,6 +67,9 @@ public class PayNotifyListener extends NotificationListenerService {
         }
     }
 
+    /** 同一毫秒内可能连续处理多条通知，ID 加进程内自增序号保证唯一 */
+    private static int idSeq = 0;
+
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         if (sbn == null) return;
@@ -153,7 +156,7 @@ public class PayNotifyListener extends NotificationListenerService {
 
                     if (d.reason.equals(outcome)) {
                         JSONObject item = new JSONObject();
-                        item.put("id", idPrefix(pkg) + "_" + now);
+                        item.put("id", idPrefix(pkg) + "_" + now + "_" + (++idSeq));
                         item.put("pkg", pkg);
                         item.put("source", d.source);
                         item.put("amount", d.amount);
