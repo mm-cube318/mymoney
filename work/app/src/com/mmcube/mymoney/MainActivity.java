@@ -7,14 +7,19 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.InstallSourceInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
@@ -30,13 +35,16 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 
 public class MainActivity extends Activity {
 
-    private static final String HOME_URL = "file:///android_asset/www/index.html";
+    /* 带版本号查询串 + LOAD_NO_CACHE：覆盖安装新 APK 后不会继续使用旧版 HTML 缓存 */
+    private static final String HOME_URL = "file:///android_asset/www/index.html?v=307";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE_PERM = 1002;
     private static final int REQ_NOTIF_PERM = 1003;
@@ -113,7 +121,7 @@ public class MainActivity extends Activity {
         ws.setMediaPlaybackRequiresUserGesture(true);
         ws.setJavaScriptCanOpenWindowsAutomatically(false);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+        ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
         ws.setTextZoom(100);
         ws.setUserAgentString(ws.getUserAgentString() + " MyMoneyApp/1.0");
 
@@ -300,6 +308,146 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) {
             }
         }
+    }
+
+    /* ------------------------- v0.3.7 权限自检与引导 ------------------------- */
+
+    private static String safeStr(String s) {
+        return s == null ? "" : s;
+    }
+
+    /** 汇总本机权限 / 安装来源 / 监听状态，供页面“权限与环境自检”和“复制诊断信息”使用 */
+    private String buildPermissionAudit() {
+        JSONObject o = new JSONObject();
+        try {
+            PackageManager pm = getPackageManager();
+            PackageInfo pi = pm.getPackageInfo(getPackageName(), 0);
+            o.put("versionName", safeStr(pi.versionName));
+            o.put("versionCode", Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : (long) pi.versionCode);
+        } catch (Throwable ignored) {
+        }
+        try {
+            o.put("sdkInt", Build.VERSION.SDK_INT);
+            o.put("release", safeStr(Build.VERSION.RELEASE));
+            o.put("manufacturer", safeStr(Build.MANUFACTURER));
+            o.put("brand", safeStr(Build.BRAND));
+            o.put("model", safeStr(Build.MODEL));
+        } catch (Throwable ignored) {
+        }
+        try {
+            PackageManager pm = getPackageManager();
+            String installer = "";
+            String initiating = "";
+            String originating = "";
+            if (Build.VERSION.SDK_INT >= 30) {
+                try {
+                    InstallSourceInfo info = pm.getInstallSourceInfo(getPackageName());
+                    initiating = safeStr(info.getInitiatingPackageName());
+                    installer = safeStr(info.getInstallingPackageName());
+                    originating = safeStr(info.getOriginatingPackageName());
+                } catch (Throwable ignored) {
+                }
+            } else {
+                try {
+                    installer = safeStr(pm.getInstallerPackageName(getPackageName()));
+                } catch (Throwable ignored) {
+                }
+            }
+            o.put("installer", installer);
+            o.put("initiatingInstaller", initiating);
+            o.put("originatingInstaller", originating);
+        } catch (Throwable ignored) {
+        }
+        try {
+            o.put("notificationAccess", PayNotifyListener.isEnabled(this));
+        } catch (Throwable e) {
+            try { o.put("notificationAccess", false); } catch (Throwable ignored) {}
+        }
+        try {
+            o.put("listener", new JSONObject(PayNotifyListener.getStatusJson(this)));
+        } catch (Throwable ignored) {
+        }
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            boolean appEnabled = nm != null && nm.areNotificationsEnabled();
+            o.put("appNotificationsEnabled", appEnabled);
+            boolean needPost = Build.VERSION.SDK_INT >= 33;
+            o.put("requiresPostNotifications", needPost);
+            boolean postGranted = !needPost || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED;
+            o.put("postNotificationsGranted", postGranted);
+            boolean chEnabled = true;
+            if (Build.VERSION.SDK_INT >= 26 && nm != null) {
+                NotificationChannel ch = nm.getNotificationChannel(NOTIFY_CHANNEL_BUDGET);
+                chEnabled = ch != null && ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
+            }
+            o.put("budgetChannelEnabled", chEnabled);
+        } catch (Throwable ignored) {
+        }
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            o.put("ignoringBatteryOptimizations", pm != null && pm.isIgnoringBatteryOptimizations(getPackageName()));
+            o.put("powerSaveMode", pm != null && pm.isPowerSaveMode());
+        } catch (Throwable ignored) {
+        }
+        return o.toString();
+    }
+
+    private void openAppDetailsSettingsInternal() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName()));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void requestIgnoreBatteryOptimizationsInternal() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:" + getPackageName()));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            return;
+        } catch (Throwable ignored) {
+        }
+        try {
+            Intent list = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+            list.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(list);
+        } catch (Throwable e) {
+            openAppDetailsSettingsInternal();
+        }
+    }
+
+    /** 尝试各厂商的自启动 / 后台管理页，找不到则退回应用详情 */
+    private void openAutoStartSettingsInternal() {
+        String[][] targets = {
+                {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+                {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                {"com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+                {"com.oplus.safecenter", "com.oplus.safecenter.permission.startupapp.StartupAppListActivity"},
+                {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+                {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+                {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                {"com.letv.android.letvsafe", "com.letv.android.letvsafe.AutobootManageActivity"},
+                {"com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"},
+                {"com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"}
+        };
+        for (String[] t : targets) {
+            try {
+                Intent intent = new Intent();
+                intent.setComponent(new android.content.ComponentName(t[0], t[1]));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return;
+            } catch (Throwable ignored) {
+            }
+        }
+        openAppDetailsSettingsInternal();
     }
 
     @Override
@@ -493,6 +641,43 @@ public class MainActivity extends Activity {
             } catch (Throwable e) {
                 return false;
             }
+        }
+
+        /* ---------- v0.3.7 权限自检与设置入口 ---------- */
+
+        @JavascriptInterface
+        public String getPermissionAudit() {
+            return buildPermissionAudit();
+        }
+
+        @JavascriptInterface
+        public void openAppDetailsSettings() {
+            runOnUiThread(() -> openAppDetailsSettingsInternal());
+        }
+
+        @JavascriptInterface
+        public void requestIgnoreBatteryOptimizations() {
+            runOnUiThread(() -> requestIgnoreBatteryOptimizationsInternal());
+        }
+
+        @JavascriptInterface
+        public void openAutoStartSettings() {
+            runOnUiThread(() -> openAutoStartSettingsInternal());
+        }
+
+        @JavascriptInterface
+        public void copyToClipboard(String label, String text) {
+            if (text == null) return;
+            final String lb = (label == null || label.isEmpty()) ? "我的记账诊断" : label;
+            runOnUiThread(() -> {
+                try {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm == null) return;
+                    cm.setPrimaryClip(ClipData.newPlainText(lb, text));
+                    Toast.makeText(MainActivity.this, "已复制诊断信息，可直接粘贴发送", Toast.LENGTH_SHORT).show();
+                } catch (Throwable ignored) {
+                }
+            });
         }
     }
 

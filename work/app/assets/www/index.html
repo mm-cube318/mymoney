@@ -1041,6 +1041,24 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
 :root[data-theme="dark"] .ntp-diag-row.ok{background:#14251A;border-color:#245C38;}
 :root[data-theme="dark"] .ntp-diag-body{color:#C9CDD2;}
 
+/* ================= v0.3.7 权限与环境自检 ================= */
+.pa-head{font-size:11.5px;color:var(--sub);line-height:1.6;word-break:break-all;}
+.pa-rows{display:flex;flex-direction:column;gap:5px;margin-top:7px;}
+.pa-row{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.5;}
+.pa-dot{flex:none;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;margin-top:1px;}
+.pa-dot.ok{background:#2D8A46;}
+.pa-dot.warn{background:#D97706;}
+.pa-label{flex:none;color:#374151;max-width:46%;}
+.pa-val{flex:1;min-width:0;word-break:break-all;font-weight:600;color:#2D8A46;}
+.pa-val.warn{color:#B54708;}
+.pa-actions{margin-top:8px;}
+.pa-actions .btn-outline{font-size:12px;padding:6px 9px;}
+.pa-hints{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
+:root[data-theme="dark"] .pa-label{color:#C9CDD2;}
+:root[data-theme="dark"] .pa-val{color:#9FDCB5;}
+:root[data-theme="dark"] .pa-val.warn{color:#F5B36B;}
+:root[data-theme="dark"] .pa-dot.warn{background:#B45309;}
+
 /* ================= v0.3.3 修复：记账弹层布局/切换卡顿与日历配色 ================= */
 /* 常用详情：独立两行（工具栏 + 词条滚动行），展开时占正常文档流，不再固定 40px 高度导致溢出重叠 */
 .note-history{display:none !important;height:auto !important;max-height:none !important;padding:0 !important;opacity:1 !important;visibility:visible !important;transform:none !important;overflow:hidden;pointer-events:none;background:transparent;border-top:1px solid #F4F4F4;width:100%;transition:none !important;flex:none;}
@@ -3404,6 +3422,7 @@ function renderMe() {
     ${appearanceCardHtml()}
     ${appLockCardHtml()}
     ${nativePendingCardHtml()}
+    ${permissionAuditCardHtml()}
 
     <div class="card">
       <div class="card-title">周期记账</div>
@@ -7504,13 +7523,15 @@ function applyCsvImport() {
   });
 })();
 
-/* =============== v0.3.1 通知监听 → 待确认支出（v0.3.6 增加监听状态与诊断） =============== */
+/* =============== v0.3.1 通知监听 → 待确认支出（v0.3.6 增加监听状态与诊断；v0.3.7 权限自检） =============== */
 let nativePending = [];
 let nativeNotifAccess = false;
 let nativeDiag = [];
 let nativeDiagOpen = false;
 let nativeStatus = { enabled: false, connected: false, connectedAt: 0, lastEventAt: 0, lastPkg: '', lastOutcome: '', queue: 0 };
+let nativeAudit = null;
 let nativePendingSig = '';
+let permDiagCopiedAt = 0;
 
 function hasAndroidBridge() {
   return !!(window.AndroidBridge && typeof window.AndroidBridge.getPendingPayments === 'function');
@@ -7539,6 +7560,7 @@ function refreshAndroidPending() {
     nativePending = [];
     nativeDiag = [];
     nativeNotifAccess = false;
+    nativeAudit = null;
     nativeStatus = { enabled: false, connected: false, connectedAt: 0, lastEventAt: 0, lastPkg: '', lastOutcome: '', queue: 0 };
     nativePendingSig = '';
     renderNativePending();
@@ -7562,13 +7584,18 @@ function refreshAndroidPending() {
     const dArr = dRaw ? JSON.parse(dRaw) : [];
     nativeDiag = Array.isArray(dArr) ? dArr : [];
   } catch (e) { nativeDiag = []; }
+  try {
+    const aRaw = (typeof window.AndroidBridge.getPermissionAudit === 'function') ? window.AndroidBridge.getPermissionAudit() : '';
+    const aObj = aRaw ? JSON.parse(aRaw) : null;
+    nativeAudit = (aObj && typeof aObj === 'object') ? aObj : null;
+  } catch (e) { nativeAudit = null; }
   // 从系统通知权限弹窗 / 设置页返回：若此前正等待授权，自动完成开启
   if (budgetNotifyPending && nativeNotifyBridge()) {
     let ok = false;
     try { ok = !!window.AndroidBridge.hasNotificationPermission(); } catch (e) { ok = false; }
     if (ok && typeof window.__mymoneyNotifPerm === 'function') window.__mymoneyNotifPerm(true);
   }
-  const sig = JSON.stringify([nativePending, nativeStatus, nativeDiag, nativeNotifAccess, nativeDiagOpen]);
+  const sig = JSON.stringify([nativePending, nativeStatus, nativeDiag, nativeAudit, nativeNotifAccess, nativeDiagOpen]);
   if (sig === nativePendingSig) return;
   nativePendingSig = sig;
   renderNativePending();
@@ -7609,10 +7636,141 @@ function nativeMeCardInnerHtml() {
       <button class="btn-outline" data-ntp-me="settings">${nativeNotifAccess ? '管理通知访问权限' : '开启通知访问权限'}</button>
       <button class="btn-outline" data-ntp-me="refresh">刷新待确认</button>
       <button class="btn-outline" data-ntp-me="diag">${nativeDiagOpen ? '收起监听诊断' : '查看监听诊断（' + nativeDiag.length + '）'}</button>
-      <button class="btn-outline" data-ntp-me="appnotif">应用通知设置</button>
     </div>
     ${nativeDiagHtml()}`;
 }
+
+/* =============== v0.3.7 权限与环境自检（Android 通知监听 / 系统通知 / 后台保活） =============== */
+function permAuditRow(ok, label, value) {
+  return `<div class="pa-row"><span class="pa-dot ${ok ? 'ok' : 'warn'}">${ok ? '✓' : '!'}</span><span class="pa-label">${esc(label)}</span><span class="pa-val ${ok ? 'ok' : 'warn'}">${esc(value)}</span></div>`;
+}
+function installerLabel(a) {
+  const list = [];
+  [a.installer, a.initiatingInstaller, a.originatingInstaller].forEach(p => {
+    const s = String(p || '').trim();
+    if (s && s !== 'null' && list.indexOf(s) < 0) list.push(s);
+  });
+  return list.length ? list.join(' → ') : '未知（可能为文件管理器 / 浏览器 / 侧载安装）';
+}
+function permAuditFacts(a) {
+  const st = (a && a.listener) || {};
+  const sdk = Number(a && a.sdkInt) || 0;
+  const hasAccess = !!(a && a.notificationAccess);
+  const conn = hasAccess && !!st.connected;
+  const listenerText = !hasAccess ? '未授权' : (st.connected
+    ? '已连接' + (st.lastEventAt ? ' · 最近收到 ' + fmtClock(st.lastEventAt) : ' · 尚未收到微信/支付宝通知')
+    : '等待系统连接' + (st.connectedAt ? '（上次连接 ' + fmtClock(st.connectedAt) + '）' : ''));
+  const rows = [
+    { ok: hasAccess, label: '通知访问权限（通知使用权）', value: hasAccess ? '已开启' : '未开启' },
+    { ok: conn, label: '支付通知监听服务', value: listenerText },
+    { ok: !!(a && a.appNotificationsEnabled), label: '应用通知总开关', value: (a && a.appNotificationsEnabled) ? '已开启' : '已关闭（系统拦截本应用全部通知）' }
+  ];
+  if (a && a.requiresPostNotifications) rows.push({ ok: !!a.postNotificationsGranted, label: '发送通知权限（Android 13+）', value: a.postNotificationsGranted ? '已授权' : '未授权（预算系统通知需要）' });
+  rows.push({ ok: !!(a && a.ignoringBatteryOptimizations), label: '电池优化', value: (a && a.ignoringBatteryOptimizations) ? '已忽略（不受限）' : '未忽略（清理后台后可能断开监听）' });
+  rows.push({ ok: !(a && a.powerSaveMode), label: '省电模式', value: (a && a.powerSaveMode) ? '已开启（可能限制后台）' : '未开启' });
+  if (a && typeof a.budgetChannelEnabled === 'boolean') rows.push({ ok: a.budgetChannelEnabled, label: '预算提醒通知渠道', value: a.budgetChannelEnabled ? '已开启' : '已关闭（在应用通知设置中打开）' });
+  return { sdk, hasAccess, conn, st, rows };
+}
+function permAuditHints(a) {
+  const f = permAuditFacts(a);
+  const sdk = f.sdk;
+  const hints = [];
+  if (!f.hasAccess) {
+    hints.push('① 点「开启/管理通知访问权限」，在系统列表中找到「我的记账 · 支付通知监听」（或“我的记账”），打开开关并在弹窗点“允许”。');
+    if (sdk >= 33) hints.push('② 若开关是灰色/点不动、或提示“出于安全考虑，此设置目前不可用”、或打开后又自动弹回：这是 Android 13+ 对侧载（非应用商店安装）应用的“受限设置”。请点「打开应用详情（允许受限设置）」→ 右上角 ⋮（多数机型）或页面底部 → 允许受限设置 → 验证锁屏密码，再回来重新打开通知访问权限。');
+  } else if (!f.conn) {
+    hints.push('通知访问权限已开启，但监听服务尚未被系统连接：请到系统设置里把「通知使用权」开关关掉再打开一次，或重启手机；并在「自启动/后台管理」中允许本应用自启动、后台运行。');
+  } else if (!f.st.lastEventAt) {
+    hints.push('监听服务已连接，但还没收到过微信 / 支付宝的通知：下单后（或让朋友发一笔）再看「查看监听诊断」。同时确认微信、支付宝自身的系统通知未关闭、未开免打扰；若使用“微信分身 / 应用双开 / 隐私空间”，分身空间内的通知不会投递给主空间的应用。');
+  }
+  if (a && !a.appNotificationsEnabled) hints.push('系统把“我的记账”的通知总开关关掉了：在「应用通知设置」里重新允许通知，否则预算超支系统通知不会显示。');
+  if (a && a.requiresPostNotifications && !a.postNotificationsGranted) hints.push('预算超支系统通知需要授予“发送通知”权限：在预算提醒开关或「应用通知设置」里允许通知。');
+  if (a && !a.ignoringBatteryOptimizations) hints.push('建议点「设为电池不受限」把本应用加入电池优化白名单，并在「自启动/后台管理」中允许自启动/后台运行，避免清理后台后监听被系统断开。');
+  if (sdk >= 35) hints.push('Android 15+ 会把被系统判定含验证码等敏感内容的通知对第三方监听应用隐藏（原文会变成“Sensitive notification content hidden”），属于系统限制，可在监听诊断中核对。');
+  return hints;
+}
+function nativeAuditText() {
+  const a = nativeAudit || {};
+  const st = (a && a.listener) || {};
+  const f = permAuditFacts(a);
+  const lines = [];
+  lines.push('【我的记账 · 诊断信息】');
+  lines.push('时间：' + fmtClock(Date.now()));
+  lines.push('版本：v' + (a.versionName || '?') + '（' + (a.versionCode || '?') + '）');
+  lines.push('设备：' + [a.manufacturer, a.model].filter(Boolean).join(' ') + ' · Android ' + (a.release || '?') + '（API ' + (a.sdkInt || '?') + '）');
+  lines.push('安装来源：' + installerLabel(a));
+  f.rows.forEach(r => lines.push(r.label + '：' + r.value));
+  lines.push('监听连接标记：connected=' + !!st.connected + '，enabled=' + !!a.notificationAccess + '，queue=' + nativePending.length + '，diag=' + nativeDiag.length);
+  const hints = permAuditHints(a);
+  if (hints.length) {
+    lines.push('排查建议：');
+    hints.forEach(h => lines.push('  ' + h));
+  }
+  lines.push('最近记录（倒序，最多 12 条）：');
+  if (!nativeDiag.length) lines.push('  （暂无，系统尚未把微信/支付宝通知投递给本应用）');
+  nativeDiag.slice(0, 12).forEach(d => {
+    const pkg = String(d.pkg || '');
+    const src = pkg === 'com.eg.android.AlipayGphone' ? '支付宝' : (pkg === 'com.tencent.mm' ? '微信' : pkg);
+    lines.push('  - ' + fmtClock(d.ts) + ' ' + src + ' | ' + nativeOutcomeLabel(d.outcome) + (Number(d.amount) > 0 ? ' ¥' + fmt(Number(d.amount)) : '') + ' | 标题：' + String(d.title || '') + ' | 正文：' + String(d.text || ''));
+  });
+  return lines.join('\n');
+}
+function permAuditInnerHtml() {
+  const a = nativeAudit;
+  if (!a) return '<div class="tip">读取系统权限状态…</div>';
+  const f = permAuditFacts(a);
+  const hints = permAuditHints(a);
+  const ver = a.versionName ? 'v' + a.versionName + (a.versionCode ? '（' + a.versionCode + '）' : '') : '';
+  const dev = [a.manufacturer, a.model].filter(Boolean).join(' ') + ' · Android ' + (a.release || '?') + '（API ' + (a.sdkInt || '?') + '）';
+  return `<div class="pa-head">${esc(dev)}${ver ? ' · 我的记账 ' + esc(ver) : ''}</div>
+    <div class="pa-head">安装来源：${esc(installerLabel(a))}</div>
+    <div class="pa-rows">${f.rows.map(r => permAuditRow(r.ok, r.label, r.value)).join('')}</div>
+    <div class="dm-btns pa-actions">
+      <button class="btn-outline" data-perm-act="access">开启/管理通知访问权限</button>
+      <button class="btn-outline" data-perm-act="appnotif">应用通知设置</button>
+      <button class="btn-outline" data-perm-act="battery">设为电池不受限</button>
+      <button class="btn-outline" data-perm-act="autostart">自启动/后台管理</button>
+      <button class="btn-outline" data-perm-act="details">打开应用详情（允许受限设置）</button>
+      <button class="btn-outline" data-perm-act="copy">复制诊断信息</button>
+    </div>
+    ${hints.length ? `<div class="pa-hints">${hints.map(h => `<div class="tip">${esc(h)}</div>`).join('')}</div>` : ''}
+    <div class="tip">自检状态在每次回到本页时刷新；若已改动系统设置仍显示旧状态，请点「刷新待确认」或重新进入本页。</div>`;
+}
+function permissionAuditCardHtml() {
+  if (!hasAndroidBridge()) return '';
+  return `<div class="card" id="permissionAuditCard">
+    <div class="card-title">权限与环境自检</div>
+    <div id="permissionAuditBox">${permAuditInnerHtml()}</div>
+  </div>`;
+}
+(function setupV037Events() {
+  const me = document.getElementById('page-me');
+  if (!me) return;
+  me.addEventListener('click', e => {
+    const btn = e.target.closest('[data-perm-act]');
+    if (!btn) return;
+    const act = btn.dataset.permAct;
+    const B = window.AndroidBridge || {};
+    try {
+      if (act === 'access') {
+        if (typeof B.openNotificationSettings === 'function') B.openNotificationSettings(); else toast('当前版本不支持，请安装新版 APK');
+      } else if (act === 'appnotif') {
+        if (typeof B.openAppNotificationSettings === 'function') B.openAppNotificationSettings(); else toast('当前版本不支持，请安装新版 APK');
+      } else if (act === 'battery') {
+        if (typeof B.requestIgnoreBatteryOptimizations === 'function') B.requestIgnoreBatteryOptimizations(); else toast('当前版本不支持，请安装新版 APK');
+      } else if (act === 'autostart') {
+        if (typeof B.openAutoStartSettings === 'function') B.openAutoStartSettings(); else toast('当前版本不支持，请安装新版 APK');
+      } else if (act === 'details') {
+        if (typeof B.openAppDetailsSettings === 'function') B.openAppDetailsSettings(); else toast('当前版本不支持，请安装新版 APK');
+      } else if (act === 'copy') {
+        const txt = nativeAuditText();
+        if (typeof B.copyToClipboard === 'function') { B.copyToClipboard('我的记账诊断', txt); permDiagCopiedAt = Date.now(); }
+        else toast('当前版本不支持复制，请长按选择文本');
+      }
+    } catch (err) { toast('无法打开对应系统设置'); }
+  });
+})();
+
 function nativePendingCardHtml() {
   if (!hasAndroidBridge()) return '';
   return `<div class="card" id="nativePendingMeCard">
@@ -7628,6 +7786,8 @@ function renderNativePending() {
   }
   const meBox = document.getElementById('nativePendingMe');
   if (meBox) meBox.innerHTML = nativeMeCardInnerHtml();
+  const auditBox = document.getElementById('permissionAuditBox');
+  if (auditBox) auditBox.innerHTML = permAuditInnerHtml();
 }
 function confirmNativePending(id) {
   const p = nativePending.find(x => String(x.id) === String(id));

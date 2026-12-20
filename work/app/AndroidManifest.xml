@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mmcube.mymoney"
-    android:versionCode="306"
-    android:versionName="0.3.6">
+    android:versionCode="307"
+    android:versionName="0.3.7">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -10,6 +10,10 @@
         android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v0.3.7：权限自检里“设为电池不受限”直接弹出系统白名单确认；仅本机通知监听保活用 -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- v0.3.7：Android 15+ 敏感通知（如验证码）内容对监听应用的可见性声明（系统级权限，由系统决定是否授予） -->
+    <uses-permission android:name="android.permission.RECEIVE_SENSITIVE_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
