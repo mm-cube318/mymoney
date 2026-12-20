@@ -1029,6 +1029,18 @@ html.hc .tip,html.hc .rec-note,html.hc .plan-sub{color:var(--sub) !important;}
 :root[data-theme="dark"] .ntp-check{background:#24282D;border-color:#4A5057;}
 :root[data-theme="dark"] .ntp-check.on{background:#2D8A46;border-color:#2D8A46;}
 
+/* ================= v0.3.6 监听诊断 ================= */
+.ntp-diag{margin-top:6px;display:flex;flex-direction:column;gap:6px;}
+.ntp-diag-row{border:1px solid #EEF0F2;border-radius:10px;padding:7px 9px;background:#FAFBFC;}
+.ntp-diag-row.ok{border-color:#CFE8D6;background:#F5FBF7;}
+.ntp-diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#8A9099;}
+.ntp-diag-head em{font-style:normal;font-weight:600;color:#B54708;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ntp-diag-head em.ok{color:#2D8A46;}
+.ntp-diag-body{margin-top:3px;font-size:12px;line-height:1.5;color:#444;word-break:break-all;}
+:root[data-theme="dark"] .ntp-diag-row{background:#1B1F24;border-color:#2A2E33;}
+:root[data-theme="dark"] .ntp-diag-row.ok{background:#14251A;border-color:#245C38;}
+:root[data-theme="dark"] .ntp-diag-body{color:#C9CDD2;}
+
 /* ================= v0.3.3 修复：记账弹层布局/切换卡顿与日历配色 ================= */
 /* 常用详情：独立两行（工具栏 + 词条滚动行），展开时占正常文档流，不再固定 40px 高度导致溢出重叠 */
 .note-history{display:none !important;height:auto !important;max-height:none !important;padding:0 !important;opacity:1 !important;visibility:visible !important;transform:none !important;overflow:hidden;pointer-events:none;background:transparent;border-top:1px solid #F4F4F4;width:100%;transition:none !important;flex:none;}
@@ -3422,7 +3434,7 @@ function renderMe() {
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-title">系统通知（可选）</div>
-          <div class="setting-desc">启动、保存与切换月份时在本地计算超支并弹出提示；开启后额外尝试发送 Web Notification，不联网、不上传数据。</div>
+          <div class="setting-desc">启动、保存与切换月份时在本地计算超支并弹出提示；开启后额外发送系统通知（Android 版走原生通知通道，网页版使用 Web Notification），不联网、不上传数据。</div>
         </div>
         <button class="toggle" id="budgetNotifyToggle" data-act="toggleBudgetNotify" data-on="${state.budgetNotify ? '1' : '0'}" aria-label="预算超支通知"><i></i></button>
       </div>
@@ -5312,6 +5324,21 @@ function budgetAlerts(month) {
   });
   return alerts;
 }
+let budgetNotifyPending = false;
+function nativeNotifyBridge() {
+  return !!(window.AndroidBridge && typeof window.AndroidBridge.showBudgetNotification === 'function');
+}
+function pushBudgetSystemNotification(title, body) {
+  const t = String(title || '预算超支提醒');
+  const b = String(body || '');
+  if (nativeNotifyBridge()) {
+    try { return !!window.AndroidBridge.showBudgetNotification(t, b); } catch (e) { return false; }
+  }
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    try { new Notification(t, { body: b }); return true; } catch (e) { return false; }
+  }
+  return false;
+}
 function checkBudgetAlerts(force) {
   if (!state) return;
   const alerts = budgetAlerts(currentMonth);
@@ -5321,11 +5348,15 @@ function checkBudgetAlerts(force) {
   lastBudgetAlertSig = sig;
   const text = alerts.map(a => a.label).join('；');
   toast('预算提醒：' + text);
-  if (state.budgetNotify && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-    try { new Notification('预算超支提醒 · ' + monthLabel(currentMonth), { body: text }); } catch (e) {}
-  }
+  if (state.budgetNotify) pushBudgetSystemNotification('预算超支提醒 · ' + monthLabel(currentMonth), text);
 }
 function budgetAfterSave() { checkBudgetAlerts(false); }
+function enableBudgetNotify() {
+  state.budgetNotify = true;
+  saveState();
+  if (tab === 'me') renderMe();
+  toast('已开启系统通知');
+}
 function toggleBudgetNotify() {
   if (state.budgetNotify) {
     state.budgetNotify = false;
@@ -5334,28 +5365,41 @@ function toggleBudgetNotify() {
     toast('已关闭预算通知');
     return;
   }
+  if (nativeNotifyBridge()) {
+    let granted = false;
+    try { granted = !!window.AndroidBridge.hasNotificationPermission(); } catch (e) { granted = false; }
+    if (granted) { enableBudgetNotify(); return; }
+    budgetNotifyPending = true;
+    try {
+      window.AndroidBridge.requestNotificationPermission();
+      toast('请在系统弹窗中允许“我的记账”发送通知');
+    } catch (e) {
+      budgetNotifyPending = false;
+      toast('无法请求通知权限');
+    }
+    return;
+  }
   if (typeof Notification === 'undefined') {
     showIssue('不支持系统通知', '当前环境不支持系统通知，仍会在应用内弹出预算超支提示。');
     return;
   }
   if (Notification.permission === 'granted') {
-    state.budgetNotify = true;
-    saveState();
-    renderMe();
-    toast('已开启预算通知');
+    enableBudgetNotify();
     return;
   }
   try {
     Notification.requestPermission().then(p => {
-      if (p === 'granted') {
-        state.budgetNotify = true;
-        saveState();
-        if (tab === 'me') renderMe();
-        toast('已开启预算通知');
-      } else toast('未授予通知权限，仅保留应用内提醒');
+      if (p === 'granted') enableBudgetNotify();
+      else toast('未授予通知权限，仅保留应用内提醒');
     }).catch(() => toast('无法请求通知权限'));
   } catch (e) { toast('无法请求通知权限'); }
 }
+window.__mymoneyNotifPerm = function (granted) {
+  if (!budgetNotifyPending) return;
+  budgetNotifyPending = false;
+  if (granted) enableBudgetNotify();
+  else toast('未授予通知权限，仅保留应用内提醒');
+};
 
 /* ---------- 预算设置弹层 ---------- */
 function sheetAnyOpen() {
@@ -7460,9 +7504,13 @@ function applyCsvImport() {
   });
 })();
 
-/* =============== v0.3.1 通知监听 → 待确认支出 =============== */
+/* =============== v0.3.1 通知监听 → 待确认支出（v0.3.6 增加监听状态与诊断） =============== */
 let nativePending = [];
 let nativeNotifAccess = false;
+let nativeDiag = [];
+let nativeDiagOpen = false;
+let nativeStatus = { enabled: false, connected: false, connectedAt: 0, lastEventAt: 0, lastPkg: '', lastOutcome: '', queue: 0 };
+let nativePendingSig = '';
 
 function hasAndroidBridge() {
   return !!(window.AndroidBridge && typeof window.AndroidBridge.getPendingPayments === 'function');
@@ -7473,10 +7521,26 @@ function sourceLabel(src) {
     'wechat-notify': '微信支付通知', 'alipay-notify': '支付宝支付通知', transfer: '转账'
   })[src] || src || '手动';
 }
+function fmtClock(ts) {
+  const d = new Date(Number(ts) || 0);
+  if (!ts || !isFinite(d.getTime())) return '';
+  const p = n => (n < 10 ? '0' : '') + n;
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+const NATIVE_OUTCOME_LABEL = {
+  ok: '已识别', queued: '已入队待确认', dup: '短时重复已忽略', 'already-queued': '已在待确认中',
+  'ignored-recent': '刚忽略/确认过，未重复入队', income: '收入/收款/退款（跳过）',
+  closed: '失败/关闭/待支付（跳过）', 'not-pay': '非支付通知（跳过）', 'no-amount': '未识别到金额（跳过）',
+  'bad-amount': '金额异常（跳过）', empty: '无文本内容', error: '解析异常'
+};
+function nativeOutcomeLabel(k) { return NATIVE_OUTCOME_LABEL[k] || k || '未知'; }
 function refreshAndroidPending() {
   if (!hasAndroidBridge()) {
     nativePending = [];
+    nativeDiag = [];
     nativeNotifAccess = false;
+    nativeStatus = { enabled: false, connected: false, connectedAt: 0, lastEventAt: 0, lastPkg: '', lastOutcome: '', queue: 0 };
+    nativePendingSig = '';
     renderNativePending();
     return;
   }
@@ -7486,19 +7550,68 @@ function refreshAndroidPending() {
     const arr = raw ? JSON.parse(raw) : [];
     nativePending = Array.isArray(arr) ? arr : [];
   } catch (e) { nativePending = []; }
+  try {
+    const stRaw = (typeof window.AndroidBridge.getListenerStatus === 'function') ? window.AndroidBridge.getListenerStatus() : '';
+    const st = stRaw ? JSON.parse(stRaw) : null;
+    nativeStatus = Object.assign({ enabled: false, connected: false, connectedAt: 0, lastEventAt: 0, lastPkg: '', lastOutcome: '', queue: 0 }, st || {});
+  } catch (e) {
+    nativeStatus = { enabled: nativeNotifAccess, connected: false, connectedAt: 0, lastEventAt: 0, lastPkg: '', lastOutcome: '', queue: nativePending.length };
+  }
+  try {
+    const dRaw = (typeof window.AndroidBridge.getNotifyDiagnostics === 'function') ? window.AndroidBridge.getNotifyDiagnostics() : '[]';
+    const dArr = dRaw ? JSON.parse(dRaw) : [];
+    nativeDiag = Array.isArray(dArr) ? dArr : [];
+  } catch (e) { nativeDiag = []; }
+  // 从系统通知权限弹窗 / 设置页返回：若此前正等待授权，自动完成开启
+  if (budgetNotifyPending && nativeNotifyBridge()) {
+    let ok = false;
+    try { ok = !!window.AndroidBridge.hasNotificationPermission(); } catch (e) { ok = false; }
+    if (ok && typeof window.__mymoneyNotifPerm === 'function') window.__mymoneyNotifPerm(true);
+  }
+  const sig = JSON.stringify([nativePending, nativeStatus, nativeDiag, nativeNotifAccess, nativeDiagOpen]);
+  if (sig === nativePendingSig) return;
+  nativePendingSig = sig;
   renderNativePending();
 }
 window.__mymoneyRefreshPending = function () {
   try { refreshAndroidPending(); } catch (e) {}
 };
-function nativeMeCardInnerHtml() {
-  const access = nativeNotifAccess ? '已开启通知访问权限' : '未开启通知访问权限';
-  return `<div class="ntp-status ${nativeNotifAccess ? 'ok' : 'warn'}">${access} · 待确认 ${nativePending.length} 条</div>
-    <div class="tip" style="margin-top:4px">只监听微信（com.tencent.mm）与支付宝（com.eg.android.AlipayGphone）的支付通知，只读取通知标题 / 正文 / 长文本，不读取聊天内容，不联网。不解析商户分类、不自动入账：需在明细页确认并选择分类后保存；待确认项独立于账本存储，未确认前不进入记录、不参与统计与预算。</div>
-    <div class="dm-btns" style="margin-top:8px">
-      <button class="btn-outline" data-ntp-me="settings">开启通知访问权限</button>
-      <button class="btn-outline" data-ntp-me="refresh">刷新待确认</button>
+function nativeStatusLine() {
+  const perm = nativeNotifAccess ? '已开启通知访问权限' : '未开启通知访问权限';
+  let svc;
+  if (!nativeNotifAccess) svc = '监听服务：未授权';
+  else if (nativeStatus.connected) {
+    svc = '监听服务：已连接' + (nativeStatus.lastEventAt ? ' · 最近收到 ' + fmtClock(nativeStatus.lastEventAt) : ' · 尚未收到微信/支付宝通知');
+  } else svc = '监听服务：等待系统连接' + (nativeStatus.connectedAt ? '（上次连接 ' + fmtClock(nativeStatus.connectedAt) + '）' : '');
+  return perm + ' · ' + svc + ' · 待确认 ' + nativePending.length + ' 条';
+}
+function nativeDiagHtml() {
+  if (!nativeDiagOpen) return '';
+  const rows = nativeDiag.slice(0, 15).map(d => {
+    const pkg = String(d.pkg || '');
+    const src = pkg === 'com.eg.android.AlipayGphone' ? '支付宝' : (pkg === 'com.tencent.mm' ? '微信' : pkg);
+    const queued = d.outcome === 'queued';
+    const amt = Number(d.amount) > 0 ? ' · ¥' + fmt(Number(d.amount)) : '';
+    return `<div class="ntp-diag-row ${queued ? 'ok' : ''}">
+      <div class="ntp-diag-head"><span>${esc(fmtClock(d.ts))} · ${esc(src)}</span><em class="${queued ? 'ok' : 'skip'}">${esc(nativeOutcomeLabel(d.outcome))}${amt}</em></div>
+      <div class="ntp-diag-body">${esc(String(d.title || '（无标题）').slice(0, 40))}${d.text ? ' ｜ ' + esc(String(d.text).slice(0, 90)) : ''}</div>
     </div>`;
+  }).join('');
+  return `<div class="ntp-diag" id="nativeDiagBox">
+    <div class="tip" style="margin-top:6px">最近 24 小时收到的微信 / 支付宝通知原文与处理结果（最多 30 条，仅存本机）。若这里没有新记录，说明系统没有把通知投递给“我的记账”：请确认通知访问权限已开启，并在系统设置中允许本应用自启动 / 后台运行（部分机型清理后台后会断开监听）。</div>
+    ${rows || '<div class="tip">暂无记录：先用微信 / 支付宝付一笔，再回来点“刷新待确认”。</div>'}
+  </div>`;
+}
+function nativeMeCardInnerHtml() {
+  return `<div class="ntp-status ${nativeNotifAccess ? 'ok' : 'warn'}">${nativeStatusLine()}</div>
+    <div class="tip" style="margin-top:4px">只监听微信（com.tencent.mm）与支付宝（com.eg.android.AlipayGphone）的支付类通知，只读取通知标题 / 正文 / 长文本，不读取聊天内容，不联网。不解析商户分类、不自动入账：需在明细页确认并选择分类后保存；待确认项独立于账本存储，未确认前不进入记录、不参与统计与预算。</div>
+    <div class="dm-btns" style="margin-top:8px">
+      <button class="btn-outline" data-ntp-me="settings">${nativeNotifAccess ? '管理通知访问权限' : '开启通知访问权限'}</button>
+      <button class="btn-outline" data-ntp-me="refresh">刷新待确认</button>
+      <button class="btn-outline" data-ntp-me="diag">${nativeDiagOpen ? '收起监听诊断' : '查看监听诊断（' + nativeDiag.length + '）'}</button>
+      <button class="btn-outline" data-ntp-me="appnotif">应用通知设置</button>
+    </div>
+    ${nativeDiagHtml()}`;
 }
 function nativePendingCardHtml() {
   if (!hasAndroidBridge()) return '';
@@ -7580,11 +7693,23 @@ function ignoreAllNativePending() {
         } else toast('网页版不支持通知监听');
       } else if (btn.dataset.ntpMe === 'refresh') {
         refreshAndroidPending();
-        toast('已刷新待确认列表');
+        toast('已刷新待确认与监听诊断');
+      } else if (btn.dataset.ntpMe === 'diag') {
+        nativeDiagOpen = !nativeDiagOpen;
+        refreshAndroidPending();
+      } else if (btn.dataset.ntpMe === 'appnotif') {
+        if (window.AndroidBridge && typeof window.AndroidBridge.openAppNotificationSettings === 'function') {
+          try { window.AndroidBridge.openAppNotificationSettings(); } catch (err) { toast('无法打开应用通知设置'); }
+        } else toast('仅 Android 版支持');
       }
     });
   }
 })();
+try {
+  setInterval(() => {
+    if (hasAndroidBridge() && document.visibilityState === 'visible') refreshAndroidPending();
+  }, 4000);
+} catch (e) {}
 
 /* =============== v0.3.2 来源筛选、CSV 关键词映射与待确认批量确认 =============== */
 const CSV_CAT_KEYWORDS = [

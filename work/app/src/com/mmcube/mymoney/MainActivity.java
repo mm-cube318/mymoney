@@ -3,7 +3,12 @@ package com.mmcube.mymoney;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -11,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,7 +39,10 @@ public class MainActivity extends Activity {
     private static final String HOME_URL = "file:///android_asset/www/index.html";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE_PERM = 1002;
+    private static final int REQ_NOTIF_PERM = 1003;
     private static final String DOWNLOAD_DIR = "我的记账";
+    private static final String NOTIFY_CHANNEL_BUDGET = "budget_alerts";
+    private static final int BUDGET_NOTIFY_ID = 1001;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -83,6 +92,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        createBudgetChannel();
         getWindow().setStatusBarColor(0xFFF7F7F7);
         getWindow().setNavigationBarColor(0xFFF7F7F7);
 
@@ -218,7 +228,78 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        if (requestCode == REQ_NOTIF_PERM) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            // 用户允许后系统仍可能整体关闭了应用通知，统一用 hasNotificationPermissionInternal 复核
+            dispatchNotifPermission(granted && hasNotificationPermissionInternal());
+            return;
+        }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    /* ------------------------- 系统通知（预算超支提醒） ------------------------- */
+
+    private void createBudgetChannel() {
+        if (Build.VERSION.SDK_INT < 26) return;
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (nm.getNotificationChannel(NOTIFY_CHANNEL_BUDGET) == null) {
+                NotificationChannel ch = new NotificationChannel(
+                        NOTIFY_CHANNEL_BUDGET, "预算超支提醒", NotificationManager.IMPORTANCE_DEFAULT);
+                ch.setDescription("记账预算超支时发送的本机系统通知（不联网）");
+                ch.enableVibration(false);
+                nm.createNotificationChannel(ch);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean hasNotificationPermissionInternal() {
+        try {
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                return false;
+            }
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            return nm == null || nm.areNotificationsEnabled();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private void dispatchNotifPermission(final boolean granted) {
+        if (webView == null) return;
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "(function(){try{if(window.__mymoneyNotifPerm)window.__mymoneyNotifPerm(" + (granted ? "true" : "false") + ");}catch(e){}})()",
+                        null);
+            }
+        });
+    }
+
+    private void openAppNotificationSettingsInternal() {
+        try {
+            Intent intent;
+            if (Build.VERSION.SDK_INT >= 26) {
+                intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+            } else {
+                intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName()));
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Throwable e) {
+            try {
+                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName()));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(fallback);
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     @Override
@@ -324,17 +405,93 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openNotificationSettings() {
-            try {
-                Intent intent = new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent);
-            } catch (Exception e) {
+            runOnUiThread(() -> {
                 try {
-                    Intent fallback = new Intent(android.provider.Settings.ACTION_SETTINGS);
-                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(fallback);
-                } catch (Exception ignored) {
+                    Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Exception e) {
+                    try {
+                        Intent fallback = new Intent(Settings.ACTION_SETTINGS);
+                        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(fallback);
+                    } catch (Exception ignored) {
+                    }
                 }
+            });
+        }
+
+        /* ---------- v0.3.6 监听状态 / 诊断 ---------- */
+
+        @JavascriptInterface
+        public String getListenerStatus() {
+            return PayNotifyListener.getStatusJson(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String getNotifyDiagnostics() {
+            return PayNotifyListener.getDiagJson(MainActivity.this);
+        }
+
+        /* ---------- v0.3.6 系统通知（预算超支提醒原生通道） ---------- */
+
+        @JavascriptInterface
+        public boolean hasNotificationPermission() {
+            return hasNotificationPermissionInternal();
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(() -> {
+                try {
+                    if (hasNotificationPermissionInternal()) {
+                        dispatchNotifPermission(true);
+                        return;
+                    }
+                    if (Build.VERSION.SDK_INT >= 33
+                            && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF_PERM);
+                        return;
+                    }
+                    // 已有运行时权限但通知被系统 / 渠道关闭：跳到本应用通知设置，返回时 onResume 会再次检测
+                    openAppNotificationSettingsInternal();
+                } catch (Throwable e) {
+                    dispatchNotifPermission(false);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openAppNotificationSettings() {
+            runOnUiThread(() -> openAppNotificationSettingsInternal());
+        }
+
+        @JavascriptInterface
+        public boolean showBudgetNotification(String title, String body) {
+            try {
+                if (!hasNotificationPermissionInternal()) return false;
+                String t = (title == null || title.trim().isEmpty()) ? "预算超支提醒" : title.trim();
+                String b = body == null ? "" : body;
+                Intent it = new Intent(MainActivity.this, MainActivity.class);
+                it.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 0, it,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                Notification.Builder bd = Build.VERSION.SDK_INT >= 26
+                        ? new Notification.Builder(MainActivity.this, NOTIFY_CHANNEL_BUDGET)
+                        : new Notification.Builder(MainActivity.this);
+                bd.setSmallIcon(R.drawable.ic_stat_money)
+                        .setContentTitle(t)
+                        .setContentText(b)
+                        .setStyle(new Notification.BigTextStyle().bigText(b))
+                        .setAutoCancel(true)
+                        .setOnlyAlertOnce(false)
+                        .setContentIntent(pi);
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm == null) return false;
+                nm.notify(BUDGET_NOTIFY_ID, bd.build());
+                return true;
+            } catch (Throwable e) {
+                return false;
             }
         }
     }
