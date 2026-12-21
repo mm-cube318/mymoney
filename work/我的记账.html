@@ -7555,7 +7555,9 @@ const NATIVE_OUTCOME_LABEL = {
   closed: '失败/关闭/待支付（跳过）', 'not-pay': '非支付通知（跳过）', 'no-amount': '未识别到金额（跳过）',
   'bad-amount': '金额异常（跳过）', empty: '无文本内容', error: '解析异常',
   'test-ok': '测试通知已收到（链路正常）',
-  'ax-skip-window': '页面像支付结果但类名未命中（仅诊断，未入队）'
+  'ax-skip-window': '页面像支付结果但类名未命中（仅诊断，未入队）',
+  'ax-connected': '无障碍服务已连接（心跳）',
+  'ax-window': '无障碍看到的微信/支付宝窗口'
 };
 function nativeOutcomeLabel(k) { return NATIVE_OUTCOME_LABEL[k] || k || '未知'; }
 function refreshAndroidPending() {
@@ -7635,7 +7637,10 @@ function nativeDiagHtml() {
   </div>`;
 }
 function nativeMeCardInnerHtml() {
-  return `<div class="ntp-status ${nativeNotifAccess ? 'ok' : 'warn'}">${nativeStatusLine()}</div>
+  const axWarn = (!nativeStatus.axEnabled || !nativeStatus.axConnected)
+    ? `<div class="tip" style="margin-top:6px;color:#c0392b">无障碍服务未连接：微信内扫码付款、收款码转账、红包等不产生状态栏通知，只能靠无障碍读取支付结果页。请点「开启无障碍兜底」→ 设置 → 无障碍 → 已下载的服务 → 打开「我的记账 · 支付结果读取」；若开关灰色/打不开，先到 应用详情 → 右上角 ⋮ → 允许受限设置。</div>`
+    : '';
+  return `<div class="ntp-status ${nativeNotifAccess ? 'ok' : 'warn'}">${nativeStatusLine()}</div>${axWarn}
     <div class="tip" style="margin-top:4px">只监听微信（com.tencent.mm）与支付宝（com.eg.android.AlipayGphone）：通知监听读取状态栏通知的标题 / 正文，无障碍兜底只读取支付成功、收款到账、转账、红包结果页的可见文字，不读取聊天内容，不联网。支出与收入都会进入待确认，确认时选择分类后保存；待确认项独立于账本存储，未确认前不进入记录、不参与统计与预算。</div>
     <div class="dm-btns" style="margin-top:8px">
       <button class="btn-outline" data-ntp-me="settings">${nativeNotifAccess ? '管理通知访问权限' : '开启通知访问权限'}</button>
@@ -7805,6 +7810,8 @@ function permAuditHints(a) {
   }
   if (a && !a.appNotificationsEnabled) hints.push('系统把“我的记账”的通知总开关关掉了：在「应用通知设置」里重新允许通知，否则预算超支系统通知不会显示。');
   if (a && a.requiresPostNotifications && !a.postNotificationsGranted) hints.push('预算超支系统通知需要授予“发送通知”权限：在预算提醒开关或「应用通知设置」里允许通知。');
+  if (a && !a.accessibilityEnabled) hints.push('无障碍兜底未开启：微信内扫码付款、收款码转账、红包等不产生状态栏通知，只能靠无障碍读取支付结果页。点「开启无障碍兜底」→ 设置 → 无障碍 → 已下载的服务 → 打开「我的记账 · 支付结果读取」；若开关灰色/打不开，到「打开应用详情（允许受限设置）」→ 右上角 ⋮ → 允许受限设置。');
+  else if (a && a.accessibilityEnabled && !(a.listener && a.listener.axConnected)) hints.push('无障碍已开启但服务尚未连接：到 设置 → 无障碍 → 已下载的服务，把「我的记账 · 支付结果读取」关掉再打开一次，并把本应用设为允许后台高耗电；连接成功后「监听诊断」会出现一条“无障碍服务已连接（心跳）”。');
   if (a && a.keepAliveRunning === false && (hasAccess || (a && a.accessibilityEnabled))) hints.push('后台常驻服务未运行：点「开启后台常驻」，通知栏会出现一条低优先级常驻通知「我的记账 · 支付监听后台常驻」。它会每 15 秒检查一次连接并自动重连；清理后台、重启手机后会自动恢复，不再需要手动开关通知使用权 / 无障碍。');
   if (a && !a.ignoringBatteryOptimizations) hints.push('建议点「设为电池不受限」把本应用加入电池优化白名单，并在「自启动/后台管理」中允许本应用自启动 / 后台运行（v0.3.9 起本应用声明了开机广播，会出现在自启动清单里），避免清理后台后监听被系统断开。');
   if (sdk >= 35) hints.push('Android 15+ 会把被系统判定含验证码等敏感内容的通知对第三方监听应用隐藏（原文会变成“Sensitive notification content hidden”），属于系统限制，可在监听诊断中核对。');

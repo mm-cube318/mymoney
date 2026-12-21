@@ -28,6 +28,9 @@ public class PayAccessibilityService extends AccessibilityService {
     private long lastWxClassAt = 0L;
     private String lastAliClass = "";
     private long lastAliClassAt = 0L;
+    private String lastWinDiagClass = "";
+    private long lastWinDiagAt = 0L;
+    private long lastAnyWinDiagAt = 0L;
 
     public static boolean isConnected() {
         return sConnected;
@@ -42,6 +45,11 @@ public class PayAccessibilityService extends AccessibilityService {
         super.onServiceConnected();
         sConnected = true;
         sConnectedAt = System.currentTimeMillis();
+        try {
+            PayNotifyListener.recordPageDiag(getApplicationContext(), PayNotifyListener.PKG_SELF,
+                    "无障碍服务已连接", "PayAccessibilityService onServiceConnected", 0, "ax-connected");
+        } catch (Throwable ignored) {
+        }
         try {
             AccessibilityServiceInfo info = getServiceInfo();
             if (info != null) {
@@ -90,6 +98,18 @@ public class PayAccessibilityService extends AccessibilityService {
             if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && evCls.length() > 0) {
                 if (isWx) { lastWxClass = evCls; lastWxClassAt = now; }
                 else { lastAliClass = evCls; lastAliClassAt = now; }
+                // 记录微信/支付宝切换到的每个窗口类名（限频），用于确认无障碍是否在收事件、以及补齐页面类名规则
+                String lc = evCls.toLowerCase(Locale.US);
+                if (!lc.contains("chat") && !lc.contains("launcher")
+                        && (now - lastAnyWinDiagAt > 8000L || !evCls.equals(lastWinDiagClass))) {
+                    if (!evCls.equals(lastWinDiagClass) || now - lastWinDiagAt > 120000L) {
+                        lastWinDiagClass = evCls;
+                        lastWinDiagAt = now;
+                        lastAnyWinDiagAt = now;
+                        PayNotifyListener.recordPageDiag(getApplicationContext(), pkg, shortCls(evCls),
+                                "window=" + evCls, 0, "ax-window");
+                    }
+                }
             }
             if (now - lastScanAt < SCAN_INTERVAL_MS) return;
             lastScanAt = now;
