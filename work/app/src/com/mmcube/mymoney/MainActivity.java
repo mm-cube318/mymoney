@@ -44,7 +44,7 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
 
     /* 带版本号查询串 + LOAD_NO_CACHE：覆盖安装新 APK 后不会继续使用旧版 HTML 缓存 */
-    private static final String HOME_URL = "file:///android_asset/www/index.html?v=400";
+    private static final String HOME_URL = "file:///android_asset/www/index.html?v=401";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE_PERM = 1002;
     private static final int REQ_NOTIF_PERM = 1003;
@@ -368,7 +368,6 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {
         }
         try {
-            o.put("accessibilityEnabled", PayNotifyListener.isAccessibilityEnabled(this));
             o.put("keepAliveRunning", KeepAliveService.isRunning());
         } catch (Throwable ignored) {
         }
@@ -497,7 +496,7 @@ public class MainActivity extends Activity {
         }
         // v0.3.9：已授权监听 / 无障碍时自动拉起前台常驻服务，清理后台后由看门狗自动重绑
         try {
-            if (PayNotifyListener.isEnabled(this) || PayNotifyListener.isAccessibilityEnabled(this)) {
+            if (PayNotifyListener.isEnabled(this)) {
                 KeepAliveService.start(this);
             }
         } catch (Throwable ignored) {
@@ -700,11 +699,6 @@ public class MainActivity extends Activity {
             } catch (Throwable e) {
                 return false;
             }
-        }
-
-        @JavascriptInterface
-        public boolean isAccessibilityEnabled() {
-            return PayNotifyListener.isAccessibilityEnabled(MainActivity.this);
         }
 
         @JavascriptInterface

@@ -4272,7 +4272,7 @@ function renderDataSheet() {
         <button class="btn-outline" data-dact="importcsv">导入微信 / 支付宝账单</button>
       </div>
       <button class="btn-outline danger" data-dact="clearall" style="margin-top:8px">清空全部数据</button>
-      <div class="tip">JSON 备份文件名带日期和版本，导入前先校验并显示差异预览，可选择覆盖或合并；确认前会自动快照并把当前数据移入回收站。CSV 为 UTF-8 BOM + CRLF，可用 Excel / WPS 直接打开。</div>
+      <div class="tip">JSON 备份含版本与日期，导入前先预览；CSV 可用 Excel / WPS 打开。</div>
     </div>
   `;
 }
@@ -4921,7 +4921,7 @@ function openRecurringSheet(editId) {
     </div>
     <label>入账方式<select id="rcMode"><option value="manual" ${d.mode === 'auto' ? '' : 'selected'}>手动确认（进待确认）</option><option value="auto" ${d.mode === 'auto' ? 'selected' : ''}>自动入账</option></select></label>
     <button class="save-btn" type="button" id="rcSave">保存周期记账</button>
-    <div class="tip">自动模式在启动 / 保存时扫描到期项直接写入；手动模式进入“待确认”，确认后才入账；同一周期日期不会重复写入。提前提醒天数用于在明细页提示即将到期的项目。</div>`;
+    <div class="tip">自动模式直接入账；手动模式进待确认，同一周期日期不重复写入。</div>`;
   $('#recurringSheet').classList.add('show');
   $('#mask').classList.add('show');
   document.body.style.overflow = 'hidden';
@@ -5460,7 +5460,7 @@ function renderBudgetSheetBody() {
     </div>
     <div class="bud-list-title">分类预算（子类预算归入父类统计）</div>
     ${rows}
-    <div class="tip">月度已用沿用“未排除支出”口径：当月未标记不计入的支出记录；转账本金不占用预算，手续费按独立支出计入。</div>`;
+    <div class="tip">预算按当月未排除支出统计；转账本金不占预算，手续费计入支出。</div>`;
 }
 function openBudgetSheet(bookId) {
   if (bookId && state.books.some(b => b.id === bookId)) state.currentBookId = bookId;
@@ -7572,6 +7572,7 @@ let nativePending = [];
 let nativeNotifAccess = false;
 let nativeDiag = [];
 let nativeDiagOpen = false;
+let permAuditOpen = false;
 let nativeStatus = { enabled: false, connected: false, connectedAt: 0, lastEventAt: 0, lastPkg: '', lastOutcome: '', queue: 0 };
 let nativeAudit = null;
 let nativePendingSig = '';
@@ -7595,14 +7596,10 @@ function fmtClock(ts) {
 }
 const NATIVE_OUTCOME_LABEL = {
   ok: '已识别', queued: '已入队待确认', dup: '短时重复已忽略', 'already-queued': '已在待确认中',
-  'ignored-recent': '刚忽略/确认过，未重复入队', income: '收入/收款/退款（跳过）',
-  closed: '失败/关闭/待支付（跳过）', 'not-pay': '非支付通知（跳过）', 'no-amount': '未识别到金额（跳过）',
-  'bad-amount': '金额异常（跳过）', empty: '无文本内容', error: '解析异常',
-  'test-ok': '测试通知已收到（链路正常）',
-  'ax-skip-window': '页面像支付结果但类名未命中（仅诊断，未入队）',
-  'ax-connected': '无障碍服务已连接（心跳）',
-  'ax-window': '无障碍看到的微信/支付宝窗口',
-  'ax-empty': '页面没有任何可读文字（无法读取）'
+  'ignored-recent': '刚忽略/确认过', income: '收入/收款（跳过）',
+  closed: '失败/关闭/待支付', 'not-pay': '非支付通知', 'no-amount': '未识别到金额',
+  'bad-amount': '金额异常', empty: '无文本内容', error: '解析异常',
+  'test-ok': '测试通知已收到（链路正常）'
 };
 function nativeOutcomeLabel(k) { return NATIVE_OUTCOME_LABEL[k] || k || '未知'; }
 function refreshAndroidPending() {
@@ -7645,7 +7642,7 @@ function refreshAndroidPending() {
     try { ok = !!window.AndroidBridge.hasNotificationPermission(); } catch (e) { ok = false; }
     if (ok && typeof window.__mymoneyNotifPerm === 'function') window.__mymoneyNotifPerm(true);
   }
-  const sig = JSON.stringify([nativePending, nativeStatus, nativeDiag, nativeAudit, nativeNotifAccess, nativeDiagOpen]);
+  const sig = JSON.stringify([nativePending, nativeStatus, nativeDiag, nativeAudit, nativeNotifAccess, nativeDiagOpen, permAuditOpen]);
   if (sig === nativePendingSig) return;
   nativePendingSig = sig;
   renderNativePending();
@@ -7654,19 +7651,17 @@ window.__mymoneyRefreshPending = function () {
   try { refreshAndroidPending(); } catch (e) {}
 };
 function nativeStatusLine() {
-  const perm = nativeNotifAccess ? '已开启通知访问权限' : '未开启通知访问权限';
+  const perm = nativeNotifAccess ? '通知权限：已开启' : '通知权限：未开启';
   let svc;
-  if (!nativeNotifAccess) svc = '监听服务：未授权';
-  else if (nativeStatus.connected) {
-    svc = '监听服务：已连接' + (nativeStatus.lastEventAt ? ' · 最近收到 ' + fmtClock(nativeStatus.lastEventAt) : ' · 尚未收到微信/支付宝通知');
-  } else if (nativeStatus.rebinding) svc = '监听服务：正在自动重连（第 ' + (Number(nativeStatus.rebindAttempts) || 0) + ' 次）';
-  else svc = '监听服务：已授权但未绑定' + (nativeStatus.connectedAt ? '（上次连接 ' + fmtClock(nativeStatus.connectedAt) + '）' : '');
-  const ax = !nativeStatus.axEnabled ? '无障碍：未开启' : (nativeStatus.axConnected ? '无障碍：已连接' : '无障碍：已开启未连接');
-  return perm + ' · ' + svc + ' · ' + ax + ' · 待确认 ' + nativePending.length + ' 条';
+  if (!nativeNotifAccess) svc = '监听：未授权';
+  else if (nativeStatus.connected) svc = '监听：已连接' + (nativeStatus.lastEventAt ? ' · 最近 ' + fmtClock(nativeStatus.lastEventAt) : '');
+  else if (nativeStatus.rebinding) svc = '监听：重连中';
+  else svc = '监听：未绑定' + (nativeStatus.connectedAt ? '（上次 ' + fmtClock(nativeStatus.connectedAt) + '）' : '');
+  return perm + ' · ' + svc + ' · 待确认 ' + nativePending.length + ' 条';
 }
 function nativeDiagHtml() {
   if (!nativeDiagOpen) return '';
-  const rows = nativeDiag.slice(0, 15).map(d => {
+  const rows = nativeDiag.slice(0, 20).map(d => {
     const pkg = String(d.pkg || '');
     const src = pkg === 'com.eg.android.AlipayGphone' ? '支付宝' : (pkg === 'com.tencent.mm' ? '微信' : pkg);
     const queued = d.outcome === 'queued';
@@ -7677,81 +7672,56 @@ function nativeDiagHtml() {
     </div>`;
   }).join('');
   return `<div class="ntp-diag" id="nativeDiagBox">
-    <div class="tip" style="margin-top:6px">最近 24 小时收到的微信 / 支付宝通知原文与处理结果（最多 30 条，仅存本机）。若这里没有新记录，说明系统没有把通知投递给“我的记账”：先点「发送测试通知」验证应用自发自收是否正常；异常时到 通知使用权 把开关关掉再打开一次（vivo/iQOO 清理后台后会保留授权但不重绑），并把本应用设为“允许后台高耗电”。微信内扫码付款、收款码转账、红包等不产生状态栏通知的场景，需开启「无障碍兜底」读取支付结果页。</div>
-    ${rows || '<div class="tip">暂无记录：先用微信 / 支付宝付一笔，再回来点“刷新待确认”。</div>'}
+    <div class="tip" style="margin-top:6px">最近 24 小时通知记录（最多 20 条，自动淘汰最旧）。无新记录时先点「发送测试通知」；仍无则到通知使用权开关一次。</div>
+    ${rows || '<div class="tip">暂无记录</div>'}
   </div>`;
 }
 function nativeMeCardInnerHtml() {
-  const axWarn = (!nativeStatus.axEnabled || !nativeStatus.axConnected)
-    ? `<div class="tip" style="margin-top:6px;color:#c0392b">无障碍服务未连接：微信内扫码付款、收款码转账、红包等不产生状态栏通知，只能靠无障碍读取支付结果页。请点「开启无障碍兜底」→ 设置 → 无障碍 → 已下载的服务 → 打开「我的记账 · 支付结果读取」；若开关灰色/打不开，先到 应用详情 → 右上角 ⋮ → 允许受限设置。</div>`
-    : '';
-  return `<div class="ntp-status ${nativeNotifAccess ? 'ok' : 'warn'}">${nativeStatusLine()}</div>${axWarn}
-    <div class="tip" style="margin-top:4px">只监听微信（com.tencent.mm）与支付宝（com.eg.android.AlipayGphone）：通知监听读取状态栏通知的标题 / 正文，无障碍兜底只读取支付成功、收款到账、转账、红包结果页的可见文字，不读取聊天内容，不联网。支出与收入都会进入待确认，确认时选择分类后保存；待确认项独立于账本存储，未确认前不进入记录、不参与统计与预算。</div>
+  return `<div class="ntp-status ${nativeNotifAccess ? 'ok' : 'warn'}">${nativeStatusLine()}</div>
+    <div class="tip" style="margin-top:4px">只读微信 / 支付宝状态栏通知，识别支出与收入；确认后才入账。</div>
     <div class="dm-btns" style="margin-top:8px">
-      <button class="btn-outline" data-ntp-me="settings">${nativeNotifAccess ? '管理通知访问权限' : '开启通知访问权限'}</button>
-      <button class="btn-outline" data-ntp-me="ax">${nativeStatus.axEnabled ? '管理无障碍服务' : '开启无障碍兜底'}</button>
+      <button class="btn-outline" data-ntp-me="settings">${nativeNotifAccess ? '管理通知权限' : '开启通知权限'}</button>
       <button class="btn-outline" data-ntp-me="keepalive">开启后台常驻</button>
       <button class="btn-outline" data-ntp-me="test">发送测试通知</button>
-      <button class="btn-outline" data-ntp-me="refresh">刷新待确认</button>
-      <button class="btn-outline" data-ntp-me="diag">${nativeDiagOpen ? '收起监听诊断' : '查看监听诊断（' + nativeDiag.length + '）'}</button>
+      <button class="btn-outline" data-ntp-me="refresh">刷新</button>
+      <button class="btn-outline" data-ntp-me="diag">${nativeDiagOpen ? '收起诊断' : '监听诊断（' + nativeDiag.length + '）'}</button>
     </div>
     ${nativeDiagHtml()}`;
 }
 
-/* =============== v0.3.7 权限与环境自检（Android 通知监听 / 系统通知 / 后台保活） =============== */
-function permAuditRow(ok, label, value) {
-  return `<div class="pa-row"><span class="pa-dot ${ok ? 'ok' : 'warn'}">${ok ? '✓' : '!'}</span><span class="pa-label">${esc(label)}</span><span class="pa-val ${ok ? 'ok' : 'warn'}">${esc(value)}</span></div>`;
-}
-function installerLabel(a) {
-  const list = [];
-  [a.installer, a.initiatingInstaller, a.originatingInstaller].forEach(p => {
-    const s = String(p || '').trim();
-    if (s && s !== 'null' && list.indexOf(s) < 0) list.push(s);
-  });
-  return list.length ? list.join(' → ') : '未知（可能为文件管理器 / 浏览器 / 侧载安装）';
-}
 function deviceGuideInfo(a) {
   const m = [a && a.manufacturer, a && a.brand, a && a.model].filter(Boolean).join(' ').toLowerCase();
   const A = (label, act) => ({ label, act });
   if (/vivo|iqoo/.test(m)) return { name: 'vivo / iQOO（OriginOS）', steps: [
-    { t: '通知使用权：设置 → 通知与状态栏 → 通知使用权 → 点「我的记账 · 支付通知监听」打开总开关。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 无障碍（或 快捷与辅助）→ 已下载的服务 / 已安装的服务 → 「我的记账 · 支付结果读取」打开，弹窗点允许。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '自启动与后台：设置 → 应用与权限 → 权限管理 → 自启动 / 关联启动 允许本应用；设置 → 电池 → 后台耗电管理 → 我的记账 → 允许后台高耗电。', acts: [A('打开自启动/后台管理', 'autostart'), A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点下面「开启后台常驻」，通知栏会出现常驻通知；在最近任务里下拉「我的记账」卡片加锁。', acts: [A('开启后台常驻', 'keepalive')] },
-    { t: '自查：点「发送测试通知」，再到「查看监听诊断」看是否出现「测试通知已收到（链路正常）」。', acts: [A('复制诊断信息', 'copy')] }
+    { t: '通知使用权：设置 → 通知与状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
+    { t: '后台：设置 → 应用与权限 → 权限管理 → 自启动；设置 → 电池 → 后台耗电管理 → 允许后台高耗电。', acts: [A('自启动/后台管理', 'autostart'), A('电池白名单', 'battery')] },
+    { t: '常驻：点「开启后台常驻」，最近任务里给本应用加锁。', acts: [A('开启后台常驻', 'keepalive')] },
+    { t: '自查：点「发送测试通知」，诊断里出现“测试通知已收到”即正常。', acts: [A('复制诊断信息', 'copy')] }
   ]};
   if (/xiaomi|redmi|poco/.test(m)) return { name: '小米 / Redmi（HyperOS / MIUI）', steps: [
-    { t: '通知使用权：设置 → 应用设置 → 授权管理 → 通知使用权 → 打开「我的记账 · 支付通知监听」（也可在设置顶部搜索“通知使用权”）。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 更多设置 → 无障碍 → 已下载的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '自启动：手机管家 → 应用管理 → 自启动 → 允许「我的记账」自启动与关联启动。', acts: [A('打开自启动/后台管理', 'autostart')] },
-    { t: '省电策略：设置 → 应用设置 → 应用管理 → 我的记账 → 省电策略 → 无限制；电池优化设为不受限。', acts: [A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+    { t: '通知使用权：设置 → 应用设置 → 授权管理 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
+    { t: '自启动：手机管家 → 应用管理 → 自启动 → 允许自启动与关联启动；省电策略设为无限制。', acts: [A('自启动/后台管理', 'autostart'), A('电池白名单', 'battery')] },
+    { t: '常驻：点「开启后台常驻」，最近任务加锁。', acts: [A('开启后台常驻', 'keepalive')] }
   ]};
   if (/huawei|honor/.test(m)) return { name: '华为 / 荣耀（HarmonyOS / MagicOS）', steps: [
-    { t: '通知使用权：设置 → 通知和状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」（或在设置搜索“通知使用权”）。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 辅助功能 → 无障碍 → 已安装的服务 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '应用启动管理：手机管家 → 应用启动管理 → 我的记账 → 关闭自动管理 → 允许自启动 / 关联启动 / 后台活动。', acts: [A('打开自启动/后台管理', 'autostart')] },
-    { t: '电池优化：设置 → 电池 → 更多电池设置 → 休眠时始终保持网络连接；电池优化中把本应用设为不允许优化。', acts: [A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+    { t: '通知使用权：设置 → 通知和状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
+    { t: '应用启动管理：手机管家 → 应用启动管理 → 我的记账 → 手动管理，允许自启动 / 关联启动 / 后台活动。', acts: [A('自启动/后台管理', 'autostart'), A('电池白名单', 'battery')] },
+    { t: '常驻：点「开启后台常驻」，最近任务加锁。', acts: [A('开启后台常驻', 'keepalive')] }
   ]};
   if (/oppo|oneplus|realme|oplus/.test(m)) return { name: 'OPPO / 一加 / realme（ColorOS）', steps: [
     { t: '通知使用权：设置 → 通知与状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 其他设置 / 系统设置 → 无障碍 → 已安装的服务 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '自启动：设置 → 应用管理 → 自启动（或 应用管理 → 我的记账 → 允许自启动 / 关联启动）；后台管理里允许后台运行。', acts: [A('打开自启动/后台管理', 'autostart')] },
-    { t: '省电：设置 → 电池 → 更多设置 → 关闭“睡眠模式 / 智能省电限制”，把本应用设为允许后台高耗电。', acts: [A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+    { t: '自启动：设置 → 应用管理 → 自启动；电池 → 更多设置 → 关闭睡眠模式。', acts: [A('自启动/后台管理', 'autostart'), A('电池白名单', 'battery')] },
+    { t: '常驻：点「开启后台常驻」，最近任务加锁。', acts: [A('开启后台常驻', 'keepalive')] }
   ]};
   if (/samsung/.test(m)) return { name: '三星（One UI）', steps: [
     { t: '通知使用权：设置 → 应用 → 特殊访问 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 辅助功能 → 已安装的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '电池：设置 → 电池 → 后台使用限制 → 从不休眠的应用 添加「我的记账」；把本应用加入电池优化白名单。', acts: [A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」。', acts: [A('开启后台常驻', 'keepalive')] }
+    { t: '电池：设置 → 电池 → 后台使用限制 → 从不休眠的应用 添加本应用。', acts: [A('电池白名单', 'battery')] },
+    { t: '常驻：点「开启后台常驻」。', acts: [A('开启后台常驻', 'keepalive')] }
   ]};
   return { name: '原生 Android / 其他机型', steps: [
     { t: '通知使用权：设置 → 通知 → 设备与通知 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 无障碍 → 已下载的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '后台与电池：设置 → 应用 → 我的记账 → 电池 → 不受限制；在厂商管家类应用中允许自启动 / 后台运行。', acts: [A('打开自启动/后台管理', 'autostart'), A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+    { t: '后台：设置 → 应用 → 我的记账 → 电池 → 不受限制；厂商管家允许自启动。', acts: [A('自启动/后台管理', 'autostart'), A('电池白名单', 'battery')] },
+    { t: '常驻：点「开启后台常驻」。', acts: [A('开启后台常驻', 'keepalive')] }
   ]};
 }
 function deviceGuideHtml(a) {
@@ -7759,64 +7729,8 @@ function deviceGuideHtml(a) {
   const g = deviceGuideInfo(a);
   const steps = g.steps.map((st, i) => `<div class="tip" style="margin-top:6px"><b>${i + 1}.</b> ${esc(st.t)} ${(st.acts || []).map(x => `<button class="btn-outline" style="margin:2px 4px 0 0" data-perm-act="${x.act}">${esc(x.label)}</button>`).join('')}</div>`).join('');
   return `<div class="pa-guide" style="margin-top:10px">
-    <div class="pa-head">机型专属权限指引：${esc(g.name)}</div>
+    <div class="pa-head">机型指引：${esc(g.name)}</div>
     ${steps}
-    <div class="tip" style="margin-top:6px">以上按钮会直接跳到对应系统设置页；若跳转后找不到条目，可在系统设置顶部搜索“通知使用权”“无障碍”“自启动”“后台耗电”。</div>
-  </div>`;
-}
-
-function deviceGuideInfo(a) {
-  const m = [a && a.manufacturer, a && a.brand, a && a.model].filter(Boolean).join(' ').toLowerCase();
-  const A = (label, act) => ({ label, act });
-  if (/vivo|iqoo/.test(m)) return { name: 'vivo / iQOO（OriginOS）', steps: [
-    { t: '通知使用权：设置 → 通知与状态栏 → 通知使用权 → 点「我的记账 · 支付通知监听」打开总开关。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 无障碍（或 快捷与辅助）→ 已下载的服务 / 已安装的服务 → 「我的记账 · 支付结果读取」打开，弹窗点允许。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '自启动与后台：设置 → 应用与权限 → 权限管理 → 自启动 / 关联启动 允许本应用；设置 → 电池 → 后台耗电管理 → 我的记账 → 允许后台高耗电。', acts: [A('打开自启动/后台管理', 'autostart'), A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点下面「开启后台常驻」，通知栏会出现常驻通知；在最近任务里下拉「我的记账」卡片加锁。', acts: [A('开启后台常驻', 'keepalive')] },
-    { t: '自查：点「发送测试通知」，再到「查看监听诊断」看是否出现「测试通知已收到（链路正常）」。', acts: [A('复制诊断信息', 'copy')] }
-  ]};
-  if (/xiaomi|redmi|poco/.test(m)) return { name: '小米 / Redmi（HyperOS / MIUI）', steps: [
-    { t: '通知使用权：设置 → 应用设置 → 授权管理 → 通知使用权 → 打开「我的记账 · 支付通知监听」（也可在设置顶部搜索“通知使用权”）。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 更多设置 → 无障碍 → 已下载的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '自启动：手机管家 → 应用管理 → 自启动 → 允许「我的记账」自启动与关联启动。', acts: [A('打开自启动/后台管理', 'autostart')] },
-    { t: '省电策略：设置 → 应用设置 → 应用管理 → 我的记账 → 省电策略 → 无限制；电池优化设为不受限。', acts: [A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
-  ]};
-  if (/huawei|honor/.test(m)) return { name: '华为 / 荣耀（HarmonyOS / MagicOS）', steps: [
-    { t: '通知使用权：设置 → 通知和状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」（或在设置搜索“通知使用权”）。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 辅助功能 → 无障碍 → 已安装的服务 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '应用启动管理：手机管家 → 应用启动管理 → 我的记账 → 关闭自动管理 → 允许自启动 / 关联启动 / 后台活动。', acts: [A('打开自启动/后台管理', 'autostart')] },
-    { t: '电池优化：设置 → 电池 → 更多电池设置 → 休眠时始终保持网络连接；电池优化中把本应用设为不允许优化。', acts: [A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
-  ]};
-  if (/oppo|oneplus|realme|oplus/.test(m)) return { name: 'OPPO / 一加 / realme（ColorOS）', steps: [
-    { t: '通知使用权：设置 → 通知与状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 其他设置 / 系统设置 → 无障碍 → 已安装的服务 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '自启动：设置 → 应用管理 → 自启动（或 应用管理 → 我的记账 → 允许自启动 / 关联启动）；后台管理里允许后台运行。', acts: [A('打开自启动/后台管理', 'autostart')] },
-    { t: '省电：设置 → 电池 → 更多设置 → 关闭“睡眠模式 / 智能省电限制”，把本应用设为允许后台高耗电。', acts: [A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
-  ]};
-  if (/samsung/.test(m)) return { name: '三星（One UI）', steps: [
-    { t: '通知使用权：设置 → 应用 → 特殊访问 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 辅助功能 → 已安装的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '电池：设置 → 电池 → 后台使用限制 → 从不休眠的应用 添加「我的记账」；把本应用加入电池优化白名单。', acts: [A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」。', acts: [A('开启后台常驻', 'keepalive')] }
-  ]};
-  return { name: '原生 Android / 其他机型', steps: [
-    { t: '通知使用权：设置 → 通知 → 设备与通知 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
-    { t: '无障碍：设置 → 无障碍 → 已下载的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
-    { t: '后台与电池：设置 → 应用 → 我的记账 → 电池 → 不受限制；在厂商管家类应用中允许自启动 / 后台运行。', acts: [A('打开自启动/后台管理', 'autostart'), A('电池优化白名单', 'battery')] },
-    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
-  ]};
-}
-function deviceGuideHtml(a) {
-  if (!a) return '';
-  const g = deviceGuideInfo(a);
-  const steps = g.steps.map((st, i) => `<div class="tip" style="margin-top:6px"><b>${i + 1}.</b> ${esc(st.t)} ${(st.acts || []).map(x => `<button class="btn-outline" style="margin:2px 4px 0 0" data-perm-act="${x.act}">${esc(x.label)}</button>`).join('')}</div>`).join('');
-  return `<div class="pa-guide" style="margin-top:10px">
-    <div class="pa-head">机型专属权限指引：${esc(g.name)}</div>
-    ${steps}
-    <div class="tip" style="margin-top:6px">以上按钮会直接跳到对应系统设置页；若跳转后找不到条目，可在系统设置顶部搜索“通知使用权”“无障碍”“自启动”“后台耗电”。</div>
   </div>`;
 }
 
@@ -7826,40 +7740,35 @@ function permAuditFacts(a) {
   const hasAccess = !!(a && a.notificationAccess);
   const conn = hasAccess && !!st.connected;
   const listenerText = !hasAccess ? '未授权' : (st.connected
-    ? '已连接' + (st.lastEventAt ? ' · 最近收到 ' + fmtClock(st.lastEventAt) : ' · 尚未收到微信/支付宝通知')
-    : '等待系统连接' + (st.connectedAt ? '（上次连接 ' + fmtClock(st.connectedAt) + '）' : ''));
+    ? '已连接' + (st.lastEventAt ? ' · 最近 ' + fmtClock(st.lastEventAt) : '')
+    : '未绑定' + (st.connectedAt ? '（上次 ' + fmtClock(st.connectedAt) + '）' : ''));
   const rows = [
-    { ok: hasAccess, label: '通知访问权限（通知使用权）', value: hasAccess ? '已开启' : '未开启' },
-    { ok: conn, label: '支付通知监听服务', value: listenerText },
-    { ok: !!(a && a.accessibilityEnabled), label: '无障碍兜底（支付结果页）', value: !(a && a.accessibilityEnabled) ? '未开启（微信内扫码/收款码转账/红包收不到时开启）' : (st.axConnected ? '已开启 · 已连接' : '已开启 · 等待连接') },
-    { ok: !!(a && a.keepAliveRunning), label: '后台常驻（前台服务 + 看门狗）', value: (a && a.keepAliveRunning) ? '运行中 · 清理后台后自动重连' : '未运行（点「开启后台常驻」）' },
-    { ok: !!(a && a.appNotificationsEnabled), label: '应用通知总开关', value: (a && a.appNotificationsEnabled) ? '已开启' : '已关闭（系统拦截本应用全部通知）' }
+    { ok: hasAccess, label: '通知使用权', value: hasAccess ? '已开启' : '未开启' },
+    { ok: conn, label: '通知监听服务', value: listenerText },
+    { ok: !!(a && a.keepAliveRunning), label: '后台常驻', value: (a && a.keepAliveRunning) ? '运行中' : '未运行' },
+    { ok: !!(a && a.appNotificationsEnabled), label: '应用通知总开关', value: (a && a.appNotificationsEnabled) ? '已开启' : '已关闭' }
   ];
-  if (a && a.requiresPostNotifications) rows.push({ ok: !!a.postNotificationsGranted, label: '发送通知权限（Android 13+）', value: a.postNotificationsGranted ? '已授权' : '未授权（预算系统通知需要）' });
-  rows.push({ ok: !!(a && a.ignoringBatteryOptimizations), label: '电池优化', value: (a && a.ignoringBatteryOptimizations) ? '已忽略（不受限）' : '未忽略（清理后台后可能断开监听）' });
-  rows.push({ ok: !(a && a.powerSaveMode), label: '省电模式', value: (a && a.powerSaveMode) ? '已开启（可能限制后台）' : '未开启' });
-  if (a && typeof a.budgetChannelEnabled === 'boolean') rows.push({ ok: a.budgetChannelEnabled, label: '预算提醒通知渠道', value: a.budgetChannelEnabled ? '已开启' : '已关闭（在应用通知设置中打开）' });
+  if (a && a.requiresPostNotifications) rows.push({ ok: !!a.postNotificationsGranted, label: '发送通知权限', value: a.postNotificationsGranted ? '已授权' : '未授权' });
+  rows.push({ ok: !!(a && a.ignoringBatteryOptimizations), label: '电池优化', value: (a && a.ignoringBatteryOptimizations) ? '不受限' : '未忽略' });
+  rows.push({ ok: !(a && a.powerSaveMode), label: '省电模式', value: (a && a.powerSaveMode) ? '已开启' : '未开启' });
+  if (a && typeof a.budgetChannelEnabled === 'boolean') rows.push({ ok: a.budgetChannelEnabled, label: '预算提醒渠道', value: a.budgetChannelEnabled ? '已开启' : '已关闭' });
   return { sdk, hasAccess, conn, st, rows };
 }
 function permAuditHints(a) {
   const f = permAuditFacts(a);
-  const sdk = f.sdk;
   const hints = [];
   if (!f.hasAccess) {
-    hints.push('① 点「开启/管理通知访问权限」，在系统列表中找到「我的记账 · 支付通知监听」（或“我的记账”），打开开关并在弹窗点“允许”。');
-    if (sdk >= 33) hints.push('② 若开关是灰色/点不动、或提示“出于安全考虑，此设置目前不可用”、或打开后又自动弹回：这是 Android 13+ 对侧载（非应用商店安装）应用的“受限设置”。请点「打开应用详情（允许受限设置）」→ 右上角 ⋮（多数机型）或页面底部 → 允许受限设置 → 验证锁屏密码，再回来重新打开通知访问权限。');
+    hints.push('点「开启/管理通知访问权限」，在列表中找到「我的记账 · 支付通知监听」打开。');
+    if (f.sdk >= 33) hints.push('开关灰色或打不开：应用详情 → 右上角 ⋮ → 允许受限设置，再回来打开。');
   } else if (!f.conn) {
-    hints.push('通知使用权限已开启，但监听服务尚未被系统绑定：应用会自动请求重绑（约 15 秒）。若仍显示未绑定，请到 设置 → 通知与状态栏 → 通知使用权，把「我的记账 · 支付通知监听」关掉再打开一次（vivo/iQOO 等机型清理后台后会保留授权但不重绑）；再到 设置 → 电池 → 后台耗电管理 允许本应用后台高耗电，并在最近任务中给本应用加锁。');
+    hints.push('已授权但未绑定：应用会自动重连约 15 秒；仍不行就把通知使用权开关一次，并允许后台高耗电。');
   } else if (!f.st.lastEventAt) {
-    hints.push('监听服务已连接，但还没收到过微信 / 支付宝的通知：点「发送测试通知」可验证链路；下单后（或让朋友发一笔）再看「查看监听诊断」。同时确认微信、支付宝自身的系统通知未关闭、未开免打扰；若使用“微信分身 / 应用双开 / 隐私空间”，分身空间内的通知不会投递给主空间的应用。微信内扫码付款、收款码转账、红包等不产生状态栏通知的场景，请开启「无障碍兜底」读取支付结果页。');
+    hints.push('监听已连接但还没收到通知：点「发送测试通知」验证；再确认微信 / 支付宝通知未关闭、未免打扰。');
   }
-  if (a && !a.appNotificationsEnabled) hints.push('系统把“我的记账”的通知总开关关掉了：在「应用通知设置」里重新允许通知，否则预算超支系统通知不会显示。');
-  if (a && a.requiresPostNotifications && !a.postNotificationsGranted) hints.push('预算超支系统通知需要授予“发送通知”权限：在预算提醒开关或「应用通知设置」里允许通知。');
-  if (a && !a.accessibilityEnabled) hints.push('无障碍兜底未开启：微信内扫码付款、收款码转账、红包等不产生状态栏通知，只能靠无障碍读取支付结果页。点「开启无障碍兜底」→ 设置 → 无障碍 → 已下载的服务 → 打开「我的记账 · 支付结果读取」；若开关灰色/打不开，到「打开应用详情（允许受限设置）」→ 右上角 ⋮ → 允许受限设置。');
-  else if (a && a.accessibilityEnabled && !(a.listener && a.listener.axConnected)) hints.push('无障碍已开启但服务尚未连接：到 设置 → 无障碍 → 已下载的服务，把「我的记账 · 支付结果读取」关掉再打开一次，并把本应用设为允许后台高耗电；连接成功后「监听诊断」会出现一条“无障碍服务已连接（心跳）”。');
-  if (a && a.keepAliveRunning === false && (hasAccess || (a && a.accessibilityEnabled))) hints.push('后台常驻服务未运行：点「开启后台常驻」，通知栏会出现一条低优先级常驻通知「我的记账 · 支付监听后台常驻」。它会每 15 秒检查一次连接并自动重连；清理后台、重启手机后会自动恢复，不再需要手动开关通知使用权 / 无障碍。');
-  if (a && !a.ignoringBatteryOptimizations) hints.push('建议点「设为电池不受限」把本应用加入电池优化白名单，并在「自启动/后台管理」中允许本应用自启动 / 后台运行（v0.3.9 起本应用声明了开机广播，会出现在自启动清单里），避免清理后台后监听被系统断开。');
-  if (sdk >= 35) hints.push('Android 15+ 会把被系统判定含验证码等敏感内容的通知对第三方监听应用隐藏（原文会变成“Sensitive notification content hidden”），属于系统限制，可在监听诊断中核对。');
+  if (a && !a.appNotificationsEnabled) hints.push('应用通知被系统关闭，待确认提醒和预算通知不会显示。');
+  if (a && a.requiresPostNotifications && !a.postNotificationsGranted) hints.push('请授予“发送通知”权限，否则收不到待确认提醒。');
+  if (a && a.keepAliveRunning === false && f.hasAccess) hints.push('点「开启后台常驻」，清理后台后可自动重连。');
+  if (a && !a.ignoringBatteryOptimizations) hints.push('建议设为电池不受限并允许自启动，避免后台被清理。');
   return hints;
 }
 function nativeAuditText() {
@@ -7873,16 +7782,12 @@ function nativeAuditText() {
   lines.push('设备：' + [a.manufacturer, a.model].filter(Boolean).join(' ') + ' · Android ' + (a.release || '?') + '（API ' + (a.sdkInt || '?') + '）');
   lines.push('安装来源：' + installerLabel(a));
   f.rows.forEach(r => lines.push(r.label + '：' + r.value));
-  lines.push('监听连接标记：connected=' + !!st.connected + '，enabled=' + !!a.notificationAccess + '，rebinding=' + !!st.rebinding + '，queue=' + nativePending.length + '，diag=' + nativeDiag.length);
-  lines.push('无障碍兜底：' + (a.accessibilityEnabled ? '已开启' : '未开启') + '，axConnected=' + !!st.axConnected + '，后台常驻=' + (a.keepAliveRunning ? '运行中' : '未运行'));
+  lines.push('连接标记：connected=' + !!st.connected + '，enabled=' + !!a.notificationAccess + '，rebinding=' + !!st.rebinding + '，queue=' + nativePending.length + '，diag=' + nativeDiag.length);
   const hints = permAuditHints(a);
-  if (hints.length) {
-    lines.push('排查建议：');
-    hints.forEach(h => lines.push('  ' + h));
-  }
-  lines.push('最近记录（倒序，最多 12 条）：');
-  if (!nativeDiag.length) lines.push('  （暂无，系统尚未把微信/支付宝通知投递给本应用）');
-  nativeDiag.slice(0, 12).forEach(d => {
+  if (hints.length) { lines.push('排查建议：'); hints.forEach(h => lines.push('  ' + h)); }
+  lines.push('最近记录（倒序，最多 20 条）：');
+  if (!nativeDiag.length) lines.push('  （暂无）');
+  nativeDiag.slice(0, 20).forEach(d => {
     const pkg = String(d.pkg || '');
     const src = pkg === 'com.eg.android.AlipayGphone' ? '支付宝' : (pkg === 'com.tencent.mm' ? '微信' : pkg);
     lines.push('  - ' + fmtClock(d.ts) + ' ' + src + ' | ' + nativeOutcomeLabel(d.outcome) + (Number(d.amount) > 0 ? ' ¥' + fmt(Number(d.amount)) : '') + ' | 标题：' + String(d.title || '') + ' | 正文：' + String(d.text || ''));
@@ -7891,28 +7796,28 @@ function nativeAuditText() {
 }
 function permAuditInnerHtml() {
   const a = nativeAudit;
-  if (!a) return '<div class="tip">读取系统权限状态…</div>';
+  if (!a) return '<div class="tip">读取权限状态…</div>';
   const f = permAuditFacts(a);
+  const bad = f.rows.filter(r => !r.ok).length;
+  const head = `<div class="pa-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>${bad ? ('有 ' + bad + ' 项待处理') : '环境正常'} · ${f.rows.length} 项检查</span><button class="btn-outline" data-perm-act="toggle">${permAuditOpen ? '收起' : '展开自检'}</button></div>`;
+  if (!permAuditOpen) return head;
   const hints = permAuditHints(a);
-  const ver = a.versionName ? 'v' + a.versionName + (a.versionCode ? '（' + a.versionCode + '）' : '') : '';
-  const dev = [a.manufacturer, a.model].filter(Boolean).join(' ') + ' · Android ' + (a.release || '?') + '（API ' + (a.sdkInt || '?') + '）';
-  return `<div class="pa-head">${esc(dev)}${ver ? ' · 我的记账 ' + esc(ver) : ''}</div>
-    <div class="pa-head">安装来源：${esc(installerLabel(a))}</div>
+  const ver = a.versionName ? 'v' + a.versionName : '';
+  const dev = [a.manufacturer, a.model].filter(Boolean).join(' ') + ' · Android ' + (a.release || '?');
+  return `${head}
+    <div class="pa-head">${esc(dev)}${ver ? ' · ' + esc(ver) : ''}</div>
     <div class="pa-rows">${f.rows.map(r => permAuditRow(r.ok, r.label, r.value)).join('')}</div>
     <div class="dm-btns pa-actions">
-      <button class="btn-outline" data-perm-act="access">开启/管理通知访问权限</button>
-      <button class="btn-outline" data-perm-act="ax">开启无障碍兜底</button>
+      <button class="btn-outline" data-perm-act="access">通知使用权</button>
       <button class="btn-outline" data-perm-act="keepalive">开启后台常驻</button>
       <button class="btn-outline" data-perm-act="appnotif">应用通知设置</button>
-      <button class="btn-outline" data-perm-act="battery">设为电池不受限</button>
-      <button class="btn-outline" data-perm-act="autostart">自启动/后台管理</button>
-      <button class="btn-outline" data-perm-act="details">打开应用详情（允许受限设置）</button>
-      <button class="btn-outline" data-perm-act="copy">复制诊断信息</button>
+      <button class="btn-outline" data-perm-act="battery">电池不受限</button>
+      <button class="btn-outline" data-perm-act="autostart">自启动/后台</button>
+      <button class="btn-outline" data-perm-act="details">应用详情</button>
+      <button class="btn-outline" data-perm-act="copy">复制诊断</button>
     </div>
     ${hints.length ? `<div class="pa-hints">${hints.map(h => `<div class="tip">${esc(h)}</div>`).join('')}</div>` : ''}
-    ${deviceGuideHtml(a)}
-    ${deviceGuideHtml(a)}
-    <div class="tip">自检状态在每次回到本页时刷新；若已改动系统设置仍显示旧状态，请点「刷新待确认」或重新进入本页。</div>`;
+    ${deviceGuideHtml(a)}`;
 }
 function permissionAuditCardHtml() {
   if (!hasAndroidBridge()) return '';
@@ -7940,8 +7845,10 @@ function permissionAuditCardHtml() {
         if (typeof B.openAutoStartSettings === 'function') B.openAutoStartSettings(); else toast('当前版本不支持，请安装新版 APK');
       } else if (act === 'details') {
         if (typeof B.openAppDetailsSettings === 'function') B.openAppDetailsSettings(); else toast('当前版本不支持，请安装新版 APK');
-      } else if (act === 'ax') {
-        if (typeof B.openAccessibilitySettings === 'function') B.openAccessibilitySettings(); else toast('当前版本不支持，请安装新版 APK');
+      } else if (act === 'toggle') {
+        permAuditOpen = !permAuditOpen;
+        const box = document.getElementById('permissionAuditBox');
+        if (box) box.innerHTML = permAuditInnerHtml();
       } else if (act === 'keepalive') {
         if (typeof B.startKeepAlive === 'function') { B.startKeepAlive(); toast('已开启后台常驻：通知栏会出现常驻通知，清理后台后会自动重连'); setTimeout(() => { try { refreshAndroidPending(); } catch (e) {} }, 1200); }
         else toast('当前版本不支持，请安装新版 APK');
@@ -8046,10 +7953,6 @@ function ignoreAllNativePending() {
         if (window.AndroidBridge && typeof window.AndroidBridge.openAppNotificationSettings === 'function') {
           try { window.AndroidBridge.openAppNotificationSettings(); } catch (err) { toast('无法打开应用通知设置'); }
         } else toast('仅 Android 版支持');
-      } else if (btn.dataset.ntpMe === 'ax') {
-        if (window.AndroidBridge && typeof window.AndroidBridge.openAccessibilitySettings === 'function') {
-          try { window.AndroidBridge.openAccessibilitySettings(); } catch (err) { toast('无法打开无障碍设置'); }
-        } else toast('仅 Android 版支持');
       } else if (btn.dataset.ntpMe === 'keepalive') {
         if (window.AndroidBridge && typeof window.AndroidBridge.startKeepAlive === 'function') {
           try { window.AndroidBridge.startKeepAlive(); toast('已开启后台常驻：通知栏会出现常驻通知，清理后台后会自动重连'); } catch (err) { toast('开启失败'); }
@@ -8141,7 +8044,7 @@ function openCsvPreview(ctx) {
     <div class="import-sample" style="margin-top:8px">${sample || '没有可导入的记录'}
       ${ctx.records.length > 6 ? `<div class="tip" style="margin-top:6px">仅显示前 6 条，共 ${ctx.records.length} 条</div>` : ''}
     </div>
-    <div class="tip">交易单号存入 sourceId（微信 wx_ / 支付宝 ali_ 前缀），无单号时用“时间 + 金额 + 对方 + 商品”生成指纹；同时与现有记录和本次文件内去重。确认后才写入，写入异常会自动回滚。</div>`;
+    <div class="tip">按交易单号去重（无单号用指纹）；确认后写入，异常自动回滚。</div>`;
   $('#csvConfirm').disabled = !ctx.records.length;
   $('#csvSheet').classList.add('show');
   $('#mask').classList.add('show');
@@ -8441,7 +8344,7 @@ function openImportPreview(pv) {
     '<div>日期范围：' + (pv.dateFrom ? esc(pv.dateFrom) + ' ~ ' + esc(pv.dateTo) : '无记录') + '</div>' +
     '<div>与现有数据重复：记录 ' + pv.dupRecords + ' 条 · 转账 ' + pv.dupTransfers + ' 笔（合并模式按 ID 去重追加）</div>' +
     '<div class="import-sample" style="margin-top:10px">' + (pv.sample.length ? pv.sample.map(x => esc(x)).join('<br>') : '没有可导入的收支记录') + '</div>' +
-    '<div class="tip">覆盖导入：用备份替换当前全部数据；合并导入：按 ID 合并账本和分类，记录按 ID 去重追加。确认前自动生成快照，并把当前数据先移入回收站。</div>';
+    '<div class="tip">覆盖：替换全部数据；合并：按 ID 去重追加。导入前自动快照。</div>';
   $('#importSheet').classList.add('show');
   $('#mask').classList.add('show');
   document.body.style.overflow = 'hidden';

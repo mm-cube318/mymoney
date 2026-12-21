@@ -21,7 +21,7 @@ public class BootReceiver extends BroadcastReceiver {
                 return;
             }
             Context app = context.getApplicationContext();
-            if (PayNotifyListener.isEnabled(app) || PayNotifyListener.isAccessibilityEnabled(app)) {
+            if (PayNotifyListener.isEnabled(app)) {
                 KeepAliveService.start(app);
             }
         } catch (Throwable ignored) {

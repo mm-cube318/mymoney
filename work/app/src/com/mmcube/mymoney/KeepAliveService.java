@@ -123,7 +123,7 @@ public class KeepAliveService extends Service {
             if (nm == null) return;
             if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "支付监听后台常驻", NotificationManager.IMPORTANCE_LOW);
-                ch.setDescription("保持支付通知监听与无障碍兜底在后台运行，清理后台后自动重连");
+                ch.setDescription("保持支付通知监听在后台运行，清理后台后自动重连");
                 ch.setShowBadge(false);
                 ch.enableVibration(false);
                 ch.setSound(null, null);
@@ -137,11 +137,7 @@ public class KeepAliveService extends Service {
         try {
             boolean notifEnabled = PayNotifyListener.isEnabled(this);
             boolean conn = PayNotifyListener.isLiveConnected();
-            boolean axEnabled = PayNotifyListener.isAccessibilityEnabled(this);
-            boolean axConn = PayNotifyListener.isAccessibilityConnected();
-            String s = "通知监听：" + (!notifEnabled ? "未授权" : (conn ? "已连接" : "重连中"));
-            s += " · 无障碍：" + (!axEnabled ? "未开启" : (axConn ? "已连接" : "已开启未连接"));
-            return s;
+            return "通知监听：" + (!notifEnabled ? "未授权" : (conn ? "已连接" : "重连中"));
         } catch (Throwable e) {
             return "正在运行";
         }
