@@ -131,6 +131,12 @@ public class PayAccessibilityService extends AccessibilityService {
             if (pageText == null || pageText.trim().isEmpty()) return;
             String compact = pageText.replaceAll("[\\r\\n]+", " ").replaceAll("\\s+", " ").trim();
 
+            // v0.3.14：读取微信“服务通知 / 微信支付 / 微信收款助手”会话里的最新支付消息（普通好友聊天仍跳过）
+            if (isWx && (className.contains("chatting") || className.contains("chat"))) {
+                handleServiceChat(pkg, className, pageText, now);
+                return;
+            }
+
             boolean gate = isPaymentWindow(pkg, className);
             PayNotifyParser.Decision d = PayNotifyParser.parse(pkg, "", compact, null, null, null, null);
             if (gate && d.accepted) {
@@ -145,6 +151,89 @@ public class PayAccessibilityService extends AccessibilityService {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    private static final String[] SERVICE_TITLES = {
+            "服务通知", "微信支付", "微信收款助手", "微信支付助手", "微信支付收款助手", "微信收款商业版", "微信支付商家助手"
+    };
+
+    private static boolean isServiceTitle(String line) {
+        for (String t : SERVICE_TITLES) if (t.equals(line)) return true;
+        return false;
+    }
+
+    private static boolean isChatNoise(String line) {
+        if (line == null) return true;
+        String t = line.trim();
+        if (t.isEmpty()) return true;
+        if (isServiceTitle(t)) return true;
+        if (t.matches("^\\d{1,2}:\\d{2}$")) return true;
+        if (t.matches("^(上午|下午|昨天|星期[一二三四五六日天]|周[一二三四五六日天]).*")) return true;
+        if (t.matches("^\\d{4}年\\d{1,2}月\\d{1,2}日.*")) return true;
+        if (t.matches("^\\d{1,2}月\\d{1,2}日.*")) return true;
+        if (t.equals("以下为新消息") || t.equals("查看更多消息") || t.equals("消息已发出，但被对方拒收了") || t.startsWith("撤回")) return true;
+        if (t.equals("微信") || t.equals("支付宝") || t.equals("返回") || t.equals("更多")) return true;
+        return false;
+    }
+
+    /**
+     * 微信“服务通知 / 微信支付 / 微信收款助手”会话：只取最底部最近一条能解析成收支的消息，
+     * 普通好友聊天（标题不是这些服务号）直接跳过；同一消息靠 anchor 文本指纹去重。
+     */
+    private void handleServiceChat(String pkg, String className, String pageText, long now) {
+        if (pageText == null || pageText.isEmpty()) return;
+        String[] raw = pageText.split("\\n");
+        java.util.ArrayList<String> lines = new java.util.ArrayList<>();
+        for (String r : raw) {
+            String t = r == null ? "" : r.trim();
+            if (!t.isEmpty()) lines.add(t);
+        }
+        if (lines.isEmpty()) return;
+        boolean service = false;
+        int top = Math.min(lines.size(), 10);
+        for (int i = 0; i < top; i++) {
+            if (isServiceTitle(lines.get(i))) { service = true; break; }
+        }
+        if (!service) return;
+
+        int n = lines.size();
+        int from = Math.max(0, n - 28);
+        for (int i = n - 1; i >= from; i--) {
+            String t = lines.get(i);
+            if (isChatNoise(t)) continue;
+            PayNotifyParser.Decision d = PayNotifyParser.parse(pkg, "", t, null, null, null, null);
+            String used = t;
+            if (!d.accepted && i + 1 < n) {
+                String t2 = t + " " + lines.get(i + 1);
+                PayNotifyParser.Decision d2 = PayNotifyParser.parse(pkg, "", t2, null, null, null, null);
+                if (d2.accepted) { d = d2; used = t2; }
+            }
+            if (!d.accepted && i - 1 >= 0) {
+                String t2 = lines.get(i - 1) + " " + t;
+                PayNotifyParser.Decision d2 = PayNotifyParser.parse(pkg, "", t2, null, null, null, null);
+                if (d2.accepted) { d = d2; used = t2; }
+            }
+            if (d.accepted) {
+                String title = "服务通知｜" + clipStr(t, 26);
+                String key = "chat:" + pkg + ":" + d.direction + ":" + d.amount + ":" + used.hashCode();
+                PayNotifyListener.offerPagePayment(getApplicationContext(), pkg, "wechat-accessibility", title, used, now, d, key);
+                return;
+            }
+        }
+        // 打开了服务通知但底部没有可解析的支付消息：限频记一条诊断，证明无障碍确实读到了该会话
+        String key = pkg + "|ax-chat|" + pageText.hashCode();
+        if (!key.equals(lastDiagKey) || now - lastDiagAt > DIAG_INTERVAL_MS) {
+            lastDiagKey = key;
+            lastDiagAt = now;
+            String bottom = lines.get(n - 1);
+            PayNotifyListener.recordPageDiag(getApplicationContext(), pkg, "服务通知（未识别到支付消息）", clipStr(bottom, 80), 0, "ax-chat");
+        }
+    }
+
+    private static String clipStr(String s, int max) {
+        if (s == null) return "";
+        String t = s.trim();
+        return t.length() > max ? t.substring(0, max) : t;
     }
 
     private void diagOnce(String pkg, String className, String pageText, String compact, PayNotifyParser.Decision d, String outcome, long now) {
