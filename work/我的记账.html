@@ -4597,7 +4597,7 @@ function openFilterSheet() {
     .map(o => `<option value="${o[0]}" ${sel(f.type, o[0])}>${o[1]}</option>`).join('');
   const exclOpts = [['', '全部'], ['1', '仅计入收支'], ['0', '仅不计入']]
     .map(o => `<option value="${o[0]}" ${sel(f.exclude, o[0])}>${o[1]}</option>`).join('');
-  const srcOpts = [['', '全部来源'], ['manual', '手动记账'], ['recurring', '周期记账'], ['wechat-csv', '微信账单'], ['alipay-csv', '支付宝账单'], ['wechat-notify', '微信支付通知'], ['alipay-notify', '支付宝支付通知'], ['transfer', '转账']]
+  const srcOpts = [['', '全部来源'], ['manual', '手动记账'], ['recurring', '周期记账'], ['wechat-csv', '微信账单'], ['alipay-csv', '支付宝账单'], ['wechat-notify', '微信支付通知'], ['alipay-notify', '支付宝支付通知'], ['wechat-accessibility', '微信支付结果页'], ['alipay-accessibility', '支付宝支付结果页'], ['transfer', '转账']]
     .map(o => `<option value="${o[0]}" ${sel(f.source, o[0])}>${o[1]}</option>`).join('');
   const reimbOpts = [['', '全部'], ['pending', '待报销'], ['done', '已报销'], ['none', '未标记报销']]
     .map(o => `<option value="${o[0]}" ${sel(f.reimburse, o[0])}>${o[1]}</option>`).join('');
@@ -7539,7 +7539,8 @@ function hasAndroidBridge() {
 function sourceLabel(src) {
   return ({
     manual: '手动', recurring: '周期', 'wechat-csv': '微信账单', 'alipay-csv': '支付宝账单',
-    'wechat-notify': '微信支付通知', 'alipay-notify': '支付宝支付通知', transfer: '转账'
+    'wechat-notify': '微信支付通知', 'alipay-notify': '支付宝支付通知',
+    'wechat-accessibility': '微信支付结果页', 'alipay-accessibility': '支付宝支付结果页', transfer: '转账'
   })[src] || src || '手动';
 }
 function fmtClock(ts) {
@@ -7552,7 +7553,8 @@ const NATIVE_OUTCOME_LABEL = {
   ok: '已识别', queued: '已入队待确认', dup: '短时重复已忽略', 'already-queued': '已在待确认中',
   'ignored-recent': '刚忽略/确认过，未重复入队', income: '收入/收款/退款（跳过）',
   closed: '失败/关闭/待支付（跳过）', 'not-pay': '非支付通知（跳过）', 'no-amount': '未识别到金额（跳过）',
-  'bad-amount': '金额异常（跳过）', empty: '无文本内容', error: '解析异常'
+  'bad-amount': '金额异常（跳过）', empty: '无文本内容', error: '解析异常',
+  'test-ok': '测试通知已收到（链路正常）'
 };
 function nativeOutcomeLabel(k) { return NATIVE_OUTCOME_LABEL[k] || k || '未知'; }
 function refreshAndroidPending() {
@@ -7609,8 +7611,10 @@ function nativeStatusLine() {
   if (!nativeNotifAccess) svc = '监听服务：未授权';
   else if (nativeStatus.connected) {
     svc = '监听服务：已连接' + (nativeStatus.lastEventAt ? ' · 最近收到 ' + fmtClock(nativeStatus.lastEventAt) : ' · 尚未收到微信/支付宝通知');
-  } else svc = '监听服务：等待系统连接' + (nativeStatus.connectedAt ? '（上次连接 ' + fmtClock(nativeStatus.connectedAt) + '）' : '');
-  return perm + ' · ' + svc + ' · 待确认 ' + nativePending.length + ' 条';
+  } else if (nativeStatus.rebinding) svc = '监听服务：正在自动重连（第 ' + (Number(nativeStatus.rebindAttempts) || 0) + ' 次）';
+  else svc = '监听服务：已授权但未绑定' + (nativeStatus.connectedAt ? '（上次连接 ' + fmtClock(nativeStatus.connectedAt) + '）' : '');
+  const ax = !nativeStatus.axEnabled ? '无障碍：未开启' : (nativeStatus.axConnected ? '无障碍：已连接' : '无障碍：已开启未连接');
+  return perm + ' · ' + svc + ' · ' + ax + ' · 待确认 ' + nativePending.length + ' 条';
 }
 function nativeDiagHtml() {
   if (!nativeDiagOpen) return '';
@@ -7625,15 +7629,17 @@ function nativeDiagHtml() {
     </div>`;
   }).join('');
   return `<div class="ntp-diag" id="nativeDiagBox">
-    <div class="tip" style="margin-top:6px">最近 24 小时收到的微信 / 支付宝通知原文与处理结果（最多 30 条，仅存本机）。若这里没有新记录，说明系统没有把通知投递给“我的记账”：请确认通知访问权限已开启，并在系统设置中允许本应用自启动 / 后台运行（部分机型清理后台后会断开监听）。</div>
+    <div class="tip" style="margin-top:6px">最近 24 小时收到的微信 / 支付宝通知原文与处理结果（最多 30 条，仅存本机）。若这里没有新记录，说明系统没有把通知投递给“我的记账”：先点「发送测试通知」验证应用自发自收是否正常；异常时到 通知使用权 把开关关掉再打开一次（vivo/iQOO 清理后台后会保留授权但不重绑），并把本应用设为“允许后台高耗电”。微信内扫码付款、收款码转账、红包等不产生状态栏通知的场景，需开启「无障碍兜底」读取支付结果页。</div>
     ${rows || '<div class="tip">暂无记录：先用微信 / 支付宝付一笔，再回来点“刷新待确认”。</div>'}
   </div>`;
 }
 function nativeMeCardInnerHtml() {
   return `<div class="ntp-status ${nativeNotifAccess ? 'ok' : 'warn'}">${nativeStatusLine()}</div>
-    <div class="tip" style="margin-top:4px">只监听微信（com.tencent.mm）与支付宝（com.eg.android.AlipayGphone）的支付类通知，只读取通知标题 / 正文 / 长文本，不读取聊天内容，不联网。不解析商户分类、不自动入账：需在明细页确认并选择分类后保存；待确认项独立于账本存储，未确认前不进入记录、不参与统计与预算。</div>
+    <div class="tip" style="margin-top:4px">只监听微信（com.tencent.mm）与支付宝（com.eg.android.AlipayGphone）：通知监听读取状态栏通知的标题 / 正文，无障碍兜底只读取支付成功、收款到账、转账、红包结果页的可见文字，不读取聊天内容，不联网。支出与收入都会进入待确认，确认时选择分类后保存；待确认项独立于账本存储，未确认前不进入记录、不参与统计与预算。</div>
     <div class="dm-btns" style="margin-top:8px">
       <button class="btn-outline" data-ntp-me="settings">${nativeNotifAccess ? '管理通知访问权限' : '开启通知访问权限'}</button>
+      <button class="btn-outline" data-ntp-me="ax">${nativeStatus.axEnabled ? '管理无障碍服务' : '开启无障碍兜底'}</button>
+      <button class="btn-outline" data-ntp-me="test">发送测试通知</button>
       <button class="btn-outline" data-ntp-me="refresh">刷新待确认</button>
       <button class="btn-outline" data-ntp-me="diag">${nativeDiagOpen ? '收起监听诊断' : '查看监听诊断（' + nativeDiag.length + '）'}</button>
     </div>
@@ -7663,6 +7669,7 @@ function permAuditFacts(a) {
   const rows = [
     { ok: hasAccess, label: '通知访问权限（通知使用权）', value: hasAccess ? '已开启' : '未开启' },
     { ok: conn, label: '支付通知监听服务', value: listenerText },
+    { ok: !!(a && a.accessibilityEnabled), label: '无障碍兜底（支付结果页）', value: !(a && a.accessibilityEnabled) ? '未开启（微信内扫码/收款码转账/红包收不到时开启）' : (st.axConnected ? '已开启 · 已连接' : '已开启 · 等待连接') },
     { ok: !!(a && a.appNotificationsEnabled), label: '应用通知总开关', value: (a && a.appNotificationsEnabled) ? '已开启' : '已关闭（系统拦截本应用全部通知）' }
   ];
   if (a && a.requiresPostNotifications) rows.push({ ok: !!a.postNotificationsGranted, label: '发送通知权限（Android 13+）', value: a.postNotificationsGranted ? '已授权' : '未授权（预算系统通知需要）' });
@@ -7679,9 +7686,9 @@ function permAuditHints(a) {
     hints.push('① 点「开启/管理通知访问权限」，在系统列表中找到「我的记账 · 支付通知监听」（或“我的记账”），打开开关并在弹窗点“允许”。');
     if (sdk >= 33) hints.push('② 若开关是灰色/点不动、或提示“出于安全考虑，此设置目前不可用”、或打开后又自动弹回：这是 Android 13+ 对侧载（非应用商店安装）应用的“受限设置”。请点「打开应用详情（允许受限设置）」→ 右上角 ⋮（多数机型）或页面底部 → 允许受限设置 → 验证锁屏密码，再回来重新打开通知访问权限。');
   } else if (!f.conn) {
-    hints.push('通知访问权限已开启，但监听服务尚未被系统连接：请到系统设置里把「通知使用权」开关关掉再打开一次，或重启手机；并在「自启动/后台管理」中允许本应用自启动、后台运行。');
+    hints.push('通知使用权限已开启，但监听服务尚未被系统绑定：应用会自动请求重绑（约 15 秒）。若仍显示未绑定，请到 设置 → 通知与状态栏 → 通知使用权，把「我的记账 · 支付通知监听」关掉再打开一次（vivo/iQOO 等机型清理后台后会保留授权但不重绑）；再到 设置 → 电池 → 后台耗电管理 允许本应用后台高耗电，并在最近任务中给本应用加锁。');
   } else if (!f.st.lastEventAt) {
-    hints.push('监听服务已连接，但还没收到过微信 / 支付宝的通知：下单后（或让朋友发一笔）再看「查看监听诊断」。同时确认微信、支付宝自身的系统通知未关闭、未开免打扰；若使用“微信分身 / 应用双开 / 隐私空间”，分身空间内的通知不会投递给主空间的应用。');
+    hints.push('监听服务已连接，但还没收到过微信 / 支付宝的通知：点「发送测试通知」可验证链路；下单后（或让朋友发一笔）再看「查看监听诊断」。同时确认微信、支付宝自身的系统通知未关闭、未开免打扰；若使用“微信分身 / 应用双开 / 隐私空间”，分身空间内的通知不会投递给主空间的应用。微信内扫码付款、收款码转账、红包等不产生状态栏通知的场景，请开启「无障碍兜底」读取支付结果页。');
   }
   if (a && !a.appNotificationsEnabled) hints.push('系统把“我的记账”的通知总开关关掉了：在「应用通知设置」里重新允许通知，否则预算超支系统通知不会显示。');
   if (a && a.requiresPostNotifications && !a.postNotificationsGranted) hints.push('预算超支系统通知需要授予“发送通知”权限：在预算提醒开关或「应用通知设置」里允许通知。');
@@ -7700,7 +7707,8 @@ function nativeAuditText() {
   lines.push('设备：' + [a.manufacturer, a.model].filter(Boolean).join(' ') + ' · Android ' + (a.release || '?') + '（API ' + (a.sdkInt || '?') + '）');
   lines.push('安装来源：' + installerLabel(a));
   f.rows.forEach(r => lines.push(r.label + '：' + r.value));
-  lines.push('监听连接标记：connected=' + !!st.connected + '，enabled=' + !!a.notificationAccess + '，queue=' + nativePending.length + '，diag=' + nativeDiag.length);
+  lines.push('监听连接标记：connected=' + !!st.connected + '，enabled=' + !!a.notificationAccess + '，rebinding=' + !!st.rebinding + '，queue=' + nativePending.length + '，diag=' + nativeDiag.length);
+  lines.push('无障碍兜底：' + (a.accessibilityEnabled ? '已开启' : '未开启') + '，axConnected=' + !!st.axConnected);
   const hints = permAuditHints(a);
   if (hints.length) {
     lines.push('排查建议：');
@@ -7727,6 +7735,7 @@ function permAuditInnerHtml() {
     <div class="pa-rows">${f.rows.map(r => permAuditRow(r.ok, r.label, r.value)).join('')}</div>
     <div class="dm-btns pa-actions">
       <button class="btn-outline" data-perm-act="access">开启/管理通知访问权限</button>
+      <button class="btn-outline" data-perm-act="ax">开启无障碍兜底</button>
       <button class="btn-outline" data-perm-act="appnotif">应用通知设置</button>
       <button class="btn-outline" data-perm-act="battery">设为电池不受限</button>
       <button class="btn-outline" data-perm-act="autostart">自启动/后台管理</button>
@@ -7762,6 +7771,8 @@ function permissionAuditCardHtml() {
         if (typeof B.openAutoStartSettings === 'function') B.openAutoStartSettings(); else toast('当前版本不支持，请安装新版 APK');
       } else if (act === 'details') {
         if (typeof B.openAppDetailsSettings === 'function') B.openAppDetailsSettings(); else toast('当前版本不支持，请安装新版 APK');
+      } else if (act === 'ax') {
+        if (typeof B.openAccessibilitySettings === 'function') B.openAccessibilitySettings(); else toast('当前版本不支持，请安装新版 APK');
       } else if (act === 'copy') {
         const txt = nativeAuditText();
         if (typeof B.copyToClipboard === 'function') { B.copyToClipboard('我的记账诊断', txt); permDiagCopiedAt = Date.now(); }
@@ -7792,15 +7803,17 @@ function renderNativePending() {
 function confirmNativePending(id) {
   const p = nativePending.find(x => String(x.id) === String(id));
   if (!p) { refreshAndroidPending(); toast('待确认项已不存在'); return; }
-  openAddSheet('expense');
+  const pdir = p.direction === 'income' ? 'income' : 'expense';
+  openAddSheet(pdir);
   if (!draft) return;
   draft.expr = String(round2(Number(p.amount) || 0));
   const dt = p.ts ? new Date(Number(p.ts)) : new Date();
   if (isFinite(dt.getTime())) draft.date = ymd(dt);
   draft.note = [p.title, p.text].filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 30) || '支付通知';
   draft.nativePendingId = p.id;
-  draft.nativeSource = p.source === 'alipay-notify' ? 'alipay-notify' : 'wechat-notify';
-  draft.tags = [p.source === 'alipay-notify' ? '支付宝' : '微信'];
+  const SRC_OK = ['wechat-notify', 'alipay-notify', 'wechat-accessibility', 'alipay-accessibility'];
+  draft.nativeSource = SRC_OK.includes(p.source) ? p.source : (String(p.pkg || '').includes('Alipay') ? 'alipay-notify' : 'wechat-notify');
+  draft.tags = [String(p.source || p.pkg || '').toLowerCase().includes('alipay') ? '支付宝' : '微信'];
   const noteEl = document.getElementById('recNote');
   if (noteEl) noteEl.value = draft.note;
   const dateEl = document.getElementById('recDate');
@@ -7818,11 +7831,11 @@ function removeNativePendingLocal(id) {
 }
 function ignoreNativePending(id) {
   removeNativePendingLocal(id);
-  toast('已忽略该待确认支出');
+  toast('已忽略该待确认记录');
 }
 function ignoreAllNativePending() {
-  if (!nativePending.length) { toast('没有待确认支出'); return; }
-  if (!confirm('忽略全部 ' + nativePending.length + ' 条待确认支出？\n忽略后不会入账。')) return;
+  if (!nativePending.length) { toast('没有待确认记录'); return; }
+  if (!confirm('忽略全部 ' + nativePending.length + ' 条待确认记录？\n忽略后不会入账。')) return;
   if (hasAndroidBridge()) {
     try { window.AndroidBridge.clearPendingPayments(); } catch (e) {}
   }
@@ -7860,6 +7873,17 @@ function ignoreAllNativePending() {
       } else if (btn.dataset.ntpMe === 'appnotif') {
         if (window.AndroidBridge && typeof window.AndroidBridge.openAppNotificationSettings === 'function') {
           try { window.AndroidBridge.openAppNotificationSettings(); } catch (err) { toast('无法打开应用通知设置'); }
+        } else toast('仅 Android 版支持');
+      } else if (btn.dataset.ntpMe === 'ax') {
+        if (window.AndroidBridge && typeof window.AndroidBridge.openAccessibilitySettings === 'function') {
+          try { window.AndroidBridge.openAccessibilitySettings(); } catch (err) { toast('无法打开无障碍设置'); }
+        } else toast('仅 Android 版支持');
+      } else if (btn.dataset.ntpMe === 'test') {
+        if (window.AndroidBridge && typeof window.AndroidBridge.sendTestNotification === 'function') {
+          let ok = false;
+          try { ok = !!window.AndroidBridge.sendTestNotification(); } catch (err) { ok = false; }
+          if (!ok) toast('无法发送测试通知：请先在应用通知设置里允许通知');
+          else setTimeout(() => { refreshAndroidPending(); toast('已发送测试通知，1~2 秒后看监听诊断是否出现“测试通知已收到”'); }, 1500);
         } else toast('仅 Android 版支持');
       }
     });
@@ -7945,7 +7969,7 @@ function importedSourceCounts() {
   const counts = {};
   state.records.forEach(r => {
     const src = r.source || 'manual';
-    if (['wechat-csv', 'alipay-csv', 'wechat-notify', 'alipay-notify'].includes(src)) counts[src] = (counts[src] || 0) + 1;
+    if (['wechat-csv', 'alipay-csv', 'wechat-notify', 'alipay-notify', 'wechat-accessibility', 'alipay-accessibility'].includes(src)) counts[src] = (counts[src] || 0) + 1;
   });
   return counts;
 }
@@ -7954,7 +7978,7 @@ function sourceQuickBarHtml() {
   const keys = Object.keys(counts);
   if (!keys.length) return '';
   const cur = filterState.active ? (filterState.source || '') : '';
-  const labelMap = { 'wechat-csv': '微信账单', 'alipay-csv': '支付宝账单', 'wechat-notify': '微信通知', 'alipay-notify': '支付宝通知' };
+  const labelMap = { 'wechat-csv': '微信账单', 'alipay-csv': '支付宝账单', 'wechat-notify': '微信通知', 'alipay-notify': '支付宝通知', 'wechat-accessibility': '微信结果页', 'alipay-accessibility': '支付宝结果页' };
   return `<div class="source-quick" id="sourceQuickBar">
     <span class="sq-label">按来源</span>
     <button type="button" class="${cur === '' ? 'on' : ''}" data-source-quick="">全部</button>
@@ -7970,12 +7994,14 @@ function nativePendingHtml() {
   Array.from(nativeSel).forEach(id => { if (!ids.has(id)) nativeSel.delete(id); });
   const allSel = nativePending.length > 0 && nativeSel.size === nativePending.length;
   const items = nativePending.map(p => {
-    const srcLabel = p.source === 'alipay-notify' ? '支付宝' : (p.source === 'wechat-notify' ? '微信' : (p.pkg || '通知'));
+    const srcLabel = sourceLabel(p.source || '') || (p.pkg || '通知');
+    const isInc = p.direction === 'income';
+    const dirLabel = isInc ? '收入' : '支出';
     const sel = nativeSel.has(String(p.id));
     return `<div class="pending-item ntp-item ${sel ? 'sel' : ''}" data-ntp-id="${esc(p.id)}">
       <button type="button" class="ntp-check ${sel ? 'on' : ''}" data-ntp2="sel" data-ntp-id="${esc(p.id)}" aria-label="选择待确认项">${sel ? '✓' : ''}</button>
       <div class="pending-main">
-        <div class="pending-name">${srcLabel}支付通知 · ¥${fmt(Number(p.amount) || 0)}</div>
+        <div class="pending-name">${esc(srcLabel)} · ${dirLabel} · ¥${fmt(Number(p.amount) || 0)}</div>
         <div class="pending-meta">${esc(String(p.title || '').slice(0, 20))}${p.text ? ' · ' + esc(String(p.text).slice(0, 40)) : ''} · ${fmtTime(p.ts)}</div>
       </div>
       <div class="pending-btns">
@@ -7985,7 +8011,7 @@ function nativePendingHtml() {
     </div>`;
   }).join('');
   return `<div class="pending-box native-pending" id="nativePendingBox">
-    <div class="pending-title">待确认支出（来自支付通知，尚未入账）<span class="ntp-badge">${nativePending.length}</span>
+    <div class="pending-title">待确认收支（来自支付通知 / 支付结果页，尚未入账）<span class="ntp-badge">${nativePending.length}</span>
       <button class="mini-btn" data-ntp2="all">${allSel ? '取消全选' : '全选'}</button>
       <button class="mini-btn primary" data-ntp2="confirm" ${nativeSel.size ? '' : 'disabled'}>批量确认${nativeSel.size ? '(' + nativeSel.size + ')' : ''}</button>
       <button class="mini-btn" data-ntp-act="ignore-all" style="margin-left:auto">全部忽略</button>
@@ -8000,9 +8026,10 @@ function batchConfirmNativePending() {
   if (!items.length) { toast('没有可确认的待确认项'); return; }
   if (!state.books.some(b => b.id === state.currentBookId)) { toast('当前账本不存在'); return; }
   const bookId = state.currentBookId;
-  const defaultCat = ((state.categories.expense || [])[0] || {}).id;
-  if (!defaultCat) { toast('没有可用分类'); return; }
-  if (!confirm(`批量确认 ${items.length} 笔待确认支出？\n将按关键词自动归类，未匹配的归入默认分类，可在保存后继续编辑。`)) return;
+  const defaultExp = ((state.categories.expense || [])[0] || {}).id;
+  const defaultInc = ((state.categories.income || [])[0] || {}).id;
+  if (!defaultExp && !defaultInc) { toast('没有可用分类'); return; }
+  if (!confirm(`批量确认 ${items.length} 笔待确认记录？\n将按关键词自动归类，未匹配的归入默认分类，可在保存后继续编辑。`)) return;
   beginWrite();
   const cand = JSON.parse(JSON.stringify(stripTrashState(state)));
   const added = [];
@@ -8012,13 +8039,17 @@ function batchConfirmNativePending() {
     const text = [p.title, p.text].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
     const dt = p.ts ? new Date(Number(p.ts)) : new Date();
     const date = isFinite(dt.getTime()) ? ymd(dt) : todayStr();
-    const catId = guessExpenseCatId(text, defaultCat);
-    const isAli = p.source === 'alipay-notify';
+    const recType = p.direction === 'income' ? 'income' : 'expense';
+    const baseCat = recType === 'income' ? defaultInc : defaultExp;
+    if (!baseCat) return;
+    const catId = recType === 'income' ? baseCat : guessExpenseCatId(text, baseCat);
+    const srcValid2 = ['wechat-notify', 'alipay-notify', 'wechat-accessibility', 'alipay-accessibility'];
+    const srcKey = srcValid2.includes(p.source) ? p.source : (String(p.pkg || '').includes('Alipay') ? 'alipay-notify' : 'wechat-notify');
     cand.records.push({
-      id: uid(), bookId, type: 'expense', amount, catId, date,
+      id: uid(), bookId, type: recType, amount, catId, date,
       note: text.slice(0, 30) || '支付通知', exclude: false,
-      ts: Number(p.ts) || Date.now(), source: isAli ? 'alipay-notify' : 'wechat-notify',
-      currency: 'CNY', rate: 1, fxAmount: amount, tags: [isAli ? '支付宝' : '微信'], reimburse: ''
+      ts: Number(p.ts) || Date.now(), source: srcKey,
+      currency: 'CNY', rate: 1, fxAmount: amount, tags: [String(srcKey).toLowerCase().includes('alipay') ? '支付宝' : '微信'], reimburse: ''
     });
     added.push(String(p.id));
   });
@@ -8037,7 +8068,7 @@ function batchConfirmNativePending() {
   render();
   renderNativePending();
   haptic(10);
-  toast('已批量确认 ' + added.length + ' 笔支出');
+  toast('已批量确认 ' + added.length + ' 笔记录');
 }
 
 (function setupV032Events() {

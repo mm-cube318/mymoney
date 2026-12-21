@@ -2,7 +2,7 @@
 
 离线优先的个人记账应用：前端为单文件 HTML / CSS / JavaScript，Android 端由 WebView 壳加载同一份页面。所有账目数据保存在本机，不联网、不上传。
 
-- 最新版本：**v0.3.7（versionCode 307）**
+- 最新版本：**v0.3.8（versionCode 308）**
 - Android 安装包：[outputs/我的记账.apk](outputs/我的记账.apk)
 - 网页版：[outputs/我的记账.html](outputs/我的记账.html)
 - 网页版源码：[work/我的记账.html](work/我的记账.html)
@@ -89,6 +89,12 @@
 - 新增清单权限：`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`（“设为电池不受限”直接弹系统白名单确认）与 `RECEIVE_SENSITIVE_NOTIFICATIONS`（Android 15+ 敏感通知内容声明，系统级权限由系统决定是否授予）。
 - 开启方式：安装 APK → “我的 → 支付通知待确认 → 开启通知访问权限” → 在系统通知访问列表中允许“我的记账” → 返回应用；若开关灰色/点不动/提示“出于安全考虑，此设置目前不可用”，到“我的 → 权限与环境自检 → 打开应用详情（允许受限设置）”→ 右上角 ⋮ → 允许受限设置（验证锁屏密码），再回来开启。若诊断中有记录但未入队，可对照原文判断；若没有任何记录，请在系统设置中允许本应用自启动 / 后台运行（部分机型清理后台会断开监听），并确认微信 / 支付宝本身允许在通知栏显示通知。
 - 限制：不解析商户分类、不自动入账；只能识别正文包含金额的支付通知，部分机型或微信 / 支付宝版本不推送可解析金额时会记录为 `no-amount` 并跳过。
+- **v0.3.8 稳定化与收入 / 无障碍兜底**：
+  - 监听连接状态改为进程内实时值（`PayNotifyListener.sConnected`），不再被 SharedPreferences 的旧 `connected=true` 误导；授权仍在但未绑定时按 0/1/3/7/15 秒退避调用 `requestRebind`（vivo / OriginOS 清理后台后会保留授权但不重绑），回到前台 / 覆盖安装后自动执行；诊断页新增「发送测试通知」自证链路。
+  - 解析方向扩展：`Decision.direction` 区分 `expense` / `income`；收款到账、收款码收款、退款、他人向您转账、收到 / 领取红包识别为收入；向他人转账、发出红包识别为支出（旧版被误判为收入丢弃）。待确认列表按来源 + 方向展示，单条确认按方向打开支出 / 收入记账弹层，批量确认按方向写入对应分类与来源。
+  - 新增 `PayAccessibilityService`（无障碍兜底）：仅扫描微信 `wallet/remittance/luckymoney/pay/success` 与支付宝 `pay/trade/transfer/remit/receipt/msp` 等支付结果页窗口，提取可见文字后复用同一解析器与待确认队列（来源 `wechat-accessibility` / `alipay-accessibility`），覆盖微信内扫码付款、收款码转账、红包、外部 App 调起支付结果页；普通聊天 / 首页窗口跳过，同一页面 90 秒内重复事件去重。
+  - 权限自检新增「无障碍兜底（支付结果页）」状态行与入口按钮；文案更新为 vivo 实际路径（通知使用权关开一次、后台高耗电、最近任务加锁）。
+
 
 ### 8. 外观、安全与交互
 

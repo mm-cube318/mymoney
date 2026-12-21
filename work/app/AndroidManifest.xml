@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mmcube.mymoney"
-    android:versionCode="307"
-    android:versionName="0.3.7">
+    android:versionCode="308"
+    android:versionName="0.3.8">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -45,6 +45,20 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+        </service>
+
+        <!-- v0.3.8：无障碍兜底，读取微信 / 支付宝支付结果页文字（覆盖通知监听收不到的场景） -->
+        <service
+            android:name=".PayAccessibilityService"
+            android:label="我的记账 · 支付结果读取"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_config" />
         </service>
     </application>
 </manifest>

@@ -44,7 +44,7 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
 
     /* 带版本号查询串 + LOAD_NO_CACHE：覆盖安装新 APK 后不会继续使用旧版 HTML 缓存 */
-    private static final String HOME_URL = "file:///android_asset/www/index.html?v=307";
+    private static final String HOME_URL = "file:///android_asset/www/index.html?v=308";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE_PERM = 1002;
     private static final int REQ_NOTIF_PERM = 1003;
@@ -368,6 +368,10 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {
         }
         try {
+            o.put("accessibilityEnabled", PayNotifyListener.isAccessibilityEnabled(this));
+        } catch (Throwable ignored) {
+        }
+        try {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             boolean appEnabled = nm != null && nm.areNotificationsEnabled();
             o.put("appNotificationsEnabled", appEnabled);
@@ -480,6 +484,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // v0.3.8：授权仍在但服务未被系统绑定时（vivo/OriginOS 清理后台后常见），回前台自动退避重绑
+        try {
+            PayNotifyListener.ensureBound(this);
+        } catch (Throwable ignored) {
+        }
         if (webView != null) {
             webView.onResume();
             webView.evaluateJavascript(
@@ -641,6 +650,61 @@ public class MainActivity extends Activity {
             } catch (Throwable e) {
                 return false;
             }
+        }
+
+        /* ---------- v0.3.8 自动重绑 / 自检通知 / 无障碍 ---------- */
+
+        @JavascriptInterface
+        public void requestListenerRebind() {
+            runOnUiThread(() -> {
+                try {
+                    PayNotifyListener.ensureBound(MainActivity.this);
+                } catch (Throwable ignored) {
+                }
+            });
+        }
+
+        /** 应用自己发一条带标记的通知，让监听服务抓取自证“绑定与回调是否通” */
+        @JavascriptInterface
+        public boolean sendTestNotification() {
+            try {
+                if (!hasNotificationPermissionInternal()) return false;
+                Notification.Builder bd = Build.VERSION.SDK_INT >= 26
+                        ? new Notification.Builder(MainActivity.this, NOTIFY_CHANNEL_BUDGET)
+                        : new Notification.Builder(MainActivity.this);
+                String t = "我的记账 · 通知监听自检";
+                String b = PayNotifyListener.TEST_MARK + " 自检测试通知：能看到这条说明系统通知正常";
+                bd.setSmallIcon(R.drawable.ic_stat_money)
+                        .setContentTitle(t)
+                        .setContentText(b)
+                        .setStyle(new Notification.BigTextStyle().bigText(b))
+                        .setAutoCancel(true)
+                        .setOnlyAlertOnce(true);
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm == null) return false;
+                nm.notify(1002, bd.build());
+                return true;
+            } catch (Throwable e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean isAccessibilityEnabled() {
+            return PayNotifyListener.isAccessibilityEnabled(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void openAccessibilitySettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Throwable e) {
+                    openAppDetailsSettingsInternal();
+                }
+            });
         }
 
         /* ---------- v0.3.7 权限自检与设置入口 ---------- */

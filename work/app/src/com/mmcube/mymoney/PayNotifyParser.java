@@ -4,16 +4,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 微信 / 支付宝支付通知文本解析（纯 Java，不依赖 Android，可在桌面 JVM 直接单测）。
+ * 微信 / 支付宝支付通知与支付结果页文本解析（纯 Java，不依赖 Android，可在桌面 JVM 直接单测）。
  *
- * 设计目标：
- * 1) 只把“确认为支出的支付通知”入待确认队列；
- * 2) 对未入队的情况给出明确原因（income / closed / not-pay / no-amount ...），供应用内“监听诊断”展示；
- * 3) 兼容各家真实通知文案：
- *    - 微信：标题“微信支付”，正文“已支付¥0.01”“[2条]微信支付: 已支付¥0.30”“已扣费¥15.00”
- *            “付款金额¥14.00 支付方式零钱 交易状态支付成功，对方已收款”等；
- *    - 支付宝：标题“交易提醒”，正文“你有一笔0.01元的支出，点击领1元话费券。”
- *              “你已成功付款12.00元”“付款成功 ￥8.50”等。
+ * v0.3.8：
+ * - 支持方向：支出（expense）与收入（income）都入待确认队列，由 direction 区分；
+ * - 收入不再按“跳过”丢弃：收款到账、收款码收款、退款、他人向你转账、收到/领取红包都识别为收入；
+ * - 发出转账 / 发出红包识别为支出（旧版因“转账/红包”一律当收入而漏掉）；
+ * - 仅当文本完全不含支付 / 收入语义时才记为 not-pay。
+ *
+ * 判定顺序：
+ *   1) NEGATIVE       → 交易失败 / 关闭 / 待支付，跳过（closed）
+ *   2) EXPENSE_STRONG → 明确支出（expense）
+ *   3) INCOME_STRONG  → 明确收入（income）
+ *   4) INCOME_WEAK    → 单独的到账 / 入账 / 存入 / 转入（income）
+ *   5) EXPENSE        → 弱支出词（expense）
+ *   6) 其余           → 非支付通知（not-pay）
  */
 public final class PayNotifyParser {
 
@@ -22,6 +27,10 @@ public final class PayNotifyParser {
 
     public static final String SRC_WECHAT = "wechat-notify";
     public static final String SRC_ALIPAY = "alipay-notify";
+
+    public static final String DIR_EXPENSE = "expense";
+    public static final String DIR_INCOME = "income";
+    public static final String DIR_NONE = "";
 
     public static final String REASON_OK = "ok";
     public static final String REASON_UNSUPPORTED = "unsupported";
@@ -36,15 +45,17 @@ public final class PayNotifyParser {
         public final boolean accepted;
         public final String reason;
         public final double amount;
+        public final String direction;
         public final String source;
         public final String pkg;
         public final String title;
         public final String text;
 
-        Decision(boolean accepted, String reason, double amount, String source, String pkg, String title, String text) {
+        Decision(boolean accepted, String reason, double amount, String direction, String source, String pkg, String title, String text) {
             this.accepted = accepted;
             this.reason = reason;
             this.amount = amount;
+            this.direction = direction;
             this.source = source;
             this.pkg = pkg;
             this.title = title;
@@ -56,34 +67,28 @@ public final class PayNotifyParser {
     private static final Pattern NEGATIVE = Pattern.compile(
             "支付失败|付款失败|扣款失败|扣费失败|交易失败|交易关闭|已关闭|已取消|已撤销|待支付|未支付|等待付款|待付款|已过期|付款超时|支付超时");
 
-    /*
-     * 判定顺序：
-     *   1) NEGATIVE     → 交易失败/关闭/待支付，跳过
-     *   2) STRONG_EXPENSE → 明确支出，继续提取金额
-     *   3) INCOME_STRONG  → 收款/退款/收入/转账，跳过（避免“你有一笔…支出，券已到账”被误判为收入）
-     *   4) EXPENSE      → 弱支出词，继续提取金额
-     *   5) INCOME_WEAK  → 单独的“到账/入账/存入/转入”，跳过
-     *   6) 其余         → 非支付通知，跳过
-     */
-
     /* 明确的支付成功语义（不会出现在“收款到账”类文案里；扫码付款含“对方已收款”但同样命中本组） */
-    private static final Pattern STRONG_EXPENSE = Pattern.compile(
-            "支付成功|付款成功|成功付款|成功支付|已成功付款|已成功支付|已付款|已扣费|已扣款|扣款成功|扣费成功|付款金额|支付金额|交易状态\\s*支付成功");
+    private static final Pattern EXPENSE_STRONG = Pattern.compile(
+            "支付成功|付款成功|成功付款|成功支付|已成功付款|已成功支付|已付款|已扣费|已扣款|扣款成功|扣费成功|付款金额|支付金额|交易状态\\s*支付成功"
+                    + "|已向.{0,16}转账|已转账给|转账给.{0,16}[¥￥\\d]|已发出红包|红包已发出|红包已发送");
 
-    /* 明确的收入 / 收款 / 退款 / 转账语义 */
+    /* 明确的收入 / 收款 / 退款 / 他人转入语义；不含单独的“红包”“转账”，避免把“发出红包/向他人转账”误判为收入 */
     private static final Pattern INCOME_STRONG = Pattern.compile(
-            "收款到账|收款成功|已收款|成功收款|收款码|收款|已收钱|收钱|向你转账|向您转账|向你付款|向您付款|转账|退款|已退回|退回|返还|收入|红包");
+            "收款到账|收款成功|已收款|成功收款|已收钱|收钱到账|微信支付收款|向你转账|向您转账|给你转账|给您转账|向你付款|向您付款|向你转了|向你转账"
+                    + "|收到.{0,12}转账|收到.{0,10}红包|领取了.{0,12}红包|领到.{0,10}红包|抢到.{0,10}红包|红包已领取|红包已到账|转入零钱"
+                    + "|退款成功|已退回|退回|返还|退款|你有一笔[^，。]{0,24}的收入|收入");
 
-    /* 弱收入语义（单独的到账/入账） */
+    /* 弱收入语义（单独的到账 / 入账 / 存入 / 转入） */
     private static final Pattern INCOME_WEAK = Pattern.compile("已到账|到账|入账|存入|转入");
 
     /* 弱支出语义（不含单独的“支付”，避免把标题“微信支付”“支付宝”当成支出） */
     private static final Pattern EXPENSE = Pattern.compile(
-            "已支付|已付|付款|扣款|扣费|自动扣费|自动扣款|消费|支出|付款给|支付给");
+            "已支付|已付|付款|扣款|扣费|自动扣费|自动扣款|消费|支出|付款给|支付给"
+                    + "|向.{0,18}转账|转账给|发红包|发出红包|发.{0,4}红包|转账成功");
 
     /* 优先：带“金额”标签的数字，如“付款金额¥14.00”“交易金额：12.00元” */
     private static final Pattern AMT_LABELED = Pattern.compile(
-            "(?:付款金额|支付金额|交易金额|扣费金额|扣款金额|订单金额|实付金额|金额)\\s*[:：]?\\s*[¥￥]?\\s*(\\d{1,7}(?:,\\d{3})*(?:\\.\\d{1,2})?)\\s*元?");
+            "(?:付款金额|支付金额|交易金额|扣费金额|扣款金额|订单金额|实付金额|收款金额|转账金额|红包金额|金额)\\s*[:：]?\\s*[¥￥]?\\s*(\\d{1,7}(?:,\\d{3})*(?:\\.\\d{1,2})?)\\s*元?");
 
     /* 其次：带币种符号的数字，如“¥0.01”“￥8.50”“RMB 12.00” */
     private static final Pattern AMT_SYMBOL = Pattern.compile(
@@ -93,13 +98,13 @@ public final class PayNotifyParser {
     private static final Pattern AMT_YUAN = Pattern.compile(
             "(\\d{1,7}(?:,\\d{3})*(?:\\.\\d{1,2})?)\\s*元");
 
-    /* “12.00元”后面紧跟支出语境（如“0.01元的支出”），优先取这个 */
+    /* “12.00元”后面紧跟支出 / 收入语境（如“0.01元的支出”） */
     private static final Pattern AFTER_HINT = Pattern.compile(
-            "(?:的?支出|支出|付款|支付|消费|扣款|扣费|已付|实付)");
+            "(?:的?支出|支出|的?收入|收入|的?退款|退款|付款|支付|消费|扣款|扣费|已付|实付|到账|收款)");
 
-    /* “12.00元”前面紧跟支付语境（如“成功付款12.00元”） */
+    /* “12.00元”前面紧跟支付 / 收入语境 */
     private static final Pattern BEFORE_HINT = Pattern.compile(
-            "(?:付款|支付|支出|消费|扣款|扣费|实付|共|合计|总计|金额|付了|花了)");
+            "(?:付款|支付|支出|消费|扣款|扣费|实付|共|合计|总计|金额|付了|花了|收款|收入|收到|到账|转账|红包)");
 
     private PayNotifyParser() {
     }
@@ -115,43 +120,43 @@ public final class PayNotifyParser {
         String cleanText = clip(firstNonEmpty(normalize(text), normalize(bigText), normalize(subText), normalize(lines), normalize(ticker)), 200);
 
         if (source.isEmpty()) {
-            return new Decision(false, REASON_UNSUPPORTED, 0, "", pkg == null ? "" : pkg, cleanTitle, cleanText);
+            return new Decision(false, REASON_UNSUPPORTED, 0, DIR_NONE, "", pkg == null ? "" : pkg, cleanTitle, cleanText);
         }
 
         String joined = joinNonEmpty(title, text, bigText, subText, lines, ticker);
         String compact = joined.replaceAll("\\s+", " ").trim();
         if (compact.isEmpty()) {
-            return new Decision(false, REASON_EMPTY, 0, source, pkg, cleanTitle, cleanText);
+            return new Decision(false, REASON_EMPTY, 0, DIR_NONE, source, pkg, cleanTitle, cleanText);
         }
 
         if (NEGATIVE.matcher(compact).find()) {
-            return new Decision(false, REASON_CLOSED, 0, source, pkg, cleanTitle, cleanText);
+            return new Decision(false, REASON_CLOSED, 0, DIR_NONE, source, pkg, cleanTitle, cleanText);
         }
-        boolean accepted = STRONG_EXPENSE.matcher(compact).find();
-        if (!accepted) {
-            if (INCOME_STRONG.matcher(compact).find()) {
-                return new Decision(false, REASON_INCOME, 0, source, pkg, cleanTitle, cleanText);
-            }
-            accepted = EXPENSE.matcher(compact).find();
-            if (!accepted && INCOME_WEAK.matcher(compact).find()) {
-                return new Decision(false, REASON_INCOME, 0, source, pkg, cleanTitle, cleanText);
-            }
-        }
-        if (!accepted) {
-            return new Decision(false, REASON_NOT_PAY, 0, source, pkg, cleanTitle, cleanText);
+
+        String direction;
+        if (EXPENSE_STRONG.matcher(compact).find()) {
+            direction = DIR_EXPENSE;
+        } else if (INCOME_STRONG.matcher(compact).find()) {
+            direction = DIR_INCOME;
+        } else if (EXPENSE.matcher(compact).find()) {
+            direction = DIR_EXPENSE;
+        } else if (INCOME_WEAK.matcher(compact).find()) {
+            direction = DIR_INCOME;
+        } else {
+            return new Decision(false, REASON_NOT_PAY, 0, DIR_NONE, source, pkg, cleanTitle, cleanText);
         }
 
         double amount = extractAmount(compact);
         if (amount <= 0) {
-            return new Decision(false, REASON_NO_AMOUNT, 0, source, pkg, cleanTitle, cleanText);
+            return new Decision(false, REASON_NO_AMOUNT, 0, direction, source, pkg, cleanTitle, cleanText);
         }
         if (amount > 1000000d) {
-            return new Decision(false, REASON_BAD_AMOUNT, amount, source, pkg, cleanTitle, cleanText);
+            return new Decision(false, REASON_BAD_AMOUNT, amount, direction, source, pkg, cleanTitle, cleanText);
         }
-        return new Decision(true, REASON_OK, amount, source, pkg, cleanTitle, cleanText);
+        return new Decision(true, REASON_OK, amount, direction, source, pkg, cleanTitle, cleanText);
     }
 
-    /** 从通知文本提取支出金额；解析失败返回 -1。 */
+    /** 从文本提取金额；解析失败返回 -1。 */
     public static double extractAmount(String compact) {
         if (compact == null || compact.isEmpty()) return -1;
         double v;
