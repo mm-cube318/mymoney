@@ -129,8 +129,15 @@ body.os-dragging .overscroll-hint{transition:none !important;}
   position: relative;
   box-shadow: 0 4px 15px rgba(150, 230, 161, 0.2);
 }
-.hero-top{display:flex;align-items:center;justify-content:space-between;}
-.book-btn{background:rgba(255,255,255,.6);padding:6px 12px;border-radius:18px;font-size:14px;display:flex;align-items:center;gap:6px;max-width:70%;font-weight:500;}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.guide-btn{background:rgba(255,255,255,.6);padding:6px 11px;border-radius:18px;font-size:12.5px;font-weight:600;white-space:nowrap;color:#173b26;}
+.guide-btn:active{background:rgba(255,255,255,.85);}
+.guide-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px;}
+.guide-win{width:100%;max-width:640px;height:88vh;background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.3);}
+.guide-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eee;font-weight:600;font-size:15px;}
+.guide-bar button{font-size:13px;color:#2d8a46;font-weight:600;padding:4px 8px;}
+.guide-win iframe{flex:1;width:100%;border:0;background:#f3f5f4;}
+.book-btn{background:rgba(255,255,255,.6);padding:6px 12px;border-radius:18px;font-size:14px;display:flex;align-items:center;gap:6px;max-width:62%;font-weight:500;}
 .book-btn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .caret{font-size:10px;opacity:.6;}
 .month-row{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;}
@@ -2873,6 +2880,7 @@ function renderHome() {
           </span>
           <span class="caret">▼</span>
         </button>
+        <button class="guide-btn" id="guideBtn">? 使用说明</button>
       </div>
       <div class="month-row">
         <button class="m-btn" data-act="prev" ${showAllBookRecords ? 'hidden' : ''}>‹</button>
@@ -7844,6 +7852,22 @@ function permissionAuditCardHtml() {
     <div id="permissionAuditBox">${permAuditInnerHtml()}</div>
   </div>`;
 }
+(function setupGuideEvents() {
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#guideBtn');
+    if (!b) return;
+    if (window.AndroidBridge && typeof window.AndroidBridge.openManual === 'function') {
+      try { window.AndroidBridge.openManual(); return; } catch (err) {}
+    }
+    let mask = document.getElementById('guideMask');
+    if (mask) { mask.remove(); return; }
+    mask = document.createElement('div');
+    mask.id = 'guideMask'; mask.className = 'guide-mask';
+    mask.innerHTML = '<div class="guide-win"><div class="guide-bar"><span>使用说明</span><button type="button" id="guideClose">关闭</button></div><iframe src="使用说明手册.html" title="使用说明"></iframe></div>';
+    document.body.appendChild(mask);
+    mask.addEventListener('click', ev => { if (ev.target === mask || ev.target.id === 'guideClose') mask.remove(); });
+  });
+})();
 (function setupV037Events() {
   const me = document.getElementById('page-me');
   if (!me) return;

@@ -3,6 +3,7 @@ package com.mmcube.mymoney;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -15,6 +16,8 @@ import android.content.Intent;
 import android.content.pm.InstallSourceInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,8 +26,11 @@ import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.ValueCallback;
@@ -33,6 +39,9 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -44,7 +53,7 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
 
     /* 带版本号查询串 + LOAD_NO_CACHE：覆盖安装新 APK 后不会继续使用旧版 HTML 缓存 */
-    private static final String HOME_URL = "file:///android_asset/www/index.html?v=402";
+    private static final String HOME_URL = "file:///android_asset/www/index.html?v=403";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE_PERM = 1002;
     private static final int REQ_NOTIF_PERM = 1003;
@@ -53,6 +62,7 @@ public class MainActivity extends Activity {
     private static final int BUDGET_NOTIFY_ID = 1001;
 
     private WebView webView;
+    private Dialog manualDialog;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingName;
     private String pendingBase64;
@@ -461,6 +471,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (manualDialog != null && manualDialog.isShowing()) {
+            manualDialog.dismiss();
+            return;
+        }
         if (webView == null || webView.getUrl() == null) {
             super.onBackPressed();
             return;
@@ -702,6 +716,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void openManual() {
+            runOnUiThread(() -> {
+                try { showManualDialog(); } catch (Throwable ignored) { }
+            });
+        }
+
+        @JavascriptInterface
         public void setTextZoom(int percent) {
             runOnUiThread(() -> {
                 try {
@@ -776,6 +797,66 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    /** v0.5.2：应用内独立窗口加载打包在 assets/www/manual.html 的使用说明手册 */
+    private void showManualDialog() {
+        if (manualDialog != null && manualDialog.isShowing()) return;
+        final Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.WHITE);
+        bg.setCornerRadius(20 * getResources().getDisplayMetrics().density);
+        root.setBackground(bg);
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(16), dp(10), dp(8), dp(10));
+        TextView title = new TextView(this);
+        title.setText("使用说明");
+        title.setTextSize(16);
+        title.setTextColor(0xFF17201B);
+        bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Button close = new Button(this);
+        close.setText("关闭");
+        close.setTextSize(13);
+        close.setTextColor(0xFF2D8A46);
+        close.setBackgroundColor(Color.TRANSPARENT);
+        bar.addView(close);
+        root.addView(bar);
+        View line = new View(this);
+        line.setBackgroundColor(0xFFEAEAEA);
+        root.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1))));
+        final WebView wv = new WebView(this);
+        WebSettings ws = wv.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setAllowFileAccessFromFileURLs(true);
+        ws.setAllowUniversalAccessFromFileURLs(true);
+        wv.setBackgroundColor(0xFFF3F5F4);
+        wv.loadUrl("file:///android_asset/www/manual.html");
+        root.addView(wv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        d.setContentView(root);
+        close.setOnClickListener(v -> d.dismiss());
+        d.setOnDismissListener(di -> { manualDialog = null; try { wv.destroy(); } catch (Throwable ignored) { } });
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            w.setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.94f),
+                    (int) (getResources().getDisplayMetrics().heightPixels * 0.88f));
+            WindowManager.LayoutParams lp = w.getAttributes();
+            lp.gravity = Gravity.CENTER;
+            w.setAttributes(lp);
+        }
+        manualDialog = d;
+        d.show();
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     private String sanitize(String name) {
