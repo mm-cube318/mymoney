@@ -3434,7 +3434,7 @@ function renderMe() {
     <div class="card">
       <div class="card-title">记账模板</div>
       ${templatesManageHtml()}
-      <div class="tip">在记账弹层顶部的模板条可一键回填金额、分类与备注；原有“常用详情自动填充”保持不变。</div>
+      <div class="tip">记账弹层顶部可一键回填模板。</div>
     </div>
 
     <div class="card">
@@ -3443,9 +3443,7 @@ function renderMe() {
         共 ${state.records.length} 条记录 · 数据保存在本机浏览器中
       </div>
       <button class="btn-outline" id="openDataBtn">📦 打开数据管理</button>
-      <div class="tip">
-        可导出全部或按账本、按月份备份，也能删除指定账本或月份的数据。
-      </div>
+      <div class="tip">导出 / 恢复备份，或按账本、月份清理数据。</div>
     </div>
 
     <div class="card">
@@ -3453,7 +3451,7 @@ function renderMe() {
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-title">系统通知（可选）</div>
-          <div class="setting-desc">启动、保存与切换月份时在本地计算超支并弹出提示；开启后额外发送系统通知（Android 版走原生通知通道，网页版使用 Web Notification），不联网、不上传数据。</div>
+          <div class="setting-desc">超支时弹窗提示；开启后额外发系统通知。纯本地，不联网。</div>
         </div>
         <button class="toggle" id="budgetNotifyToggle" data-act="toggleBudgetNotify" data-on="${state.budgetNotify ? '1' : '0'}" aria-label="预算超支通知"><i></i></button>
       </div>
@@ -5718,7 +5716,16 @@ function applyAppearance() {
   if (!state) return;
   const root = document.documentElement;
   root.dataset.theme = resolvedTheme();
-  root.style.fontSize = (Number(state.fontScale) || 100) + '%';
+  const fs = Number(state.fontScale) || 100;
+  if (window.AndroidBridge && typeof window.AndroidBridge.setTextZoom === 'function') {
+    try { window.AndroidBridge.setTextZoom(fs); } catch (e) {}
+    root.style.fontSize = '';
+    if (document.body) document.body.style.zoom = '';
+  } else {
+    // 网页版：CSS 字号全为 px，用页面缩放实现字号档位
+    root.style.fontSize = '';
+    if (document.body) document.body.style.zoom = fs === 100 ? '' : String(fs / 100);
+  }
   root.classList.toggle('hc', !!state.highContrast);
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) themeMeta.setAttribute('content', root.dataset.theme === 'dark' ? '#0F1113' : '#F7F7F7');
@@ -7267,7 +7274,7 @@ function appLockCardHtml() {
       <div class="setting-row">
         <div class="setting-info">
           <div class="setting-title">${on ? '已开启本地 PIN 锁' : '未设置应用锁'}</div>
-          <div class="setting-desc">启动或返回前台时要求输入 PIN；仅保存 PIN 的哈希值，不联网、不上传。PIN 无法找回，忘记后只能清空本地数据。</div>
+          <div class="setting-desc">启动或回前台时需输入 PIN；仅存哈希，不联网。</div>
         </div>
         <button type="button" class="toggle" data-style-noop="1" data-on="${on ? '1' : '0'}" aria-label="应用锁状态" disabled><i></i></button>
       </div>
@@ -7276,7 +7283,7 @@ function appLockCardHtml() {
           ? '<button class="btn-outline" id="changePinBtn">修改 PIN</button><button class="btn-outline danger" id="disablePinBtn">关闭应用锁</button>'
           : '<button class="btn-outline" id="setPinBtn">设置 PIN 应用锁</button>'}
       </div>
-      <div class="tip">PIN 为 4~6 位数字；本地只保存不可逆哈希。忘记 PIN 无法找回，只能清空应用数据后重新开始。</div>
+      <div class="tip">4~6 位数字；忘记 PIN 只能清空应用数据。</div>
     </div>`;
 }
 
@@ -7734,6 +7741,17 @@ function deviceGuideHtml(a) {
   </div>`;
 }
 
+function permAuditRow(ok, label, value) {
+  return `<div class="pa-row"><span class="pa-dot ${ok ? 'ok' : 'warn'}">${ok ? '✓' : '!'}</span><span class="pa-label">${esc(label)}</span><span class="pa-val ${ok ? 'ok' : 'warn'}">${esc(value)}</span></div>`;
+}
+function installerLabel(a) {
+  const list = [];
+  [a.installer, a.initiatingInstaller, a.originatingInstaller].forEach(p => {
+    const s = String(p || '').trim();
+    if (s && s !== 'null' && list.indexOf(s) < 0) list.push(s);
+  });
+  return list.length ? list.join(' → ') : '未知（侧载安装）';
+}
 function permAuditFacts(a) {
   const st = (a && a.listener) || {};
   const sdk = Number(a && a.sdkInt) || 0;
