@@ -7554,7 +7554,8 @@ const NATIVE_OUTCOME_LABEL = {
   'ignored-recent': '刚忽略/确认过，未重复入队', income: '收入/收款/退款（跳过）',
   closed: '失败/关闭/待支付（跳过）', 'not-pay': '非支付通知（跳过）', 'no-amount': '未识别到金额（跳过）',
   'bad-amount': '金额异常（跳过）', empty: '无文本内容', error: '解析异常',
-  'test-ok': '测试通知已收到（链路正常）'
+  'test-ok': '测试通知已收到（链路正常）',
+  'ax-skip-window': '页面像支付结果但类名未命中（仅诊断，未入队）'
 };
 function nativeOutcomeLabel(k) { return NATIVE_OUTCOME_LABEL[k] || k || '未知'; }
 function refreshAndroidPending() {

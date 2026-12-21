@@ -2,7 +2,7 @@
 
 离线优先的个人记账应用：前端为单文件 HTML / CSS / JavaScript，Android 端由 WebView 壳加载同一份页面。所有账目数据保存在本机，不联网、不上传。
 
-- 最新版本：**v0.3.11（versionCode 311）**
+- 最新版本：**v0.3.12（versionCode 312）**
 - Android 安装包：[outputs/我的记账.apk](outputs/我的记账.apk)
 - 网页版：[outputs/我的记账.html](outputs/我的记账.html)
 - 网页版源码：[work/我的记账.html](work/我的记账.html)
@@ -103,6 +103,8 @@
   - 「权限与环境自检」新增“机型专属权限指引”卡片，按厂商 / 品牌自动匹配 vivo/iQOO（OriginOS）、小米/Redmi（HyperOS/MIUI）、华为/荣耀、OPPO/一加/realme、三星与原生 Android 的分步路径，每一步带直达系统设置页按钮（通知使用权 / 无障碍 / 自启动/后台管理 / 电池优化 / 后台常驻 / 复制诊断）。
   - 自启动/后台管理跳转扩充荣耀、realme、魅族、传音等入口；解析新增“支付完成 / 付款完成 / 交易成功 / 交易完成”支出语义；无障碍页面门控补充支付宝 payee / qrpay 类名与“支付完成”文案。
 - **v0.3.11 隐藏最近任务**：主界面声明 `excludeFromRecents=true` 与 `autoRemoveFromRecents=true`，应用不出现在最近任务列表中，无法被划掉；常驻服务与无障碍监听因此不会被最近任务清理。返回应用请点桌面图标或通知栏常驻通知。
+- **v0.3.12 无障碍识别修复与页面诊断**：修复内容变化事件的 `className` 是控件类名（TextView 等）导致支付结果页被类名门控误拒的问题——缓存每个包最近一次 `WINDOW_STATE_CHANGED` 的 Activity 类名供后续内容变化事件复用；诊断标题带上实际窗口类名（如 `WalletPaySuccessUI｜支付成功`）；类名未命中但文案像支付结果时记录 `ax-skip-window` 诊断（限频、仅诊断不入队），便于按真机页面类名补规则。
+
 
 
 

@@ -24,6 +24,10 @@ public class PayAccessibilityService extends AccessibilityService {
     private long lastScanAt = 0L;
     private String lastDiagKey = "";
     private long lastDiagAt = 0L;
+    private String lastWxClass = "";
+    private long lastWxClassAt = 0L;
+    private String lastAliClass = "";
+    private long lastAliClassAt = 0L;
 
     public static boolean isConnected() {
         return sConnected;
@@ -80,39 +84,69 @@ public class PayAccessibilityService extends AccessibilityService {
             if (!isWx && !isAli) return;
 
             long now = System.currentTimeMillis();
+            CharSequence clsCs = event.getClassName();
+            String evCls = clsCs == null ? "" : clsCs.toString();
+            // 只有 WINDOW_STATE_CHANGED 的 className 才是 Activity/窗口类名；内容变化事件是 TextView 等控件类名，必须用缓存
+            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && evCls.length() > 0) {
+                if (isWx) { lastWxClass = evCls; lastWxClassAt = now; }
+                else { lastAliClass = evCls; lastAliClassAt = now; }
+            }
             if (now - lastScanAt < SCAN_INTERVAL_MS) return;
             lastScanAt = now;
 
-            CharSequence clsCs = event.getClassName();
-            String className = clsCs == null ? "" : clsCs.toString().toLowerCase(Locale.US);
+            String className;
+            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && evCls.length() > 0) {
+                className = evCls.toLowerCase(Locale.US);
+            } else if (isWx && lastWxClass.length() > 0 && now - lastWxClassAt < 60000L) {
+                className = lastWxClass.toLowerCase(Locale.US);
+            } else if (isAli && lastAliClass.length() > 0 && now - lastAliClassAt < 60000L) {
+                className = lastAliClass.toLowerCase(Locale.US);
+            } else {
+                className = evCls.toLowerCase(Locale.US);
+            }
+
             AccessibilityNodeInfo root = getRootInActiveWindow();
             if (root == null) return;
-            if (className.isEmpty()) {
-                CharSequence rc = root.getClassName();
-                className = rc == null ? "" : rc.toString().toLowerCase(Locale.US);
-            }
-            if (!isPaymentWindow(pkg, className)) return;
-
             String pageText = collectText(root, new int[]{0}, 70, 800);
             if (pageText == null || pageText.trim().isEmpty()) return;
             String compact = pageText.replaceAll("[\\r\\n]+", " ").replaceAll("\\s+", " ").trim();
 
+            boolean gate = isPaymentWindow(pkg, className);
             PayNotifyParser.Decision d = PayNotifyParser.parse(pkg, "", compact, null, null, null, null);
-            if (d.accepted) {
+            if (gate && d.accepted) {
                 String source = isWx ? "wechat-accessibility" : "alipay-accessibility";
-                String title = firstLine(pageText, 30);
+                String title = shortCls(className) + "｜" + firstLine(pageText, 24);
                 PayNotifyListener.offerPagePayment(getApplicationContext(), pkg, source, title, compact, now, d);
-            } else if (looksLikePayPage(compact)) {
-                // 命中了支付页特征但没识别成功（缺金额 / 文案未覆盖）：限频记录诊断，便于对照页面原文
-                String key = pkg + "|" + d.reason + "|" + compact.hashCode();
-                if (!key.equals(lastDiagKey) || now - lastDiagAt > DIAG_INTERVAL_MS) {
-                    lastDiagKey = key;
-                    lastDiagAt = now;
-                    PayNotifyListener.recordPageDiag(getApplicationContext(), pkg, firstLine(pageText, 30), compact, d.amount, d.reason);
-                }
+            } else if (gate && looksLikePayPage(compact)) {
+                diagOnce(pkg, className, pageText, compact, d, d.reason, now);
+            } else if (!gate && !className.contains("chat") && looksLikePayPage(compact) && strongPayMarker(compact)) {
+                // 页面类名没命中门控但文案很像支付结果：限频记录 ax-skip-window，用于补充类名规则（不影响入队）
+                diagOnce(pkg, className, pageText, compact, d, "ax-skip-window", now);
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    private void diagOnce(String pkg, String className, String pageText, String compact, PayNotifyParser.Decision d, String outcome, long now) {
+        String key = pkg + "|" + outcome + "|" + compact.hashCode();
+        if (key.equals(lastDiagKey) && now - lastDiagAt <= DIAG_INTERVAL_MS) return;
+        lastDiagKey = key;
+        lastDiagAt = now;
+        String title = shortCls(className) + "｜" + firstLine(pageText, 24);
+        PayNotifyListener.recordPageDiag(getApplicationContext(), pkg, title, compact, d.amount, outcome);
+    }
+
+    private static String shortCls(String cls) {
+        if (cls == null || cls.isEmpty()) return "?";
+        int i = cls.lastIndexOf('.');
+        return i >= 0 && i + 1 < cls.length() ? cls.substring(i + 1) : cls;
+    }
+
+    private static boolean strongPayMarker(String text) {
+        if (text == null) return false;
+        return text.contains("支付成功") || text.contains("付款成功") || text.contains("支付完成") || text.contains("付款完成")
+                || text.contains("转账成功") || text.contains("收款到账") || text.contains("已收款") || text.contains("已支付")
+                || text.contains("付款金额") || text.contains("交易成功") || text.contains("红包");
     }
 
     /** 只扫描钱包 / 支付 / 转账 / 红包 / 收款类页面；微信严格按类名，支付宝排除聊天与首页。 */
