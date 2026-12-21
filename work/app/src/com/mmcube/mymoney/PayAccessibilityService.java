@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 
 import java.util.Locale;
 
@@ -125,11 +126,53 @@ public class PayAccessibilityService extends AccessibilityService {
                 className = evCls.toLowerCase(Locale.US);
             }
 
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root == null) return;
-            String pageText = collectText(root, new int[]{0}, 70, 800);
-            if (pageText == null || pageText.trim().isEmpty()) return;
+            // v0.3.16：同时读事件自带文字、当前活动窗口与所有可见窗口的节点文字；微信新容器（UIPageFragmentActivity）可能在弹窗/子窗口中
+            StringBuilder tb = new StringBuilder();
+            try {
+                java.util.List<CharSequence> evTexts = event.getText();
+                if (evTexts != null) for (CharSequence cs : evTexts) if (cs != null && cs.length() > 0) tb.append(cs).append('\n');
+                CharSequence cd = event.getContentDescription();
+                if (cd != null && cd.length() > 0) tb.append(cd).append('\n');
+            } catch (Throwable ignored) {
+            }
+            int nodes = 0;
+            try {
+                AccessibilityNodeInfo root = getRootInActiveWindow();
+                if (root != null) {
+                    int[] v = {0};
+                    String t = collectText(root, v, 150, 1200);
+                    nodes += v[0];
+                    if (t != null && t.length() > 0) tb.append(t).append('\n');
+                }
+            } catch (Throwable ignored) {
+            }
+            try {
+                java.util.List<AccessibilityWindowInfo> wins = getWindows();
+                if (wins != null) {
+                    for (AccessibilityWindowInfo w : wins) {
+                        if (w == null) continue;
+                        AccessibilityNodeInfo r = null;
+                        try { r = w.getRoot(); } catch (Throwable ignored) { }
+                        if (r == null) continue;
+                        int[] v = {0};
+                        String t = collectText(r, v, 150, 1200);
+                        nodes += v[0];
+                        if (t != null && t.length() > 0) tb.append(t).append('\n');
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            String pageText = tb.toString();
             String compact = pageText.replaceAll("[\\r\\n]+", " ").replaceAll("\\s+", " ").trim();
+
+            // 门控页面但拿不到任何文字：明确记一条 ax-empty 诊断，区分“被拒绝”与“页面本身没有可读文字”
+            boolean gateEarly = isPaymentWindow(pkg, className);
+            if (compact.isEmpty()) {
+                if (gateEarly && !className.contains("chat")) {
+                    diagEmpty(pkg, className, nodes, now);
+                }
+                return;
+            }
 
             // v0.3.14：读取微信“服务通知 / 微信支付 / 微信收款助手”会话里的最新支付消息（普通好友聊天仍跳过）
             if (isWx && (className.contains("chatting") || className.contains("chat"))) {
@@ -152,6 +195,15 @@ public class PayAccessibilityService extends AccessibilityService {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    private void diagEmpty(String pkg, String className, int nodes, long now) {
+        String key = pkg + "|ax-empty|" + className;
+        if (key.equals(lastDiagKey) && now - lastDiagAt <= DIAG_INTERVAL_MS) return;
+        lastDiagKey = key;
+        lastDiagAt = now;
+        PayNotifyListener.recordPageDiag(getApplicationContext(), pkg, shortCls(className) + "｜无可见文字",
+                "window=" + className + " nodes=" + nodes, 0, "ax-empty");
     }
 
     private static final String[] SERVICE_TITLES = {
