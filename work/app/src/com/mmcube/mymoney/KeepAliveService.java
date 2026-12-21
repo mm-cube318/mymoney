@@ -44,13 +44,6 @@ public class KeepAliveService extends Service {
         }
     }
 
-    public static void stop(Context ctx) {
-        try {
-            ctx.getApplicationContext().stopService(new Intent(ctx.getApplicationContext(), KeepAliveService.class));
-        } catch (Throwable ignored) {
-        }
-    }
-
     @Override
     public void onCreate() {
         super.onCreate();

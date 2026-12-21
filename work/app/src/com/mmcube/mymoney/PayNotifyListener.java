@@ -235,7 +235,7 @@ public class PayNotifyListener extends NotificationListenerService {
                 try {
                     synchronized (PayNotifyListener.class) {
                         SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-                        JSONArray diag = appendDiag(sp, pkg, title, body, amountOrZero(0), "test-ok", now);
+                        JSONArray diag = appendDiag(sp, pkg, title, body, 0, "test-ok", now);
                         SharedPreferences.Editor ed = sp.edit();
                         ed.putString(KEY_DIAG, diag.toString());
                         JSONObject meta = readObject(sp, KEY_META);
@@ -282,16 +282,11 @@ public class PayNotifyListener extends NotificationListenerService {
      * @return 处理结果（queued / dup / already-queued / ignored-recent / not-pay / ...）
      */
     public static String offerPagePayment(Context ctx, String pkg, String source, String title, String text, long postTs, PayNotifyParser.Decision d) {
-        // notifKey 里带上页面文本指纹：同一支付页反复触发内容变化时 anchor 一致可去重，不同商户/文案则视为新交易
-        String pageKey = "ax:" + pkg + ":" + (d == null ? "" : d.direction) + ":" + (d == null ? 0d : d.amount)
-                + ":" + (text == null ? 0 : text.hashCode());
-        return offerPagePayment(ctx, pkg, source, title, text, postTs, d, pageKey);
-    }
-
-    /** 自定义去重 key 的无障碍入队（服务通知会话用 chat:<pkg>:<dir>:<amount>:<textHash>）。 */
-    public static String offerPagePayment(Context ctx, String pkg, String source, String title, String text, long postTs, PayNotifyParser.Decision d, String pageKey) {
         try {
             long now = System.currentTimeMillis();
+            // notifKey 里带上页面文本指纹：同一支付页反复触发内容变化时 anchor 一致可去重，不同商户/文案则视为新交易
+            String pageKey = "ax:" + pkg + ":" + (d == null ? "" : d.direction) + ":" + (d == null ? 0d : d.amount)
+                    + ":" + (text == null ? 0 : text.hashCode());
             return handleParsed(ctx.getApplicationContext(), pkg, source, "accessibility", title, text,
                     pageKey, postTs, now, d, false);
         } catch (Throwable e) {
@@ -408,10 +403,6 @@ public class PayNotifyListener extends NotificationListenerService {
         } catch (Throwable e) {
             return "error";
         }
-    }
-
-    private static double amountOrZero(double v) {
-        return v;
     }
 
     private static JSONArray appendDiag(SharedPreferences sp, String pkg, String title, String text,

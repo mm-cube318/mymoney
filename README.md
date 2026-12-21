@@ -2,7 +2,7 @@
 
 离线优先的个人记账应用：前端为单文件 HTML / CSS / JavaScript，Android 端由 WebView 壳加载同一份页面。所有账目数据保存在本机，不联网、不上传。
 
-- 最新版本：**v0.3.17（versionCode 317）**
+- 最新版本：**v0.4.0（versionCode 400）**
 - Android 安装包：[outputs/我的记账.apk](outputs/我的记账.apk)
 - 网页版：[outputs/我的记账.html](outputs/我的记账.html)
 - 网页版源码：[work/我的记账.html](work/我的记账.html)
@@ -103,6 +103,10 @@
   - 「权限与环境自检」新增“机型专属权限指引”卡片，按厂商 / 品牌自动匹配 vivo/iQOO（OriginOS）、小米/Redmi（HyperOS/MIUI）、华为/荣耀、OPPO/一加/realme、三星与原生 Android 的分步路径，每一步带直达系统设置页按钮（通知使用权 / 无障碍 / 自启动/后台管理 / 电池优化 / 后台常驻 / 复制诊断）。
   - 自启动/后台管理跳转扩充荣耀、realme、魅族、传音等入口；解析新增“支付完成 / 付款完成 / 交易成功 / 交易完成”支出语义；无障碍页面门控补充支付宝 payee / qrpay 类名与“支付完成”文案。
 - **v0.3.11 隐藏最近任务**：主界面声明 `excludeFromRecents=true` 与 `autoRemoveFromRecents=true`，应用不出现在最近任务列表中，无法被划掉；常驻服务与无障碍监听因此不会被最近任务清理。返回应用请点桌面图标或通知栏常驻通知。
+- **v0.4.0 账单 CSV 补全与代码清理**：
+  - CSV 导入从“仅支出”扩展为完整收支：`收/支` 为支出的入支出、收入/收款入收入（含微信/支付宝转账、红包单发与抢到、退款、银行卡支出）；`不计收支`、交易关闭/失败/取消/待支付仍跳过；退款不再整体跳过（原支出保留 + 退款作为收入入账）。
+  - 预览显示支出/收入笔数与合计，提供“支出默认分类”“收入默认分类”两个下拉；支出沿用关键词映射，收入新增工资/奖金/理财/兼职/红包关键词映射；记录保留 `payMethod`（支付方式）与 `counterparty/product`，退款/红包自动加标签；去重仍按交易单号（`wx_`/`ali_`）与指纹。
+  - 清理：移除已放弃的“服务通知会话读取”全部代码（`handleServiceChat`、`SERVICE_TITLES`、`ax-chat` 诊断与文案）、无用重载与空函数（`offerPagePayment` 旧重载、`amountOrZero`、`KeepAliveService.stop`）。
 - **v0.3.17 过滤系统窗口文字**：真机日志显示 `UIPageFragmentActivity` 自身不暴露任何文字节点，v0.3.16 从全部窗口采集时把通知栏/状态栏文字（如系统“位置信息请求”通知）误当页面正文。改为只采集包名等于微信/支付宝的窗口；该类页面将明确记录 `ax-empty`。结论：微信新版转账结果页（`UIPageFragmentActivity` 自绘容器）无法通过无障碍读屏获取，微信内转账/收款码场景改由“服务通知会话读取”、状态栏通知与账单导入覆盖。
 - **v0.3.16 无障碍多窗口采集与空文字诊断**：真机日志显示 `UIPageFragmentActivity` 窗口出现但没有任何解析/诊断记录，说明该页面取不到节点文字或活动窗口为空。改为同时采集 `event.getText()`、`event.getContentDescription()`、`getRootInActiveWindow()` 与 `getWindows()` 所有可见窗口节点（上限 150 节点 / 1200 字）；门控页面取不到文字时记录 `ax-empty`（含 `window=` 与 `nodes=` 数量），以区分“被门控拒绝”和“页面本身不暴露无障碍文字”。
 - **v0.3.15 微信转账结果页适配**：根据真机诊断，微信转账结果页容器为 `com.tencent.mm.framework.app.UIPageFragmentActivity`（`tz5.*` 是自定义控件类名），将其与 `webview` 加入微信无障碍门控；支出词表补充“转账成功 / 已转账给 / 已转账 / 已成功转账 / 转账给 / 已发出转账 / 待对方收款 / 转账”；通过门控但未解析成功的页面也会限频记录原文诊断（not-pay / no-amount / closed）。
