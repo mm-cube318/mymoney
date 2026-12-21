@@ -143,7 +143,8 @@ public class PayAccessibilityService extends AccessibilityService {
                 String source = isWx ? "wechat-accessibility" : "alipay-accessibility";
                 String title = shortCls(className) + "｜" + firstLine(pageText, 24);
                 PayNotifyListener.offerPagePayment(getApplicationContext(), pkg, source, title, compact, now, d);
-            } else if (gate && looksLikePayPage(compact)) {
+            } else if (gate) {
+                // 已通过门控的钱包 / 转账 / 支付页但没解析成功：无条件限频记录页面原文（not-pay / no-amount / closed）
                 diagOnce(pkg, className, pageText, compact, d, d.reason, now);
             } else if (!gate && !className.contains("chat") && looksLikePayPage(compact) && strongPayMarker(compact)) {
                 // 页面类名没命中门控但文案很像支付结果：限频记录 ax-skip-window，用于补充类名规则（不影响入队）
@@ -263,7 +264,8 @@ public class PayAccessibilityService extends AccessibilityService {
         if (cls == null) cls = "";
         if (PayNotifyParser.PKG_WECHAT.equals(pkg)) {
             return cls.contains("wallet") || cls.contains("remittance") || cls.contains("luckymoney")
-                    || cls.contains("pay") || cls.contains("success");
+                    || cls.contains("pay") || cls.contains("success")
+                    || cls.contains("uipagefragmentactivity") || cls.contains("webview");
         }
         if (cls.contains("chat") || cls.contains("session") || cls.contains("message") || cls.contains("launcher")
                 || cls.contains("home") || cls.contains("search") || cls.contains("launcheractivity")) {
