@@ -138,7 +138,7 @@ public class PayAccessibilityService extends AccessibilityService {
             int nodes = 0;
             try {
                 AccessibilityNodeInfo root = getRootInActiveWindow();
-                if (root != null) {
+                if (root != null && belongsTo(root, pkg)) {
                     int[] v = {0};
                     String t = collectText(root, v, 150, 1200);
                     nodes += v[0];
@@ -154,6 +154,8 @@ public class PayAccessibilityService extends AccessibilityService {
                         AccessibilityNodeInfo r = null;
                         try { r = w.getRoot(); } catch (Throwable ignored) { }
                         if (r == null) continue;
+                        // 只取目标 App（微信/支付宝）自己的窗口，排除通知栏、状态栏、导航栏等系统窗口的文字污染
+                        if (!belongsTo(r, pkg)) continue;
                         int[] v = {0};
                         String t = collectText(r, v, 150, 1200);
                         nodes += v[0];
@@ -194,6 +196,15 @@ public class PayAccessibilityService extends AccessibilityService {
                 diagOnce(pkg, className, pageText, compact, d, "ax-skip-window", now);
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean belongsTo(AccessibilityNodeInfo node, String pkg) {
+        try {
+            CharSequence p = node.getPackageName();
+            return p != null && pkg.equals(p.toString());
+        } catch (Throwable e) {
+            return false;
         }
     }
 
