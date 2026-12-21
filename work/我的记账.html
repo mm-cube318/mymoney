@@ -7659,6 +7659,116 @@ function installerLabel(a) {
   });
   return list.length ? list.join(' → ') : '未知（可能为文件管理器 / 浏览器 / 侧载安装）';
 }
+function deviceGuideInfo(a) {
+  const m = [a && a.manufacturer, a && a.brand, a && a.model].filter(Boolean).join(' ').toLowerCase();
+  const A = (label, act) => ({ label, act });
+  if (/vivo|iqoo/.test(m)) return { name: 'vivo / iQOO（OriginOS）', steps: [
+    { t: '通知使用权：设置 → 通知与状态栏 → 通知使用权 → 点「我的记账 · 支付通知监听」打开总开关。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 无障碍（或 快捷与辅助）→ 已下载的服务 / 已安装的服务 → 「我的记账 · 支付结果读取」打开，弹窗点允许。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '自启动与后台：设置 → 应用与权限 → 权限管理 → 自启动 / 关联启动 允许本应用；设置 → 电池 → 后台耗电管理 → 我的记账 → 允许后台高耗电。', acts: [A('打开自启动/后台管理', 'autostart'), A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点下面「开启后台常驻」，通知栏会出现常驻通知；在最近任务里下拉「我的记账」卡片加锁。', acts: [A('开启后台常驻', 'keepalive')] },
+    { t: '自查：点「发送测试通知」，再到「查看监听诊断」看是否出现「测试通知已收到（链路正常）」。', acts: [A('复制诊断信息', 'copy')] }
+  ]};
+  if (/xiaomi|redmi|poco/.test(m)) return { name: '小米 / Redmi（HyperOS / MIUI）', steps: [
+    { t: '通知使用权：设置 → 应用设置 → 授权管理 → 通知使用权 → 打开「我的记账 · 支付通知监听」（也可在设置顶部搜索“通知使用权”）。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 更多设置 → 无障碍 → 已下载的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '自启动：手机管家 → 应用管理 → 自启动 → 允许「我的记账」自启动与关联启动。', acts: [A('打开自启动/后台管理', 'autostart')] },
+    { t: '省电策略：设置 → 应用设置 → 应用管理 → 我的记账 → 省电策略 → 无限制；电池优化设为不受限。', acts: [A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+  if (/huawei|honor/.test(m)) return { name: '华为 / 荣耀（HarmonyOS / MagicOS）', steps: [
+    { t: '通知使用权：设置 → 通知和状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」（或在设置搜索“通知使用权”）。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 辅助功能 → 无障碍 → 已安装的服务 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '应用启动管理：手机管家 → 应用启动管理 → 我的记账 → 关闭自动管理 → 允许自启动 / 关联启动 / 后台活动。', acts: [A('打开自启动/后台管理', 'autostart')] },
+    { t: '电池优化：设置 → 电池 → 更多电池设置 → 休眠时始终保持网络连接；电池优化中把本应用设为不允许优化。', acts: [A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+  if (/oppo|oneplus|realme|oplus/.test(m)) return { name: 'OPPO / 一加 / realme（ColorOS）', steps: [
+    { t: '通知使用权：设置 → 通知与状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 其他设置 / 系统设置 → 无障碍 → 已安装的服务 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '自启动：设置 → 应用管理 → 自启动（或 应用管理 → 我的记账 → 允许自启动 / 关联启动）；后台管理里允许后台运行。', acts: [A('打开自启动/后台管理', 'autostart')] },
+    { t: '省电：设置 → 电池 → 更多设置 → 关闭“睡眠模式 / 智能省电限制”，把本应用设为允许后台高耗电。', acts: [A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+  if (/samsung/.test(m)) return { name: '三星（One UI）', steps: [
+    { t: '通知使用权：设置 → 应用 → 特殊访问 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 辅助功能 → 已安装的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '电池：设置 → 电池 → 后台使用限制 → 从不休眠的应用 添加「我的记账」；把本应用加入电池优化白名单。', acts: [A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+  return { name: '原生 Android / 其他机型', steps: [
+    { t: '通知使用权：设置 → 通知 → 设备与通知 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 无障碍 → 已下载的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '后台与电池：设置 → 应用 → 我的记账 → 电池 → 不受限制；在厂商管家类应用中允许自启动 / 后台运行。', acts: [A('打开自启动/后台管理', 'autostart'), A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+}
+function deviceGuideHtml(a) {
+  if (!a) return '';
+  const g = deviceGuideInfo(a);
+  const steps = g.steps.map((st, i) => `<div class="tip" style="margin-top:6px"><b>${i + 1}.</b> ${esc(st.t)} ${(st.acts || []).map(x => `<button class="btn-outline" style="margin:2px 4px 0 0" data-perm-act="${x.act}">${esc(x.label)}</button>`).join('')}</div>`).join('');
+  return `<div class="pa-guide" style="margin-top:10px">
+    <div class="pa-head">机型专属权限指引：${esc(g.name)}</div>
+    ${steps}
+    <div class="tip" style="margin-top:6px">以上按钮会直接跳到对应系统设置页；若跳转后找不到条目，可在系统设置顶部搜索“通知使用权”“无障碍”“自启动”“后台耗电”。</div>
+  </div>`;
+}
+
+function deviceGuideInfo(a) {
+  const m = [a && a.manufacturer, a && a.brand, a && a.model].filter(Boolean).join(' ').toLowerCase();
+  const A = (label, act) => ({ label, act });
+  if (/vivo|iqoo/.test(m)) return { name: 'vivo / iQOO（OriginOS）', steps: [
+    { t: '通知使用权：设置 → 通知与状态栏 → 通知使用权 → 点「我的记账 · 支付通知监听」打开总开关。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 无障碍（或 快捷与辅助）→ 已下载的服务 / 已安装的服务 → 「我的记账 · 支付结果读取」打开，弹窗点允许。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '自启动与后台：设置 → 应用与权限 → 权限管理 → 自启动 / 关联启动 允许本应用；设置 → 电池 → 后台耗电管理 → 我的记账 → 允许后台高耗电。', acts: [A('打开自启动/后台管理', 'autostart'), A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点下面「开启后台常驻」，通知栏会出现常驻通知；在最近任务里下拉「我的记账」卡片加锁。', acts: [A('开启后台常驻', 'keepalive')] },
+    { t: '自查：点「发送测试通知」，再到「查看监听诊断」看是否出现「测试通知已收到（链路正常）」。', acts: [A('复制诊断信息', 'copy')] }
+  ]};
+  if (/xiaomi|redmi|poco/.test(m)) return { name: '小米 / Redmi（HyperOS / MIUI）', steps: [
+    { t: '通知使用权：设置 → 应用设置 → 授权管理 → 通知使用权 → 打开「我的记账 · 支付通知监听」（也可在设置顶部搜索“通知使用权”）。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 更多设置 → 无障碍 → 已下载的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '自启动：手机管家 → 应用管理 → 自启动 → 允许「我的记账」自启动与关联启动。', acts: [A('打开自启动/后台管理', 'autostart')] },
+    { t: '省电策略：设置 → 应用设置 → 应用管理 → 我的记账 → 省电策略 → 无限制；电池优化设为不受限。', acts: [A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+  if (/huawei|honor/.test(m)) return { name: '华为 / 荣耀（HarmonyOS / MagicOS）', steps: [
+    { t: '通知使用权：设置 → 通知和状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」（或在设置搜索“通知使用权”）。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 辅助功能 → 无障碍 → 已安装的服务 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '应用启动管理：手机管家 → 应用启动管理 → 我的记账 → 关闭自动管理 → 允许自启动 / 关联启动 / 后台活动。', acts: [A('打开自启动/后台管理', 'autostart')] },
+    { t: '电池优化：设置 → 电池 → 更多电池设置 → 休眠时始终保持网络连接；电池优化中把本应用设为不允许优化。', acts: [A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+  if (/oppo|oneplus|realme|oplus/.test(m)) return { name: 'OPPO / 一加 / realme（ColorOS）', steps: [
+    { t: '通知使用权：设置 → 通知与状态栏 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 其他设置 / 系统设置 → 无障碍 → 已安装的服务 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '自启动：设置 → 应用管理 → 自启动（或 应用管理 → 我的记账 → 允许自启动 / 关联启动）；后台管理里允许后台运行。', acts: [A('打开自启动/后台管理', 'autostart')] },
+    { t: '省电：设置 → 电池 → 更多设置 → 关闭“睡眠模式 / 智能省电限制”，把本应用设为允许后台高耗电。', acts: [A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+  if (/samsung/.test(m)) return { name: '三星（One UI）', steps: [
+    { t: '通知使用权：设置 → 应用 → 特殊访问 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 辅助功能 → 已安装的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '电池：设置 → 电池 → 后台使用限制 → 从不休眠的应用 添加「我的记账」；把本应用加入电池优化白名单。', acts: [A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+  return { name: '原生 Android / 其他机型', steps: [
+    { t: '通知使用权：设置 → 通知 → 设备与通知 → 通知使用权 → 打开「我的记账 · 支付通知监听」。', acts: [A('打开通知使用权', 'access')] },
+    { t: '无障碍：设置 → 无障碍 → 已下载的应用 → 「我的记账 · 支付结果读取」打开。', acts: [A('打开无障碍设置', 'ax')] },
+    { t: '后台与电池：设置 → 应用 → 我的记账 → 电池 → 不受限制；在厂商管家类应用中允许自启动 / 后台运行。', acts: [A('打开自启动/后台管理', 'autostart'), A('电池优化白名单', 'battery')] },
+    { t: '后台常驻：点「开启后台常驻」，最近任务里给「我的记账」加锁。', acts: [A('开启后台常驻', 'keepalive')] }
+  ]};
+}
+function deviceGuideHtml(a) {
+  if (!a) return '';
+  const g = deviceGuideInfo(a);
+  const steps = g.steps.map((st, i) => `<div class="tip" style="margin-top:6px"><b>${i + 1}.</b> ${esc(st.t)} ${(st.acts || []).map(x => `<button class="btn-outline" style="margin:2px 4px 0 0" data-perm-act="${x.act}">${esc(x.label)}</button>`).join('')}</div>`).join('');
+  return `<div class="pa-guide" style="margin-top:10px">
+    <div class="pa-head">机型专属权限指引：${esc(g.name)}</div>
+    ${steps}
+    <div class="tip" style="margin-top:6px">以上按钮会直接跳到对应系统设置页；若跳转后找不到条目，可在系统设置顶部搜索“通知使用权”“无障碍”“自启动”“后台耗电”。</div>
+  </div>`;
+}
+
 function permAuditFacts(a) {
   const st = (a && a.listener) || {};
   const sdk = Number(a && a.sdkInt) || 0;
@@ -7747,6 +7857,8 @@ function permAuditInnerHtml() {
       <button class="btn-outline" data-perm-act="copy">复制诊断信息</button>
     </div>
     ${hints.length ? `<div class="pa-hints">${hints.map(h => `<div class="tip">${esc(h)}</div>`).join('')}</div>` : ''}
+    ${deviceGuideHtml(a)}
+    ${deviceGuideHtml(a)}
     <div class="tip">自检状态在每次回到本页时刷新；若已改动系统设置仍显示旧状态，请点「刷新待确认」或重新进入本页。</div>`;
 }
 function permissionAuditCardHtml() {

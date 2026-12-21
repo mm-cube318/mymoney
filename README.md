@@ -2,7 +2,7 @@
 
 离线优先的个人记账应用：前端为单文件 HTML / CSS / JavaScript，Android 端由 WebView 壳加载同一份页面。所有账目数据保存在本机，不联网、不上传。
 
-- 最新版本：**v0.3.9（versionCode 309）**
+- 最新版本：**v0.3.10（versionCode 310）**
 - Android 安装包：[outputs/我的记账.apk](outputs/我的记账.apk)
 - 网页版：[outputs/我的记账.html](outputs/我的记账.html)
 - 网页版源码：[work/我的记账.html](work/我的记账.html)
@@ -99,6 +99,10 @@
   - 新增 `BootReceiver`（`BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`）：开机、覆盖安装后自动拉起常驻服务；应用从此会出现在系统「自启动管理」清单中。
   - 清单新增 `FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_SPECIAL_USE`、`RECEIVE_BOOT_COMPLETED`；权限自检新增「后台常驻（前台服务 + 看门狗）」状态行与「开启后台常驻」按钮，监听卡片同步加入口；应用打开且已授权时自动启动常驻服务。
   - 说明：前台服务能大幅降低清理后台后断连，但系统「强行停止」或极端省电策略仍会终止进程，重启应用即可自动恢复。
+- **v0.3.10 机型指引与覆盖补强**：
+  - 「权限与环境自检」新增“机型专属权限指引”卡片，按厂商 / 品牌自动匹配 vivo/iQOO（OriginOS）、小米/Redmi（HyperOS/MIUI）、华为/荣耀、OPPO/一加/realme、三星与原生 Android 的分步路径，每一步带直达系统设置页按钮（通知使用权 / 无障碍 / 自启动/后台管理 / 电池优化 / 后台常驻 / 复制诊断）。
+  - 自启动/后台管理跳转扩充荣耀、realme、魅族、传音等入口；解析新增“支付完成 / 付款完成 / 交易成功 / 交易完成”支出语义；无障碍页面门控补充支付宝 payee / qrpay 类名与“支付完成”文案。
+
 
 
 

@@ -126,14 +126,16 @@ public class PayAccessibilityService extends AccessibilityService {
                 || cls.contains("home") || cls.contains("search") || cls.contains("launcheractivity")) {
             return false;
         }
-        return cls.contains("pay") || cls.contains("trade") || cls.contains("transfer") || cls.contains("remit")
-                || cls.contains("receipt") || cls.contains("hongbao") || cls.contains("envelope") || cls.contains("msp")
-                || cls.contains("success") || cls.contains("nebulax") || cls.contains("h5") || cls.contains("web");
+        return cls.contains("pay") || cls.contains("payee") || cls.contains("qrpay") || cls.contains("trade")
+                || cls.contains("transfer") || cls.contains("remit") || cls.contains("receipt") || cls.contains("hongbao")
+                || cls.contains("envelope") || cls.contains("msp") || cls.contains("success") || cls.contains("nebulax")
+                || cls.contains("h5") || cls.contains("web");
     }
 
     private static boolean looksLikePayPage(String text) {
         if (text == null) return false;
-        return text.contains("支付成功") || text.contains("付款成功") || text.contains("收款") || text.contains("到账")
+        return text.contains("支付成功") || text.contains("付款成功") || text.contains("支付完成") || text.contains("付款完成")
+                || text.contains("交易成功") || text.contains("收款") || text.contains("到账")
                 || text.contains("已支付") || text.contains("已付款") || text.contains("转账") || text.contains("红包");
     }
 
