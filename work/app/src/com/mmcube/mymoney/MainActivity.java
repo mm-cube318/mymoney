@@ -53,7 +53,7 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
 
     /* 带版本号查询串 + LOAD_NO_CACHE：覆盖安装新 APK 后不会继续使用旧版 HTML 缓存 */
-    private static final String HOME_URL = "file:///android_asset/www/index.html?v=403";
+    private static final String HOME_URL = "file:///android_asset/www/index.html?v=404";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE_PERM = 1002;
     private static final int REQ_NOTIF_PERM = 1003;
@@ -810,6 +810,13 @@ public class MainActivity extends Activity {
         bg.setColor(Color.WHITE);
         bg.setCornerRadius(20 * getResources().getDisplayMetrics().density);
         root.setBackground(bg);
+        root.setClipToOutline(true);
+        root.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 20 * getResources().getDisplayMetrics().density);
+            }
+        });
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
