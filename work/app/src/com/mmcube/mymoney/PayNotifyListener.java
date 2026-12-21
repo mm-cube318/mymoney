@@ -159,6 +159,24 @@ public class PayNotifyListener extends NotificationListenerService {
         h.post(rebindTask);
     }
 
+    /** 当前进程是否真的连着系统通知监听（进程重启后自动为 false） */
+    public static boolean isLiveConnected() {
+        return sConnected;
+    }
+
+    /** 是否正处于自动重绑窗口内 */
+    public static boolean isRebinding() {
+        return rebindActive;
+    }
+
+    public static boolean isAccessibilityConnected() {
+        try {
+            return PayAccessibilityService.isConnected();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     public static synchronized void cancelRebind() {
         cancelRebindInternal();
         rebindActive = false;

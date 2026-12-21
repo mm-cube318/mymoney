@@ -7639,6 +7639,7 @@ function nativeMeCardInnerHtml() {
     <div class="dm-btns" style="margin-top:8px">
       <button class="btn-outline" data-ntp-me="settings">${nativeNotifAccess ? '管理通知访问权限' : '开启通知访问权限'}</button>
       <button class="btn-outline" data-ntp-me="ax">${nativeStatus.axEnabled ? '管理无障碍服务' : '开启无障碍兜底'}</button>
+      <button class="btn-outline" data-ntp-me="keepalive">开启后台常驻</button>
       <button class="btn-outline" data-ntp-me="test">发送测试通知</button>
       <button class="btn-outline" data-ntp-me="refresh">刷新待确认</button>
       <button class="btn-outline" data-ntp-me="diag">${nativeDiagOpen ? '收起监听诊断' : '查看监听诊断（' + nativeDiag.length + '）'}</button>
@@ -7670,6 +7671,7 @@ function permAuditFacts(a) {
     { ok: hasAccess, label: '通知访问权限（通知使用权）', value: hasAccess ? '已开启' : '未开启' },
     { ok: conn, label: '支付通知监听服务', value: listenerText },
     { ok: !!(a && a.accessibilityEnabled), label: '无障碍兜底（支付结果页）', value: !(a && a.accessibilityEnabled) ? '未开启（微信内扫码/收款码转账/红包收不到时开启）' : (st.axConnected ? '已开启 · 已连接' : '已开启 · 等待连接') },
+    { ok: !!(a && a.keepAliveRunning), label: '后台常驻（前台服务 + 看门狗）', value: (a && a.keepAliveRunning) ? '运行中 · 清理后台后自动重连' : '未运行（点「开启后台常驻」）' },
     { ok: !!(a && a.appNotificationsEnabled), label: '应用通知总开关', value: (a && a.appNotificationsEnabled) ? '已开启' : '已关闭（系统拦截本应用全部通知）' }
   ];
   if (a && a.requiresPostNotifications) rows.push({ ok: !!a.postNotificationsGranted, label: '发送通知权限（Android 13+）', value: a.postNotificationsGranted ? '已授权' : '未授权（预算系统通知需要）' });
@@ -7692,7 +7694,8 @@ function permAuditHints(a) {
   }
   if (a && !a.appNotificationsEnabled) hints.push('系统把“我的记账”的通知总开关关掉了：在「应用通知设置」里重新允许通知，否则预算超支系统通知不会显示。');
   if (a && a.requiresPostNotifications && !a.postNotificationsGranted) hints.push('预算超支系统通知需要授予“发送通知”权限：在预算提醒开关或「应用通知设置」里允许通知。');
-  if (a && !a.ignoringBatteryOptimizations) hints.push('建议点「设为电池不受限」把本应用加入电池优化白名单，并在「自启动/后台管理」中允许自启动/后台运行，避免清理后台后监听被系统断开。');
+  if (a && a.keepAliveRunning === false && (hasAccess || (a && a.accessibilityEnabled))) hints.push('后台常驻服务未运行：点「开启后台常驻」，通知栏会出现一条低优先级常驻通知「我的记账 · 支付监听后台常驻」。它会每 15 秒检查一次连接并自动重连；清理后台、重启手机后会自动恢复，不再需要手动开关通知使用权 / 无障碍。');
+  if (a && !a.ignoringBatteryOptimizations) hints.push('建议点「设为电池不受限」把本应用加入电池优化白名单，并在「自启动/后台管理」中允许本应用自启动 / 后台运行（v0.3.9 起本应用声明了开机广播，会出现在自启动清单里），避免清理后台后监听被系统断开。');
   if (sdk >= 35) hints.push('Android 15+ 会把被系统判定含验证码等敏感内容的通知对第三方监听应用隐藏（原文会变成“Sensitive notification content hidden”），属于系统限制，可在监听诊断中核对。');
   return hints;
 }
@@ -7708,7 +7711,7 @@ function nativeAuditText() {
   lines.push('安装来源：' + installerLabel(a));
   f.rows.forEach(r => lines.push(r.label + '：' + r.value));
   lines.push('监听连接标记：connected=' + !!st.connected + '，enabled=' + !!a.notificationAccess + '，rebinding=' + !!st.rebinding + '，queue=' + nativePending.length + '，diag=' + nativeDiag.length);
-  lines.push('无障碍兜底：' + (a.accessibilityEnabled ? '已开启' : '未开启') + '，axConnected=' + !!st.axConnected);
+  lines.push('无障碍兜底：' + (a.accessibilityEnabled ? '已开启' : '未开启') + '，axConnected=' + !!st.axConnected + '，后台常驻=' + (a.keepAliveRunning ? '运行中' : '未运行'));
   const hints = permAuditHints(a);
   if (hints.length) {
     lines.push('排查建议：');
@@ -7736,6 +7739,7 @@ function permAuditInnerHtml() {
     <div class="dm-btns pa-actions">
       <button class="btn-outline" data-perm-act="access">开启/管理通知访问权限</button>
       <button class="btn-outline" data-perm-act="ax">开启无障碍兜底</button>
+      <button class="btn-outline" data-perm-act="keepalive">开启后台常驻</button>
       <button class="btn-outline" data-perm-act="appnotif">应用通知设置</button>
       <button class="btn-outline" data-perm-act="battery">设为电池不受限</button>
       <button class="btn-outline" data-perm-act="autostart">自启动/后台管理</button>
@@ -7773,6 +7777,9 @@ function permissionAuditCardHtml() {
         if (typeof B.openAppDetailsSettings === 'function') B.openAppDetailsSettings(); else toast('当前版本不支持，请安装新版 APK');
       } else if (act === 'ax') {
         if (typeof B.openAccessibilitySettings === 'function') B.openAccessibilitySettings(); else toast('当前版本不支持，请安装新版 APK');
+      } else if (act === 'keepalive') {
+        if (typeof B.startKeepAlive === 'function') { B.startKeepAlive(); toast('已开启后台常驻：通知栏会出现常驻通知，清理后台后会自动重连'); setTimeout(() => { try { refreshAndroidPending(); } catch (e) {} }, 1200); }
+        else toast('当前版本不支持，请安装新版 APK');
       } else if (act === 'copy') {
         const txt = nativeAuditText();
         if (typeof B.copyToClipboard === 'function') { B.copyToClipboard('我的记账诊断', txt); permDiagCopiedAt = Date.now(); }
@@ -7877,6 +7884,11 @@ function ignoreAllNativePending() {
       } else if (btn.dataset.ntpMe === 'ax') {
         if (window.AndroidBridge && typeof window.AndroidBridge.openAccessibilitySettings === 'function') {
           try { window.AndroidBridge.openAccessibilitySettings(); } catch (err) { toast('无法打开无障碍设置'); }
+        } else toast('仅 Android 版支持');
+      } else if (btn.dataset.ntpMe === 'keepalive') {
+        if (window.AndroidBridge && typeof window.AndroidBridge.startKeepAlive === 'function') {
+          try { window.AndroidBridge.startKeepAlive(); toast('已开启后台常驻：通知栏会出现常驻通知，清理后台后会自动重连'); } catch (err) { toast('开启失败'); }
+          setTimeout(() => { try { refreshAndroidPending(); } catch (e) {} }, 1200);
         } else toast('仅 Android 版支持');
       } else if (btn.dataset.ntpMe === 'test') {
         if (window.AndroidBridge && typeof window.AndroidBridge.sendTestNotification === 'function') {

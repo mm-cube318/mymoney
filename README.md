@@ -2,7 +2,7 @@
 
 离线优先的个人记账应用：前端为单文件 HTML / CSS / JavaScript，Android 端由 WebView 壳加载同一份页面。所有账目数据保存在本机，不联网、不上传。
 
-- 最新版本：**v0.3.8（versionCode 308）**
+- 最新版本：**v0.3.9（versionCode 309）**
 - Android 安装包：[outputs/我的记账.apk](outputs/我的记账.apk)
 - 网页版：[outputs/我的记账.html](outputs/我的记账.html)
 - 网页版源码：[work/我的记账.html](work/我的记账.html)
@@ -94,6 +94,12 @@
   - 解析方向扩展：`Decision.direction` 区分 `expense` / `income`；收款到账、收款码收款、退款、他人向您转账、收到 / 领取红包识别为收入；向他人转账、发出红包识别为支出（旧版被误判为收入丢弃）。待确认列表按来源 + 方向展示，单条确认按方向打开支出 / 收入记账弹层，批量确认按方向写入对应分类与来源。
   - 新增 `PayAccessibilityService`（无障碍兜底）：仅扫描微信 `wallet/remittance/luckymoney/pay/success` 与支付宝 `pay/trade/transfer/remit/receipt/msp` 等支付结果页窗口，提取可见文字后复用同一解析器与待确认队列（来源 `wechat-accessibility` / `alipay-accessibility`），覆盖微信内扫码付款、收款码转账、红包、外部 App 调起支付结果页；普通聊天 / 首页窗口跳过，同一页面 90 秒内重复事件去重。
   - 权限自检新增「无障碍兜底（支付结果页）」状态行与入口按钮；文案更新为 vivo 实际路径（通知使用权关开一次、后台高耗电、最近任务加锁）。
+- **v0.3.9 后台常驻**：
+  - 新增 `KeepAliveService` 前台服务（低优先级常驻通知「我的记账 · 支付监听后台常驻」），每 15 秒看门狗检查：通知监听已授权但未连接时自动 `requestRebind`；`START_STICKY`，被系统回收或从最近任务划掉后自动重建并重连；通知里实时显示通知监听 / 无障碍连接状态。
+  - 新增 `BootReceiver`（`BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`）：开机、覆盖安装后自动拉起常驻服务；应用从此会出现在系统「自启动管理」清单中。
+  - 清单新增 `FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_SPECIAL_USE`、`RECEIVE_BOOT_COMPLETED`；权限自检新增「后台常驻（前台服务 + 看门狗）」状态行与「开启后台常驻」按钮，监听卡片同步加入口；应用打开且已授权时自动启动常驻服务。
+  - 说明：前台服务能大幅降低清理后台后断连，但系统「强行停止」或极端省电策略仍会终止进程，重启应用即可自动恢复。
+
 
 
 ### 8. 外观、安全与交互

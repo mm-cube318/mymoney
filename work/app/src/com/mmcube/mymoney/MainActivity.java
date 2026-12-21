@@ -44,7 +44,7 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
 
     /* 带版本号查询串 + LOAD_NO_CACHE：覆盖安装新 APK 后不会继续使用旧版 HTML 缓存 */
-    private static final String HOME_URL = "file:///android_asset/www/index.html?v=308";
+    private static final String HOME_URL = "file:///android_asset/www/index.html?v=309";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_STORAGE_PERM = 1002;
     private static final int REQ_NOTIF_PERM = 1003;
@@ -369,6 +369,7 @@ public class MainActivity extends Activity {
         }
         try {
             o.put("accessibilityEnabled", PayNotifyListener.isAccessibilityEnabled(this));
+            o.put("keepAliveRunning", KeepAliveService.isRunning());
         } catch (Throwable ignored) {
         }
         try {
@@ -487,6 +488,13 @@ public class MainActivity extends Activity {
         // v0.3.8：授权仍在但服务未被系统绑定时（vivo/OriginOS 清理后台后常见），回前台自动退避重绑
         try {
             PayNotifyListener.ensureBound(this);
+        } catch (Throwable ignored) {
+        }
+        // v0.3.9：已授权监听 / 无障碍时自动拉起前台常驻服务，清理后台后由看门狗自动重绑
+        try {
+            if (PayNotifyListener.isEnabled(this) || PayNotifyListener.isAccessibilityEnabled(this)) {
+                KeepAliveService.start(this);
+            }
         } catch (Throwable ignored) {
         }
         if (webView != null) {
@@ -692,6 +700,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isAccessibilityEnabled() {
             return PayNotifyListener.isAccessibilityEnabled(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean isKeepAliveRunning() {
+            return KeepAliveService.isRunning();
+        }
+
+        @JavascriptInterface
+        public void startKeepAlive() {
+            runOnUiThread(() -> {
+                try {
+                    KeepAliveService.start(MainActivity.this);
+                } catch (Throwable ignored) {
+                }
+            });
         }
 
         @JavascriptInterface
